@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Building2,
@@ -36,7 +35,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MentionTextarea } from "@/components/site/mention-textarea";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
-import { FloatingBackButton } from "@/components/site/floating-back-button";
 import { AnonymousPostingToggle } from "@/components/site/anonymous-posting-toggle";
 import { cn } from "@/lib/utils";
 import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
@@ -384,16 +382,21 @@ function WorkplaceStoryComposer() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-[0.3rem] border border-border bg-card p-8 text-center  mt-[10%]">
         <ShieldCheck className="mx-auto size-8 text-primary" />
         <h1 className="mt-4 text-2xl font-semibold">Sign in to share a story</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          An account helps prevent spam and abuse. Your story shows your Candid handle; your email
-          and legal name are never displayed.
+          An account helps prevent spam and abuse.
         </p>
-        <Button asChild className="mt-5">
-          <Link to="/auth">Sign in or create an account</Link>
+        <div className="mt-4 flex items-center gap-3 justify-center">
+          <Button asChild className="mt-5 rounded-[0.3rem]">
+          <Link to="/auth">Sign in</Link>
         </Button>
+        <Button asChild className="mt-5 rounded-[0.3rem]">
+          <Link to="/auth">Sign up</Link>
+        </Button>
+        </div>
+        
       </div>
     );
   }
@@ -568,15 +571,11 @@ function WorkplaceStoryComposer() {
   ][step];
 
   return (
-    <div className="h-[calc(100dvh-4rem)] min-h-0 w-full overflow-hidden bg-background md:h-dvh">
+    <div className="h-[calc(100dvh-4rem)] min-h-0 w-full overflow-hidden bg-background md:h-[calc(100dvh-4rem)] xl:h-[calc(100dvh-70px)]">
       <div className="relative h-full min-h-0 w-full overflow-hidden border-0 bg-transparent shadow-none md:bg-card/85 md:shadow-2xl md:backdrop-blur-xl">
-        <FloatingBackButton
-          onClick={() => navigate({ to: "/" })}
-          className="hidden md:inline-flex"
-        />
 
         <div className="grid h-full min-h-0 md:grid-cols-[1.05fr_1.2fr]">
-          <div className="relative hidden overflow-hidden border-r border-border/80 bg-[linear-gradient(135deg,#0f172a_0%,#111827_30%,#0f172a_100%)] md:flex md:h-dvh md:items-center md:justify-center md:p-12">
+          <div className="relative hidden overflow-hidden border-r border-border/80 bg-[linear-gradient(135deg,#0f172a_0%,#111827_30%,#0f172a_100%)] md:flex md:h-full md:items-center md:justify-center md:p-12">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -668,14 +667,19 @@ function WorkplaceStoryComposer() {
                       </p>
                     </motion.div>
                   </AnimatePresence>
-                  <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
-                    {String(step + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                      {String(step + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
+                    </span>
+                    <Link to="/guidelines" className="inline-flex items-center gap-1 rounded-[0.3rem] px-1.5 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                      <ShieldCheck className="size-3" /> Story guidelines
+                    </Link>
+                  </div>
                 </div>
               </header>
 
-              <div className="grid min-h-0 flex-1 gap-6 px-4 md:px-0 xl:grid-cols-[minmax(0,1fr)_20rem]">
-                <div className="flex min-h-0 flex-col bg-transparent p-0 md:p-0">
+              <div className="grid min-h-0 flex-1 gap-6 px-4 md:px-0 xl:grid-cols-1">
+                <div className="flex min-h-0 flex-col bg-transparent p-0 md:p-0 xl:mx-auto xl:w-full xl:max-w-4xl">
                   <div
                     role="region"
                     tabIndex={0}
@@ -1249,23 +1253,6 @@ function WorkplaceStoryComposer() {
                     }}
                   />
                 </div>
-
-                <aside className="hidden space-y-4 rounded-3xl border border-danger/30 bg-danger/5 p-5 text-sm xl:block">
-                  <h2 className="flex items-center gap-2 font-semibold">
-                    <AlertTriangle className="size-4 text-danger" /> Keep yourself safe
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Never include names of individuals, phone numbers, contract numbers, or details
-                    only you and one manager would know.
-                  </p>
-                  <p className="text-muted-foreground">
-                    Kenyan defamation law protects individuals. Describe conduct and roles, not
-                    people.
-                  </p>
-                  <Link to="/guidelines" className="inline-block font-medium text-danger">
-                    Read the full guidelines →
-                  </Link>
-                </aside>
               </div>
             </div>
           </div>

@@ -270,7 +270,7 @@ export function ToolsSection({ chat, onClose }: { chat: HubChat | null; onClose:
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search messages"
-            className="h-11 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-[0.3rem] border border-border bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
         {query.trim().length >= 2 ? (

@@ -57,7 +57,8 @@ function VerifyEmailPage() {
       const current = firebaseAuth.currentUser;
       await current?.getIdToken(true);
       const state = await readOnboarding({ data: undefined });
-      await navigate({ to: state.needsOnboarding ? "/onboarding" : "/" });
+      const signupType = window.sessionStorage.getItem("candid:signup-account-type");
+      await navigate({ to: (signupType === "company" || state.accountType === "company") && !state.companyOnboardingComplete ? "/company/setup" : state.needsOnboarding && state.accountType !== "company" ? "/onboarding" : "/" });
     } catch {
       finishing.current = false;
       setVerified(false);
@@ -154,7 +155,7 @@ function VerifyEmailPage() {
       await sendEmailVerification(current, verificationActionSettings());
       setCooldown(30);
       setNoticeTone("success");
-      setNotice("Firebase accepted the request. Check your inbox, Spam, and Junk folders.");
+      setNotice("Link sent. Check your inbox, Spam, or Junk folders.");
       toast.success("Verification email requested.");
     } catch (error) {
       const code = firebaseAuthErrorCode(error);
@@ -191,7 +192,7 @@ function VerifyEmailPage() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_8%,_rgba(199,255,0,0.10),_transparent_36%),radial-gradient(ellipse_at_0%_100%,_rgba(0,197,180,0.08),_transparent_42%)]"
       />
       <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <aside className="relative hidden min-h-dvh flex-col justify-between overflow-hidden border-r border-white/10 bg-[#090b09] px-10 py-9 lg:flex xl:px-16 xl:py-12">
+        <aside className="relative hidden min-h-dvh flex-col justify-center overflow-hidden border-r border-white/10 bg-[#090b09] px-10 py-9 lg:flex xl:px-16 xl:py-12">
           <Link
             to="/"
             className="relative z-10 inline-flex w-fit items-center gap-3 font-display text-2xl font-bold tracking-tight"
@@ -243,7 +244,7 @@ function VerifyEmailPage() {
             </Link>
           </header>
 
-          <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center rounded-[2rem] border border-white/[0.08] bg-white/[0.025] px-5 py-7 shadow-[0_24px_80px_-48px_rgba(199,255,0,.24)] sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-10 sm:shadow-none lg:py-12">
+          <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-0 py-7 sm:py-10 lg:py-12">
             <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-[#c7ff00]/20 bg-[#c7ff00]/[0.08] text-[#c7ff00] shadow-[0_18px_60px_-30px_rgba(199,255,0,.7)] sm:mb-7 sm:size-14 sm:rounded-[1.15rem]">
               {checking ? <Loader2 className="size-6 animate-spin" /> : <MailCheck className="size-6" />}
             </div>

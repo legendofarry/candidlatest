@@ -2,17 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
+  BarChart3,
   Building2,
+  Compass,
   ChevronDown,
   Flame,
   Gem,
+  Globe2,
+  Hash,
   Headset,
   Home,
+  EyeOff,
   LogOut,
   Loader2,
-  Menu,
   MessagesSquare,
   PenLine,
+  Radar,
   Scale,
   Search,
   Settings,
@@ -21,8 +26,6 @@ import {
   Trophy,
   UserRound,
   Wallet,
-  CreditCard,
-  ReceiptText,
   X,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -44,6 +47,7 @@ import { MechanicEasterEgg } from "@/components/site/mechanic-easter-egg";
 import { CallCenter } from "@/components/site/call-center";
 
 import {
+  closeNotifications,
   notify,
   toggleNotifications,
   useNotificationsOverlay,
@@ -53,9 +57,13 @@ import { getUnreadMessages } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { requiresEmailVerification } from "@/lib/email-verification";
 import { getOnboardingState } from "@/lib/onboarding.functions";
-import { recordCompanyCommunityActivityAction } from "@/lib/company-groups.functions";
+import {
+  getMyCompanyWorkspaces,
+  recordCompanyCommunityActivityAction,
+} from "@/lib/company-groups.functions";
 import { useServerNotificationsSync } from "@/hooks/use-server-notifications";
 import { usePushRegistrationSync } from "@/hooks/use-push-registration-sync";
+import { listCompanyScores } from "@/lib/public.functions";
 import { hasCredentialFor, requestLock } from "@/lib/biometrics";
 import { hydratePreferences, setPreference, usePreferences } from "@/lib/preferences";
 import { MessagesInbox } from "@/routes/messages.index";
@@ -85,7 +93,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { dispatchBillingMenuAction } from "@/lib/billing-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Drawer,
@@ -109,14 +116,18 @@ const exploreNav = [
 const dockRoots = ["/", "/companies", "/salaries", "/profile"];
 
 function isNestedRoute(pathname: string) {
-  return !["/", "/companies", "/profile", "/salaries"].includes(pathname);
+  return !["/", "/companies", "/profile", "/salaries", "/compare", "/leaderboards"].includes(pathname);
 }
 
 function nestedTitle(pathname: string) {
   if (pathname.startsWith("/stories/")) return "Story";
+  if (pathname === "/companies/watched") return "Company radar";
   if (pathname.startsWith("/companies/")) return "Company";
+  if (pathname.startsWith("/company-groups/")) return "Company community";
   if (pathname.startsWith("/messages/")) return "Conversation";
   if (pathname.startsWith("/salaries/")) return "Salary insight";
+  if (pathname.startsWith("/billing/")) return "Checkout";
+  if (pathname.startsWith("/u/")) return "Member profile";
   return (
     {
       "/search": "Search",
@@ -125,6 +136,7 @@ function nestedTitle(pathname: string) {
       "/settings": "Settings",
       "/billing": "Billing & packages",
       "/profile": "Your profile",
+      "/my-contributions": "Your contributions",
       "/about": "About Candid",
       "/guidelines": "Community guidelines",
       "/rights": "Safety & your rights",
@@ -132,6 +144,7 @@ function nestedTitle(pathname: string) {
       "/leaderboards": "Leaderboards",
       "/compare": "Compare employers",
       "/messages": "Messages",
+      "/download": "Download Candid",
     }[pathname] ?? "Back"
   );
 }
@@ -143,7 +156,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const companyProfileRoute = /^\/companies\/[^/]+\/?$/.test(pathname);
+  const companySetupRoute = pathname === "/company/setup";
+  const companyProfileRoute = /^\/companies\/[^/]+\/?$/.test(pathname) && pathname !== "/companies/watched";
   const needsEmailVerification = requiresEmailVerification(user);
   const routeConversationId = pathname.match(/^\/messages\/([^/]+)\/?$/)?.[1];
   const selectedConversationId = useSelectedConversationId();
@@ -151,18 +165,27 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const unread = useUnreadCount();
   const { open: notificationsOpen } = useNotificationsOverlay();
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [feedSearchText, setFeedSearchText] = useState("");
   const onMessagesRoute =
     pathname === "/messages" || pathname === "/messages/" || Boolean(routeConversationId);
   const messagesInboxRoute = pathname === "/messages" || pathname === "/messages/";
   const messagesVisible = messagesOpen || Boolean(activeConversationId) || onMessagesRoute;
   const messagePanelOpen = messagesVisible && !messagesInboxRoute;
   const returnPathRef = useRef("/");
+  const previousPathname = useRef(pathname);
+  const focusFeedSearchAfterNavigation = useRef(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [rememberChoice, setRememberChoice] = useState(false);
   const [mechanicEggOpen, setMechanicEggOpen] = useState(false);
   const brandTapTimer = useRef<number | null>(null);
   const prefs = usePreferences();
+  const getFeedSearchInput = useCallback(
+    () => document.getElementById(
+      window.matchMedia("(min-width: 1280px)").matches ? "top-feed-search" : "feed-search",
+    ),
+    [],
+  );
 
   useEffect(() => {
     hydratePreferences();
@@ -174,14 +197,38 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [recordActivity, user?.uid]);
   const canLock = Boolean(user && prefs.biometricUnlock && hasCredentialFor(user.uid));
   const fetchProfile = useServerFn(getOnboardingState);
-  const { data: accountProfile } = useQuery({
+  const fetchCompanyWorkspaces = useServerFn(getMyCompanyWorkspaces);
+  const { data: companyWorkspaces = [] } = useQuery({
+    queryKey: ["company-workspaces", user?.uid ?? null],
+    queryFn: () => fetchCompanyWorkspaces(),
+    enabled: Boolean(user),
+    staleTime: 60_000,
+  });
+  const {
+    data: accountProfile,
+    isLoading: accountProfileLoading,
+    isFetchedAfterMount: accountProfileFetchedAfterMount,
+    isError: accountProfileError,
+    refetch: refetchAccountProfile,
+  } = useQuery({
     queryKey: ["onboarding-state", user?.uid ?? null],
     queryFn: () => fetchProfile(),
     enabled: Boolean(user),
+    // Do not let a cached profile from before an account-type change authorize
+    // access to the rest of the app. Resolve the current account on each mount.
+    refetchOnMount: "always",
     // One profile read supplies both onboarding and account-hold state.
     refetchInterval: 60_000,
     refetchOnWindowFocus: true,
   });
+  const pendingCompanySignup = (() => {
+    if (!user || typeof window === "undefined") return false;
+    try { return window.sessionStorage.getItem("candid:signup-account-type") === "company"; }
+    catch { return false; }
+  })();
+  const companySetupRequired = pendingCompanySignup || (accountProfile?.accountType === "company" && (
+    !accountProfile.companyOnboardingComplete || accountProfile.companyReviewStatus !== "approved"
+  ));
   const fetchUnreadMessages = useServerFn(getUnreadMessages);
   const { data: messageState } = useQuery({
     queryKey: ["unread-messages", user?.uid ?? null],
@@ -190,6 +237,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     refetchInterval: 60_000,
   });
   const nested = isNestedRoute(pathname);
+  const companyWatchRoute = pathname === "/companies/watched";
+  const companyGroupSlug = pathname.match(/^\/company-groups\/([^/]+)\/?$/)?.[1];
+  const fetchCompanyScores = useServerFn(listCompanyScores);
+  const { data: companyDirectory } = useQuery({
+    queryKey: ["company-scores"],
+    queryFn: () => fetchCompanyScores(),
+    enabled: Boolean(companyGroupSlug || companyWatchRoute),
+    staleTime: 5 * 60_000,
+  });
+  const currentWorkspace = companyWorkspaces.find((workspace) => workspace.slug === companyGroupSlug);
+  const joinedCompanyIds = new Set(companyWorkspaces.map((workspace) => workspace.company_id));
+  const suggestedGroups = (companyDirectory?.companies ?? [])
+    .filter((company) => company.company_id && company.slug && company.slug !== companyGroupSlug && company.company_id !== currentWorkspace?.company_id && !joinedCompanyIds.has(company.company_id))
+    .sort((a, b) => Number(b.story_count ?? 0) - Number(a.story_count ?? 0))
+    .slice(0, 6);
+  const popularEmployers = (companyDirectory?.companies ?? [])
+    .filter((company) => company.slug && company.company_id)
+    .sort((a, b) => Number(b.story_count ?? 0) - Number(a.story_count ?? 0))
+    .slice(0, 5);
   const standaloneDesktopRoute = [
     "/auth",
     "/post",
@@ -199,12 +265,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     "/my-contributions",
     "/settings",
     "/onboarding",
+    "/company/setup",
     "/verify-email",
     "/forgot-password",
   ].includes(pathname);
   const fullscreenRoute = [
     "/auth",
     "/onboarding",
+    "/company/setup",
     "/download",
     "/verify-email",
     "/forgot-password",
@@ -214,12 +282,31 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     (nested && (!standaloneDesktopRoute || pathname === "/support" || pathname === "/settings")) ||
     pathname === "/billing" ||
     pathname === "/profile" ||
+    pathname === "/my-contributions" ||
     pathname === "/post";
+  const headerBackFallback = pathname === "/billing" || pathname === "/my-contributions"
+    ? "/profile"
+    : pathname.startsWith("/companies/")
+      ? "/companies"
+      : "/";
 
   useEffect(() => {
     if (!needsEmailVerification || pathname === "/verify-email" || pathname === "/auth") return;
     void navigate({ to: "/verify-email", replace: true });
   }, [needsEmailVerification, pathname, navigate]);
+
+  useEffect(() => {
+    if (!user || needsEmailVerification || accountProfileLoading || (!accountProfileFetchedAfterMount && !pendingCompanySignup) || pathname === "/company/setup" || pathname === "/auth") return;
+    if (companySetupRequired) {
+      void navigate({ to: "/company/setup", replace: true });
+    }
+  }, [user, needsEmailVerification, accountProfileLoading, accountProfileFetchedAfterMount, pendingCompanySignup, companySetupRequired, pathname, navigate]);
+
+  useEffect(() => {
+    if (previousPathname.current === pathname) return;
+    closeNotifications();
+    previousPathname.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     if (onMessagesRoute) {
@@ -232,6 +319,30 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     }
     setUserMenuOpen(false);
   }, [pathname, routeConversationId, onMessagesRoute]);
+
+  useEffect(() => {
+    if (pathname !== "/" || !focusFeedSearchAfterNavigation.current) return;
+    const frame = window.requestAnimationFrame(() => {
+      const input = getFeedSearchInput();
+      if (!input) return;
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      input.focus({ preventScroll: true });
+      focusFeedSearchAfterNavigation.current = false;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, getFeedSearchInput]);
+
+  useEffect(() => {
+    const resetFeedSearch = () => setFeedSearchText("");
+    window.addEventListener("candid:feed-search-reset", resetFeedSearch);
+    return () => window.removeEventListener("candid:feed-search-reset", resetFeedSearch);
+  }, []);
+
+  useEffect(() => {
+    if (pathname === "/") {
+      window.dispatchEvent(new CustomEvent("candid:feed-search", { detail: feedSearchText }));
+    }
+  }, [pathname]);
 
   const userInitials =
     user?.displayName
@@ -263,6 +374,18 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       brandTapTimer.current = null;
       void navigate({ to: "/" });
     }, 320);
+  }
+
+  function focusFeedSearch() {
+    if (pathname !== "/") {
+      focusFeedSearchAfterNavigation.current = true;
+      void navigate({ to: "/" });
+      return;
+    }
+    const input = getFeedSearchInput();
+    if (!input) return;
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus({ preventScroll: true });
   }
 
   function handleLeave() {
@@ -309,7 +432,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }
 
   const showDock = dockRoots.includes(pathname) && !standaloneDesktopRoute;
-  const onBillingPage = pathname === "/billing" && Boolean(user);
 
   if (user && accountProfile?.investigationHold) {
     return (
@@ -346,6 +468,18 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  if (user && (accountProfileLoading || (!accountProfileFetchedAfterMount && !accountProfileError)) && pathname !== "/company/setup" && pathname !== "/auth") {
+    return <main className="flex min-h-dvh w-full items-center justify-center bg-background text-foreground"><Loader2 className="mr-3 size-5 animate-spin text-primary" /><span className="text-sm text-muted-foreground">Checking your account setup…</span></main>;
+  }
+
+  if (user && !needsEmailVerification && companySetupRequired && pathname !== "/company/setup" && pathname !== "/auth") {
+    return <main className="flex min-h-dvh w-full items-center justify-center bg-background text-foreground"><Loader2 className="mr-3 size-5 animate-spin text-primary" /><span className="text-sm text-muted-foreground">Opening your company setup…</span></main>;
+  }
+
+  if (user && accountProfileError && pathname !== "/company/setup" && pathname !== "/auth") {
+    return <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-3 bg-background px-6 text-center text-foreground"><p className="text-sm text-muted-foreground">We couldn’t verify your account setup.</p><Button variant="outline" onClick={() => void refetchAccountProfile()}>Try again</Button></main>;
+  }
+
   if (needsEmailVerification && pathname !== "/verify-email" && pathname !== "/auth") {
     return (
       <main className="flex min-h-dvh w-full items-center justify-center bg-background px-6 text-foreground">
@@ -357,6 +491,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-background md:pb-6">
+
       <SplashScreen />
       <MechanicEasterEgg open={mechanicEggOpen} onClose={closeMechanicEgg} />
       <RouteProgress />
@@ -379,142 +514,167 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       )}
       <header
         className={cn(
-          "sticky top-0 z-[80] border-b border-border glass-card",
-          companyProfileRoute && "md:ml-72",
-          standaloneDesktopRoute && "md:hidden",
-          fullscreenRoute && "hidden",
-          messagesInboxRoute && "hidden",
+          "sticky top-0 z-[80] border-b border-border bg-background",
+          fullscreenRoute && "max-md:hidden",
+          messagesInboxRoute && "max-md:hidden",
           directConversationRoute && "max-md:hidden",
         )}
       >
-        <div className="app-shell flex h-16 items-center gap-3">
+        <div className={cn("app-shell relative flex h-16 items-center gap-3 xl:h-[70px]", companySetupRoute && "max-md:hidden")}>
+          <button
+            type="button"
+            onClick={handleBrandTap}
+            aria-label="Candid home"
+            className="hidden shrink-0 items-center gap-2 md:flex"
+          >
+            <CandidBrand />
+          </button>
           {companyProfileRoute ? (
-            <>
-              <button
-                type="button"
-                onClick={handleBrandTap}
-                aria-label="Candid home"
-                className="hidden items-center gap-2 md:flex"
-              >
-                <Flame className="size-5 text-primary" />
-                <span className="font-display text-lg font-semibold tracking-tight">Candid</span>
-              </button>
-              <div className="flex min-w-0 items-center gap-2 md:hidden">
-                <BackButton compact label="All companies" />
-                <span className="truncate font-display text-base font-semibold tracking-tight">
-                  Company
-                </span>
-              </div>
-            </>
+            <div className="flex min-w-0 items-center gap-2 md:hidden">
+              <BackButton compact label="All companies" />
+              <span className="truncate font-display text-base font-semibold tracking-tight">Company</span>
+            </div>
           ) : headerBack ? (
-            <div className="flex min-w-0 items-center gap-2">
-              <BackButton compact label={nestedTitle(pathname)} />
-              <span className="truncate font-display text-base font-semibold tracking-tight">
-                {nestedTitle(pathname)}
-              </span>
+            <div className="flex min-w-0 items-center gap-2 md:hidden">
+              <BackButton compact label={nestedTitle(pathname)} fallback={headerBackFallback} />
+              <span className="truncate font-display text-base font-semibold tracking-tight">{nestedTitle(pathname)}</span>
             </div>
           ) : (
             <button
               type="button"
               onClick={handleBrandTap}
               aria-label="Candid home"
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 md:hidden"
             >
-              <Flame className="size-5 text-primary" />
-              <span className="font-display text-lg font-semibold tracking-tight">Candid</span>
+              <CandidBrand />
             </button>
           )}
+          {headerBack ? (
+            <div className="ml-2 hidden min-w-0 items-center gap-2 border-l border-border pl-3 md:flex">
+              <BackButton compact label={nestedTitle(pathname)} fallback={headerBackFallback} />
+              <span className="truncate text-xs font-medium text-muted-foreground">{nestedTitle(pathname)}</span>
+            </div>
+          ) : null}
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            {onBillingPage ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Billing menu"
-                    title="Billing menu"
-                    className="size-10 rounded-full border-border bg-background shadow-sm"
-                  >
-                    <Menu className="size-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 rounded-2xl p-1.5">
-                  <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">
-                    Billing options
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="min-h-12 cursor-pointer rounded-xl px-3"
-                    onSelect={() => dispatchBillingMenuAction("payment-method")}
-                  >
-                    <CreditCard className="size-4 text-primary" />
-                    <span className="flex-1">Payment method</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="min-h-12 cursor-pointer rounded-xl px-3"
-                    onSelect={() => dispatchBillingMenuAction("payment-history")}
-                  >
-                    <ReceiptText className="size-4 text-primary" />
-                    <span className="flex-1">Payment history</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={toggleMessages}
-                  aria-label="Toggle messages"
-                  className={cn(
-                    "relative inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-                    messagesVisible && "bg-secondary text-foreground",
-                  )}
-                >
-                  <MessagesSquare className="size-4" />
-                  {(messageState?.unread ?? 0) > 0 ? <Count value={messageState!.unread} /> : null}
-                </button>
-                <Link
-                  to="/search"
-                  aria-label="Search Candid"
-                  className={cn(
-                    "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-                    pathname === "/search" && "bg-secondary text-foreground",
-                  )}
-                >
-                  <Search className="size-4" />
-                </Link>
-                {user ? (
-                  <Link
-                    to="/billing"
-                    aria-label="Membership"
-                    title="Membership"
-                    className={cn(
-                      "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-primary",
-                      pathname.startsWith("/billing") && "bg-secondary text-primary",
-                    )}
-                  >
-                    <Gem className="size-4" />
-                  </Link>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={toggleNotifications}
-                  aria-label="Toggle notifications"
-                  className="relative inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  <Bell className="size-4" />
-                  {unread > 0 ? <Count value={unread} /> : null}
-                </button>
-                <ThemeToggle />
-              </>
-            )}
-            <Button asChild size="sm" className="glow-primary hidden sm:inline-flex">
+          {pathname === "/" || companyGroupSlug ? (
+            <>
+              {companyWorkspaces.length ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" aria-label="Switch workspace" className="ml-6 hidden h-9 w-[200px] shrink-0 items-center gap-2 rounded-[0.3rem] border border-border bg-card px-3 text-xs text-muted-foreground transition hover:border-primary/40 hover:text-foreground xl:flex">
+                      {currentWorkspace ? <Building2 className="size-4 shrink-0 text-primary" /> : <Globe2 className="size-4 shrink-0 text-primary" />}
+                      <span className="min-w-0 flex-1 truncate text-left">{currentWorkspace?.name ?? "Community"}</span>
+                      <ChevronDown className="size-4 shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-64 rounded-[0.3rem] p-1.5">
+                    <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">Switch workspace</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/" className="min-h-10 cursor-pointer rounded-[0.3rem]">
+                        <Globe2 className="size-4 text-primary" />
+                        <span className="flex-1">Community</span>
+                        {!currentWorkspace ? <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" /> : null}
+                      </Link>
+                    </DropdownMenuItem>
+                    {companyWorkspaces.map((workspace) => (
+                      <DropdownMenuItem key={workspace.company_id} asChild>
+                        <Link to="/company-groups/$slug" params={{ slug: workspace.slug }} className="min-h-10 cursor-pointer rounded-[0.3rem]">
+                          <Building2 className="size-4 text-primary" />
+                          <span className="flex-1 truncate">{workspace.name}</span>
+                          {currentWorkspace?.company_id === workspace.company_id ? <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" /> : null}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+              <div className="relative ml-auto hidden h-9 w-[min(430px,30vw)] min-w-0 shrink items-center gap-2 rounded-[0.3rem] border border-border bg-card px-3 text-xs text-muted-foreground transition focus-within:border-primary/60 xl:flex">
+                <Search className="size-4 shrink-0" />
+                <input
+                  id="top-feed-search"
+                  type="search"
+                  value={feedSearchText}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setFeedSearchText(value);
+                    window.dispatchEvent(new CustomEvent("candid:feed-search", { detail: value }));
+                  }}
+                  placeholder="Search stories, companies, topics…"
+                  aria-label="Search stories, companies, and topics in the feed"
+                  className="h-full min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+                />
+              </div>
+            </>
+          ) : null}
+
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 xl:gap-3">
+            <button
+              type="button"
+              onClick={toggleMessages}
+              aria-label="Toggle messages"
+              className={cn(
+                "relative inline-flex size-9 items-center justify-center rounded-[0.3rem] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                messagesVisible && "bg-secondary text-foreground",
+              )}
+            >
+              <MessagesSquare className="size-4" />
+              {(messageState?.unread ?? 0) > 0 ? <Count value={messageState!.unread} /> : null}
+            </button>
+            <button
+              type="button"
+              onClick={focusFeedSearch}
+              aria-label="Search Candid"
+              className={cn(
+                "inline-flex size-9 items-center justify-center rounded-[0.3rem] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                pathname === "/" && "xl:hidden",
+              )}
+            >
+              <Search className="size-4" />
+            </button>
+            {user ? (
+              <Link
+                to="/billing"
+                aria-label="Membership"
+                title="Membership"
+                className={cn(
+                  "inline-flex size-9 items-center justify-center rounded-[0.3rem] text-muted-foreground transition-colors hover:bg-secondary hover:text-primary",
+                  pathname.startsWith("/billing") && "bg-secondary text-primary",
+                  pathname === "/" && "xl:hidden",
+                )}
+              >
+                <Gem className="size-4" />
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={toggleNotifications}
+              aria-label="Toggle notifications"
+              className="relative inline-flex size-9 items-center justify-center rounded-[0.3rem] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <Bell className="size-4" />
+              {unread > 0 ? <Count value={unread} /> : null}
+            </button>
+            <ThemeToggle />
+            <Button asChild size="sm" className="glow-primary hidden sm:inline-flex xl:h-9 xl:rounded-[0.3rem] xl:px-4 xl:text-xs">
               <Link to="/post">
                 <PenLine className="size-4" /> Post a story
               </Link>
             </Button>
+            {user ? (
+              <div className="relative hidden xl:block">
+                <button type="button" onClick={() => setUserMenuOpen((current) => !current)} aria-label="Open account menu" aria-expanded={userMenuOpen} className="rounded-[0.3rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <ProfileAvatar photoUrl={accountProfile?.photoUrl} initials={userInitials} className="size-9 rounded-[0.3rem] border border-border" />
+                </button>
+                {userMenuOpen ? <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-[0.3rem] border border-border bg-popover p-1.5 text-xs shadow-2xl">
+                  <Link to="/profile" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><UserRound className="size-4" /> Profile</Link>
+                  <Link to="/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Settings className="size-4" /> Settings</Link>
+                  <Link to="/billing" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Wallet className="size-4" /> Billing &amp; packages</Link>
+                  <a href="/downloads/candid.apk" download="candid.apk" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Smartphone className="size-4" /> Download Candid for Android</a>
+                  <button type="button" onClick={() => { setUserMenuOpen(false); handleLeave(); }} className="flex w-full items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-left text-foreground hover:bg-secondary"><LogOut className="size-4" /> Log out</button>
+                </div> : null}
+              </div>
+            ) : null}
             {!user ? (
               <Button asChild variant="ghost" size="sm">
                 <Link to="/auth">Sign in</Link>
@@ -522,6 +682,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ) : null}
           </div>
         </div>
+        {companySetupRoute ? (
+          <div className="ml-auto flex h-16 items-center justify-end gap-2 px-4 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => {
+                setRememberChoice(false);
+                setConfirmSignOut(true);
+              }}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        ) : null}
       </header>
 
       <div
@@ -536,20 +713,127 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               ? "w-full md:app-shell"
               : pathname === "/my-contributions"
                 ? "w-full"
-                : "app-shell"),
+                : pathname === "/" ? "w-full" : "app-shell"),
         )}
       >
         <aside
           className={cn(
-            "fixed bottom-0 left-0 z-30 hidden w-72 flex-col border-r border-border bg-card/95 px-4 pb-4 pt-6 shadow-sm backdrop-blur md:flex",
-            messagesInboxRoute ? "top-0" : "top-16",
+            "fixed bottom-0 left-0 z-30 hidden w-72 flex-col border-r border-border bg-card/95 px-4 pb-4 pt-6 shadow-sm backdrop-blur md:flex xl:w-[228px] xl:px-4 xl:pb-4 xl:pt-7",
+            "top-16 xl:top-[70px]",
             standaloneDesktopRoute && "md:hidden",
             companyProfileRoute && "md:hidden",
           )}
         >
+          {companyWatchRoute ? (
+            <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Company radar navigation">
+              <div className="px-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your workspace</p>
+                <p className="mt-2 font-display text-sm font-semibold text-foreground">Company radar</p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Private employer updates, all in one place.</p>
+              </div>
+              <div className="space-y-1">
+                <Link to="/companies/watched" aria-current="page" className="flex min-h-9 items-center gap-2 rounded-[0.3rem] bg-primary/10 px-2 text-xs font-medium text-primary">
+                  <Radar className="size-4" /> Your radar <span className="ml-auto size-1.5 rounded-full bg-primary" />
+                </Link>
+                <Link to="/companies" className="flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                  <Building2 className="size-4" /> Company directory
+                </Link>
+              </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Popular employers</p>
+                  <BarChart3 className="size-3.5 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  {popularEmployers.map((company) => (
+                    <Link key={company.company_id} to="/companies/$slug" params={{ slug: company.slug! }} className="group flex min-h-11 items-center gap-2 rounded-[0.3rem] px-2 py-1 transition-colors hover:bg-secondary">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-secondary text-[10px] font-semibold text-primary">{company.name?.slice(0, 1) ?? "C"}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">{company.name}</span>
+                        <span className="block truncate text-[10px] text-muted-foreground">{company.industry || "Employer"} · {Number(company.story_count ?? 0).toLocaleString()} stories</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your communities</p>
+                <div className="space-y-1">
+                  {companyWorkspaces.length ? companyWorkspaces.slice(0, 4).map((workspace) => (
+                    <Link key={workspace.company_id} to="/company-groups/$slug" params={{ slug: workspace.slug }} className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                      <Hash className="size-3.5 text-primary" /><span className="truncate">#{workspace.slug}</span>
+                    </Link>
+                  )) : (
+                    <Link to="/companies" className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                      <Compass className="size-3.5 text-primary" /> Find a company community
+                    </Link>
+                  )}
+                </div>
+              </div>
+              <div className="rounded-[0.3rem] border border-border/70 bg-secondary/30 p-3">
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-foreground"><EyeOff className="size-3.5 text-primary" /> Radar is private</div>
+                <p className="mt-1.5 text-[10px] leading-4 text-muted-foreground">Employers cannot see who tracks them. Alerts come only to you.</p>
+              </div>
+            </nav>
+          ) : companyGroupSlug ? (
+            <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Company communities">
+              <div className="px-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Community space</p>
+                <p className="mt-2 truncate font-display text-sm font-semibold text-foreground">#{companyGroupSlug}</p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Workplace stories and conversations</p>
+              </div>
+              <div>
+                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your groups</p>
+                <div className="space-y-1">
+                  {companyWorkspaces.length ? companyWorkspaces.slice(0, 5).map((workspace) => (
+                    <Link
+                      key={workspace.company_id}
+                      to="/company-groups/$slug"
+                      params={{ slug: workspace.slug }}
+                      aria-current={workspace.slug === companyGroupSlug ? "page" : undefined}
+                      className={cn(
+                        "group flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                        workspace.slug === companyGroupSlug && "bg-primary/10 font-medium text-primary",
+                      )}
+                    >
+                      <Hash className="size-3.5 shrink-0" />
+                      <span className="truncate">{workspace.name}</span>
+                    </Link>
+                  )) : (
+                    <div className="rounded-[0.3rem] bg-secondary/40 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">Join a company group to keep it here.</div>
+                  )}
+                </div>
+              </div>
+              <div>
+                <div className="mb-2 flex items-center justify-between px-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Explore groups</p>
+                  <Compass className="size-3.5 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  {suggestedGroups.map((company) => (
+                    <Link
+                      key={company.company_id}
+                      to="/company-groups/$slug"
+                      params={{ slug: company.slug! }}
+                      className="group flex min-h-12 items-center gap-2 rounded-[0.3rem] px-2 py-1.5 transition-colors hover:bg-secondary"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-primary/10 text-[10px] font-semibold text-primary">{company.name?.slice(0, 1) ?? "#"}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">#{company.slug}</span>
+                        <span className="block truncate text-[10px] text-muted-foreground">{company.industry || "Company group"} · {Number(company.story_count ?? 0).toLocaleString()} stories</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                <Link to="/companies" className="mt-2 flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10">
+                  <Building2 className="size-3.5" /> Browse company directory
+                </Link>
+              </div>
+            </nav>
+          ) : (
           <nav className="space-y-7" aria-label="Main navigation">
             <div>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground">
+              <p className="mb-2 px-3 text-sm font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
                 Workspace
               </p>
               <div className="space-y-1">
@@ -567,7 +851,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground">
+              <p className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
                 Explore
               </p>
               <div className="space-y-1">
@@ -577,12 +861,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </nav>
-          <div className="my-5 border-t border-border" />
+          )}
+          <div className="my-5 border-t border-border xl:my-7" />
           <div className="mt-auto space-y-3">
             <Link
               to="/support"
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:min-h-9 xl:gap-2 xl:rounded-[0.3rem] xl:px-2 xl:text-sm",
                 pathname === "/support" && "bg-secondary text-foreground",
               )}
             >
@@ -590,20 +875,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               Help &amp; support
             </Link>
             {user ? (
-              <div className="relative">
+              <div className="relative xl:hidden">
                 <button
                   type="button"
                   onClick={() => setUserMenuOpen((current) => !current)}
                   aria-expanded={userMenuOpen}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-border bg-secondary/45 p-2.5 text-left transition-colors hover:bg-secondary"
+              className="flex w-full items-center gap-3 rounded-2xl border border-border bg-secondary/45 p-2.5 text-left transition-colors hover:bg-secondary xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t xl:bg-transparent xl:px-0 xl:pt-5 xl:hover:bg-transparent"
                 >
                   <ProfileAvatar
                     photoUrl={accountProfile?.photoUrl}
                     initials={userInitials}
-                    className="size-10 shrink-0 rounded-xl"
+                    className="size-10 shrink-0 rounded-xl xl:size-12 xl:rounded-full"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-foreground">
+                    <div className="truncate text-sm font-medium text-foreground xl:text-base">
                       {user.displayName || user.email || "My account"}
                     </div>
                     <div className="text-xs text-muted-foreground">Member account</div>
@@ -668,11 +953,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </aside>
         <main
           className={cn(
-            "min-w-0 md:pb-10 md:pl-80",
+            "min-w-0",
+            !standaloneDesktopRoute && "md:pb-10 md:pl-80 xl:pl-[250px]",
             companyProfileRoute && "md:pl-72",
             fullscreenRoute ||
               messagesInboxRoute ||
               pathname === "/post" ||
+              pathname === "/company/setup" ||
               pathname === "/profile" ||
               pathname === "/settings" ||
               pathname === "/support" ||
@@ -680,7 +967,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               ? "p-0 md:pb-0"
               : /^\/(companies|stories|u)\/[^/]+/.test(pathname)
                 ? "pt-0 md:pt-6"
-                : "pt-6",
+              : pathname === "/" ? "pt-6 xl:pt-8" : "pt-6",
             !fullscreenRoute &&
               pathname !== "/support" &&
               !messagesInboxRoute &&
@@ -689,7 +976,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             directConversationRoute &&
               "h-dvh overflow-hidden md:h-[calc(100dvh-4rem)] xl:h-auto xl:overflow-visible",
             standaloneDesktopRoute &&
-              "md:fixed md:inset-0 md:z-[90] md:overflow-y-auto md:bg-background md:p-0",
+              "md:fixed md:inset-x-0 md:bottom-0 md:top-16 md:z-[90] md:overflow-y-auto md:bg-background md:p-0 xl:top-[70px]",
             pathname === "/profile" && "md:overflow-hidden",
             pathname === "/my-contributions" && "md:overflow-hidden",
           )}
@@ -698,7 +985,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </main>
 
         {pathname === "/" ? (
-          <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted-foreground md:ml-80">
+          <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted-foreground md:ml-80 xl:ml-[390px]">
             © 2026 Lusaa Limited. All rights reserved. v1.1
           </footer>
         ) : null}
@@ -839,6 +1126,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function CandidBrand() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-2" aria-hidden="true">
+      <img src="/candid-logo-mark.png" alt="" className="h-9 w-8 object-contain" />
+      <span className="font-display text-lg font-semibold tracking-tight text-foreground">
+        Candi<span className="text-primary">d</span>
+      </span>
+    </span>
+  );
+}
+
 function Count({ value }: { value: number }) {
   return (
     <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
@@ -859,21 +1157,22 @@ function SidebarLink({
       to={item.to}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-        active && "bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/20",
+        "group flex min-h-12 items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:min-h-11 xl:gap-2 xl:rounded-[0.3rem] xl:px-2 xl:py-1 xl:text-sm",
+        active && "bg-primary/10 text-primary shadow-none ring-0",
       )}
     >
       <span
         className={cn(
-          "flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors",
+          "flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors xl:size-6 xl:rounded-none xl:bg-transparent",
           active
-            ? "bg-primary text-primary-foreground"
-            : "bg-secondary/70 text-muted-foreground group-hover:text-foreground",
+            ? "bg-primary text-primary-foreground xl:bg-transparent xl:text-primary"
+            : "bg-secondary/70 text-muted-foreground group-hover:text-foreground xl:bg-transparent",
         )}
       >
-        <Icon className="size-5" />
+        <Icon className="size-5 xl:size-4" />
       </span>
       <span className="truncate">{item.label}</span>
+      {active ? <span className="ml-auto hidden size-2 rounded-full bg-primary xl:block" /> : null}
     </Link>
   );
 }

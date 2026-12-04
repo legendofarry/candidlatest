@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Crosshair, Loader2, Radar } from "lucide-react";
+import { Crosshair, Loader2, Plus, Radar } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { getCompanyWatchStatus, updateCompanyWatch } from "@/lib/company-watch.functions";
@@ -19,7 +19,7 @@ export function CompanyWatchButton({
   companyId: string;
   companySlug: string;
   companyName: string;
-  variant?: "default" | "hero" | "compact" | "sidebar";
+  variant?: "default" | "hero" | "compact" | "sidebar" | "radar";
 }) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -49,15 +49,19 @@ export function CompanyWatchButton({
 
   const size =
     variant === "sidebar"
-      ? "h-14 w-full rounded-2xl px-5 text-base"
+      ? "h-14 w-full rounded-[0.3rem] px-5 text-base"
       : variant === "hero"
         ? "h-11 px-5 text-sm"
+        : variant === "radar"
+          ? "h-8 rounded-[0.3rem] px-3 text-xs"
         : variant === "compact"
           ? "h-8 px-3 text-xs"
           : "h-9 px-4 text-sm";
   const idle =
     variant === "sidebar"
       ? "border border-transparent bg-primary text-primary-foreground shadow-[0_12px_32px_-14px_var(--primary)] hover:brightness-105"
+      : variant === "radar"
+        ? "border border-transparent bg-primary text-primary-foreground hover:brightness-105"
       : "border border-border bg-background/60 text-foreground backdrop-blur-md hover:border-primary/60 hover:text-primary";
 
   if (!user || !user.emailVerified) {
@@ -85,7 +89,9 @@ export function CompanyWatchButton({
         base,
         size,
         watching
-          ? "bg-primary text-primary-foreground shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_18%,transparent),0_8px_30px_-8px_var(--primary)]"
+          ? variant === "radar"
+            ? "border border-border bg-background/70 text-foreground hover:border-primary/50 hover:text-primary"
+            : "bg-primary text-primary-foreground"
           : idle,
       )}
     >
@@ -96,11 +102,13 @@ export function CompanyWatchButton({
         <Loader2 className="size-4 animate-spin" />
       ) : watching ? (
         <Radar key="on" className="reticle-lock relative size-4" />
+      ) : variant === "radar" ? (
+        <Plus key="add" className="size-4 transition-transform group-hover:rotate-90" />
       ) : (
         <Crosshair key="off" className="size-4 transition-transform duration-500 group-hover:rotate-90" />
       )}
       <span className="relative">
-        {watch.isError ? "Retry" : watching ? "Untrack" : variant === "compact" ? "Track" : "Track company"}
+        {watch.isError ? "Retry" : watching ? "Untrack" : variant === "compact" || variant === "radar" ? "Track" : "Track company"}
       </span>
     </button>
   );

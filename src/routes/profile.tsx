@@ -4,15 +4,21 @@ import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import {
   BadgeCheck,
+  Bookmark,
   Building2,
   ChevronDown,
   ChevronRight,
+  Eye,
+  FileText,
   Link2,
   LogOut,
+  MessageSquare,
   PenLine,
   Settings,
   ShieldCheck,
+  Users,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -39,7 +45,6 @@ import { FollowedStories } from "@/components/site/followed-stories";
 import { SavedCommunityPosts } from "@/components/site/saved-community-posts";
 import { useAuth } from "@/hooks/useAuth";
 import { inbox, notify as toast } from "@/lib/notifications-store";
-import { FloatingBackButton } from "@/components/site/floating-back-button";
 import {
   ProfileAvatar,
   ProfileCoverPicker,
@@ -167,11 +172,7 @@ function ProfilePage() {
       ? `anon-${user.uid.slice(0, 6)}`
       : "Guest";
   return (
-    <div className="min-h-screen bg-background md:h-dvh md:overflow-hidden">
-      <FloatingBackButton
-        onClick={() => navigate({ to: "/" })}
-        className="hidden md:inline-flex"
-      />
+    <div className="split-page-root">
       {user ? (
         <AccountSwitcher
           open={accountSwitcherOpen}
@@ -210,12 +211,12 @@ function ProfilePage() {
           }}
         />
       ) : null}
-      <section className="min-h-screen md:h-dvh md:min-h-0">
+      <section className="min-h-screen md:h-full md:min-h-0">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          className="mx-auto w-full max-w-5xl space-y-4 px-3 pb-8 sm:px-5 md:mx-0 md:grid md:h-full md:max-w-none md:grid-cols-[minmax(280px,0.86fr)_1.14fr] md:gap-0 md:space-y-0 md:px-0 md:pb-0"
+          className="split-page-grid w-full space-y-4 px-3 pb-8 sm:px-5 md:gap-0 md:space-y-0 md:px-0 md:pb-0"
         >
           <SplitVisualPanel
             eyebrow="The Candid community"
@@ -227,8 +228,8 @@ function ProfilePage() {
             description="Honest stories help people choose better workplaces — and help employers make real change."
           />
 
-          <div className="min-w-0 md:h-dvh md:overflow-x-hidden md:overflow-y-auto md:overscroll-contain md:bg-background/90 md:px-8 md:pb-8 md:pt-16 lg:px-12">
-            <div className="mx-auto w-full max-w-5xl space-y-4 pb-8 md:space-y-6 md:pb-10">
+          <div className="split-page-content md:bg-background/90 md:px-8 md:pb-8 md:pt-6 lg:px-12">
+            <div className="mx-auto w-full max-w-4xl space-y-4 pb-8 md:max-w-none md:space-y-5 md:pb-10">
           <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground md:block">
             Your profile
           </p>
@@ -298,7 +299,7 @@ function ProfilePage() {
                         type="button"
                         aria-label="Switch accounts"
                         onClick={() => setAccountSwitcherOpen(true)}
-                        className="inline-flex min-w-0 items-center gap-1 rounded-sm text-inherit transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-w-0 items-center gap-1 rounded-[0.3rem] text-inherit transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span className="truncate">{handle}</span>
                         <ChevronDown className="size-4 shrink-0" />
@@ -321,7 +322,7 @@ function ProfilePage() {
                         size="icon"
                         aria-label="Profile settings"
                         title="Profile settings"
-                        className="size-8 shrink-0 rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                        className="size-8 shrink-0 rounded-[0.3rem] text-muted-foreground hover:bg-primary/10 hover:text-primary"
                         onClick={() => setProfileSettingsOpen(true)}
                       >
                         <Settings className="size-4" />
@@ -347,7 +348,7 @@ function ProfilePage() {
               </motion.div>
               {user && onboarding.data?.username ? (
                 <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border pt-4 md:mt-3 md:w-fit md:border-0 md:pt-0">
-                  <Button asChild className="h-11 rounded-xl md:h-10 md:rounded-full md:px-5 md:text-sm">
+                  <Button asChild className="h-11 rounded-[0.3rem] md:h-10 md:rounded-[0.3rem] md:px-5 md:text-sm">
                     <Link to="/post">
                       <PenLine className="size-4" /> Share a story
                     </Link>
@@ -561,31 +562,128 @@ function ProfilePage() {
 
               <div className="min-w-0">
                 {activeProfileSection === "overview" ? (
-                  <section className="space-y-3">
-                    <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                      Public links
-                    </h2>
-                    {socialLinks.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {socialLinks.map(([key, value]) => (
-                          <a
-                            key={key}
-                            href={value ?? undefined}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-secondary/70 px-3 py-2 text-sm text-primary transition-colors hover:bg-primary/10"
+                  <div className="space-y-7">
+                    <section aria-labelledby="profile-activity-title" className="space-y-3">
+                      <div className="flex items-end justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                            Your Candid activity
+                          </p>
+                          <h2 id="profile-activity-title" className="mt-1 text-lg font-semibold">
+                            Profile at a glance
+                          </h2>
+                        </div>
+                        {user ? (
+                          <Link
+                            to="/my-contributions"
+                            className="inline-flex items-center gap-1 rounded-[0.3rem] px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                           >
-                            <Link2 className="size-3.5" />
-                            <span className="capitalize">{key}</span>
-                          </a>
-                        ))}
+                            Manage contributions <ChevronRight className="size-3.5" />
+                          </Link>
+                        ) : null}
                       </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        Add links to your profile from profile settings.
-                      </p>
-                    )}
-                  </section>
+                      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+                        <ProfileMetric icon={FileText} label="Stories" value={publicProfile.data?.contributions.stories} />
+                        <ProfileMetric icon={MessageSquare} label="Comments" value={publicProfile.data?.contributions.comments} />
+                        <ProfileMetric icon={Users} label="Followers" value={publicProfile.data?.followers} />
+                        <ProfileMetric icon={Eye} label="Following" value={publicProfile.data?.following} />
+                      </div>
+                    </section>
+
+                    <section aria-labelledby="profile-recent-title" className="space-y-3">
+                      <div className="flex items-center justify-between gap-4 border-b border-border pb-3">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                            Shared with the community
+                          </p>
+                          <h2 id="profile-recent-title" className="mt-1 text-lg font-semibold">
+                            Recent stories
+                          </h2>
+                        </div>
+                        {publicProfile.data?.stories.length ? (
+                          <span className="text-xs text-muted-foreground">
+                            {publicProfile.data.stories.length} shown
+                          </span>
+                        ) : null}
+                      </div>
+                      {publicProfile.isLoading ? (
+                        <p className="py-3 text-sm text-muted-foreground">Loading your public activity…</p>
+                      ) : publicProfile.data?.stories.length ? (
+                        <div className="divide-y divide-border">
+                          {publicProfile.data.stories.slice(0, 3).map((story) => (
+                            <Link
+                              key={story.id}
+                              to="/stories/$id"
+                              params={{ id: story.id }}
+                              className="group flex items-center justify-between gap-4 py-3 transition-colors hover:text-primary"
+                            >
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-medium text-foreground group-hover:text-primary">
+                                  {story.title}
+                                </span>
+                                <span className="mt-1 block truncate text-xs text-muted-foreground">
+                                  {story.company_name || "Workplace story"}
+                                  {story.created_at ? ` · ${new Date(story.created_at).toLocaleDateString()}` : ""}
+                                </span>
+                              </span>
+                              <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-start gap-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                          <p className="max-w-md text-sm text-muted-foreground">
+                            Your public stories will appear here. Share a workplace experience to start building your profile.
+                          </p>
+                          {user && onboarding.data?.username ? (
+                            <Button asChild size="sm" className="rounded-[0.3rem]">
+                              <Link to="/post"><PenLine className="size-3.5" /> Share a story</Link>
+                            </Button>
+                          ) : null}
+                        </div>
+                      )}
+                    </section>
+
+                    <section aria-labelledby="profile-links-title" className="border-t border-border pt-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                            Around Candid
+                          </p>
+                          <h2 id="profile-links-title" className="mt-1 text-sm font-semibold">
+                            Your space
+                          </h2>
+                        </div>
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {socialLinks.map(([key, value]) => (
+                            <a
+                              key={key}
+                              href={value ?? undefined}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                            >
+                              <Link2 className="size-3" /><span className="capitalize">{key}</span>
+                            </a>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => setActiveProfileSection("saved")}
+                            className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            <Bookmark className="size-3" /> Saved stories
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setProfileSettingsOpen(true)}
+                            className="inline-flex items-center gap-1.5 rounded-[0.3rem] border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            <Settings className="size-3" /> Edit profile
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
                 ) : null}
 
                 {activeProfileSection === "following" ? (
@@ -737,6 +835,26 @@ function SettingsGroup({ title, children }: { title: string; children: React.Rea
         {children}
       </div>
     </section>
+  );
+}
+
+function ProfileMetric({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number | undefined;
+}) {
+  return (
+    <div className="flex items-center gap-3 border-b border-border py-3 first:border-t sm:first:border-t-0 xl:first:border-t">
+      <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-lg font-semibold leading-none tabular-nums">{value ?? "—"}</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{label}</p>
+      </div>
+    </div>
   );
 }
 

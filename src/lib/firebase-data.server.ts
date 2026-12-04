@@ -571,6 +571,7 @@ async function calculateCompanyScores() {
         verified: Boolean(company.verified),
         industry: company.industry,
         county: company.county,
+        aliases: company.aliases ?? [],
         story_count: companyStories.length,
         rating_count: companyRatings.length,
         pay_on_time: metricAverages.pay_on_time,
@@ -1094,40 +1095,53 @@ async function calculatePublicStories(input: {
   const visibleSelected = selected.filter(
     ({ story }) => story.author_id && allowedAuthorIds.has(story.author_id),
   );
-  await Promise.all(
-    visibleSelected.map(({ story, updateTime }) => getTopLevelCommentCount(story, updateTime)),
+  const [companyDocs] = await Promise.all([
+    Promise.all(
+      [...new Set(visibleSelected.map(({ story }) => story.company_id).filter(Boolean))].map((id) =>
+        readDocument<CompanyRecord>("companies", id),
+      ),
+    ),
+    Promise.all(
+      visibleSelected.map(({ story, updateTime }) => getTopLevelCommentCount(story, updateTime)),
+    ),
+  ]);
+  const companiesById = new Map(
+    companyDocs.filter(Boolean).map((company) => [company!.id, company!]),
   );
   const profilesById = new Map(
     authorProfiles
       .filter((profile): profile is ProfileRecord => Boolean(profile))
       .map((profile) => [profile.id, profile]),
   );
-  return visibleSelected.map(({ story }) => ({
-    ...publicStoryFields(story, input.viewerId ?? null),
-    title: story.title,
-    body: story.body,
-    ...publicWorkplaceCoordinates(story),
-    company_location_suggestion: null,
-    created_at: story.created_at,
-    id: story.id,
-    company_id: story.company_id,
-    company_name: story.company_name ?? null,
-    company_slug: null,
-    company_verified: Boolean(story.company_verified),
-    area: story.area ?? null,
-    likes: Number(story.likes ?? 0),
-    follower_count: Number(story.follower_count ?? 0),
-    reasons: story.reasons ?? [],
-    comment_count: Number(story.comment_count ?? 0),
-    metoo: story.metoo,
-    upvotes: story.upvotes,
-    would_work_again: story.would_work_again,
-    author_username: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_username ?? (story.author_id ? profilesById.get(story.author_id)?.username : null) ?? null,
-    author_photo_url: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_photo_url ?? (story.author_id ? profilesById.get(story.author_id)?.photo_url : null) ?? null,
-    author_membership_tier: story.is_anonymous && story.author_id !== input.viewerId ? "basic" : membershipBadgeTier(
-      story.author_id ? (profilesById.get(story.author_id) ?? undefined) : undefined,
-    ),
-  }));
+  return visibleSelected.map(({ story }) => {
+    const company = companiesById.get(story.company_id);
+    return {
+      ...publicStoryFields(story, input.viewerId ?? null),
+      title: story.title,
+      body: story.body,
+      ...publicWorkplaceCoordinates(story),
+      company_location_suggestion: null,
+      created_at: story.created_at,
+      id: story.id,
+      company_id: story.company_id,
+      company_name: company?.name ?? story.company_name ?? null,
+      company_slug: company && isPublicCompany(company) ? company.slug : null,
+      company_verified: Boolean(company?.verified),
+      area: story.area ?? null,
+      likes: Number(story.likes ?? 0),
+      follower_count: Number(story.follower_count ?? 0),
+      reasons: story.reasons ?? [],
+      comment_count: Number(story.comment_count ?? 0),
+      metoo: story.metoo,
+      upvotes: story.upvotes,
+      would_work_again: story.would_work_again,
+      author_username: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_username ?? (story.author_id ? profilesById.get(story.author_id)?.username : null) ?? null,
+      author_photo_url: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_photo_url ?? (story.author_id ? profilesById.get(story.author_id)?.photo_url : null) ?? null,
+      author_membership_tier: story.is_anonymous && story.author_id !== input.viewerId ? "basic" : membershipBadgeTier(
+        story.author_id ? (profilesById.get(story.author_id) ?? undefined) : undefined,
+      ),
+    };
+  });
 }
 
 export function getPublicStories(input: {
@@ -1285,7 +1299,8 @@ async function calculateCompanyView(slug: string) {
         industry: storedCompany.industry || curatedMatch.industry,
       }
     : storedCompany ?? curatedCompanies.find((entry) => entry.slug === slug) ?? null;
-  if (!company || !isPublicCompany(company)) return null;
+  if (!company) return null;
+  const companyIsListed = isPublicCompany(company);
 
   const [storiesSnapshot, scores, profile] = await Promise.all([
     db
@@ -1300,10 +1315,12 @@ async function calculateCompanyView(slug: string) {
   ]);
   const storyDocs = storiesSnapshot.docs.slice(0, 50);
   const queriedStories = storyDocs.map((doc) => toRecord<StoryRecord>(doc));
+  const storiesForPage = companyIsListed ? queriedStories : queriedStories.filter(isPublicFeedStory);
+  if (!companyIsListed && storiesForPage.length === 0) return null;
   const storyAuthors = await Promise.all(
     [
       ...new Set(
-        queriedStories.map((story) => story.author_id).filter((id): id is string => Boolean(id)),
+        storiesForPage.map((story) => story.author_id).filter((id): id is string => Boolean(id)),
       ),
     ].map((id) => readDocument<ProfileRecord>("profiles", id)),
   );
@@ -1312,7 +1329,7 @@ async function calculateCompanyView(slug: string) {
       .filter((profile): profile is ProfileRecord => Boolean(profile))
       .map((profile) => [profile.id, profile]),
   );
-  const stories = queriedStories.filter((story) => {
+  const stories = storiesForPage.filter((story) => {
     const author = story.author_id ? storyAuthorsById.get(story.author_id) : null;
     return Boolean(
       author &&
@@ -1792,9 +1809,9 @@ async function calculateSearchData(queryText: string, viewerId: string | null = 
       created_at: story.created_at,
       id: story.id,
       company_id: story.company_id,
-      company_name: story.company_name ?? null,
+      company_name: storyCompany?.name ?? story.company_name ?? null,
       company_slug: storyCompany && isPublicCompany(storyCompany) ? storyCompany.slug : null,
-      company_verified: Boolean(story.company_verified),
+      company_verified: Boolean(storyCompany?.verified),
       area: story.area ?? null,
       likes: Number(story.likes ?? 0),
       follower_count: Number(story.follower_count ?? 0),

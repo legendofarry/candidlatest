@@ -100,12 +100,14 @@ export function StoryCard({
   discussionOpen = false,
   onToggleDiscussion,
   trackedCompany = false,
+  compactDesktop = false,
 }: {
   story: PublicStory;
   index?: number;
   discussionOpen?: boolean;
   onToggleDiscussion?: (() => void) | undefined;
   trackedCompany?: boolean;
+  compactDesktop?: boolean;
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -165,7 +167,7 @@ export function StoryCard({
           />
         </header>
         {story.body ? (
-          <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed">
+          <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed xl:text-sm">
             <MentionText text={story.body} />
           </p>
         ) : null}
@@ -236,7 +238,7 @@ export function StoryCard({
           open();
         }
       }}
-      className={`animate-rise group relative cursor-pointer border-b border-border/70 px-3 py-6 pr-14 transition-colors hover:bg-secondary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5 ${discussionOpen ? "bg-primary/[0.03]" : ""}`}
+      className={`animate-rise group relative cursor-pointer border-b border-border/70 px-3 py-6 pr-14 transition-colors hover:bg-secondary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5 lg:mb-3 lg:rounded-xl lg:border lg:bg-card/70 lg:px-5 lg:py-5 lg:pr-12 lg:hover:bg-card xl:home-surface xl:rounded-[0.3rem] ${compactDesktop ? "xl:px-3 xl:py-3 xl:pr-10" : ""} ${discussionOpen ? "bg-primary/[0.03]" : ""}`}
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -300,7 +302,7 @@ export function StoryCard({
         />
       </div>
 
-      <h3 className="mt-2 text-lg font-semibold leading-snug">{story.title}</h3>
+      <h3 className={`mt-2 text-lg font-semibold leading-snug ${compactDesktop ? "xl:text-sm" : ""}`}>{story.title}</h3>
 
       <div className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
         {story.author_username ? (
@@ -325,7 +327,7 @@ export function StoryCard({
         <span>{formatDate(story.created_at)}</span>
       </div>
 
-      <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+      <p className={`mt-2 line-clamp-3 text-sm text-muted-foreground ${compactDesktop ? "xl:text-xs" : ""}`}>
         <MentionText text={story.body ?? ""} linkMentions={false} />
       </p>
 

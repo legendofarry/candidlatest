@@ -348,7 +348,7 @@ export function MessagesInbox({
       className={cn(embedded ? "mx-auto max-w-2xl" : "-mx-4 max-w-none md:mx-auto md:max-w-5xl")}
     >
       {!embedded ? (
-        <header className="border-b border-border bg-background px-4 pb-5 pt-4 sm:px-6 md:py-6">
+        <header className="border-b border-border bg-background px-4 pb-5 pt-4 sm:px-6 md:hidden">
           <div className="flex items-center gap-4">
             <Button
               type="button"
@@ -414,7 +414,7 @@ export function MessagesInbox({
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search chats"
             aria-label="Search chats"
-            className="h-14 rounded-full border-2 bg-card pl-12 text-base shadow-sm placeholder:text-muted-foreground/80"
+            className="h-10 rounded-[0.3rem] border-2 bg-card pl-12 text-base shadow-sm placeholder:text-muted-foreground/80"
           />
         </label>
         {!embedded ? (

@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { notify } from "@/lib/notifications-store";
 import { formatCount } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import {
   Drawer,
   DrawerContent,
@@ -37,6 +38,7 @@ type StoryItem = {
   status: string;
   storyId: string;
   companyName: string | null;
+  companyVerified: boolean;
   authorDeleted: boolean;
 };
 type StoryCursor = {
@@ -180,6 +182,7 @@ export function ManageProfileStoriesSheet({
                         <div className="min-w-0">
                           <p className="text-xs font-medium text-muted-foreground">
                             {story.companyName || "Workplace story"}
+                            {story.companyVerified ? <CompanyVerifiedBadge /> : null}
                           </p>
                           <h3 className="mt-1 text-base font-semibold leading-snug">{story.title}</h3>
                         </div>

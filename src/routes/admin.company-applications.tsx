@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, BadgeCheck, Building2, Check, Loader2, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { useAuth } from "@/hooks/useAuth";
 import {
   listCompanyAccountApplicationsAction,
@@ -21,11 +22,18 @@ type CompanyApplication = {
   id: string;
   user_id: string;
   company_id: string;
+  request_type?: "claim_existing" | "new_company";
   company_name: string;
   company_slug: string;
+  company_verified: boolean;
   role_title: string;
   company_website: string;
   registration_number?: string;
+  proposed_industry?: string;
+  proposed_country?: string;
+  proposed_location?: string;
+  representative_name?: string;
+  duplicate_matches?: Array<{ id: string; name: string; slug: string }>;
   verified_email_domain?: string | null;
   status: string;
   created_at: string;
@@ -49,7 +57,7 @@ function CompanyApplicationReviewPage() {
     try {
       await review({ data: { application_id: applicationId, decision, note: notes[applicationId] ?? "" } });
       await queryClient.invalidateQueries({ queryKey: ["company-account-applications"] });
-      toast.success(decision === "approve" ? "Company page verified" : "Request declined");
+      toast.success(decision === "approve" ? "Company page approved and verified" : "Request declined");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update this request.");
     } finally {
@@ -76,19 +84,26 @@ function CompanyApplicationReviewPage() {
             return (
               <article key={application.id} className="grid gap-6 py-7 md:grid-cols-[minmax(0,1fr)_minmax(18rem,0.7fr)] md:gap-10">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-5" /></span><div className="min-w-0"><h2 className="truncate text-lg font-semibold">{application.company_name}</h2><p className="text-xs text-muted-foreground">#{application.company_slug} · submitted {new Date(application.created_at).toLocaleDateString("en-KE")}</p></div></div>
+                  <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><Building2 className="size-5" /></span><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-primary">{application.request_type === "new_company" ? "New directory listing + representation" : "Existing company page claim"}</p><h2 className="flex items-center gap-1 truncate text-lg font-semibold"><span className="truncate">{application.request_type === "new_company" ? application.proposed_company_name || application.company_name : application.company_name}</span>{application.company_verified ? <CompanyVerifiedBadge /> : null}</h2><p className="text-xs text-muted-foreground">{application.company_slug ? `#${application.company_slug} · ` : "Not yet listed · "}submitted {new Date(application.created_at).toLocaleDateString("en-KE")}</p></div></div>
                   <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
                     <div><dt className="text-xs text-muted-foreground">Applicant role</dt><dd className="mt-1">{application.role_title}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Verified email domain</dt><dd className="mt-1">{application.verified_email_domain || "Not available"}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Company website</dt><dd className="mt-1 break-all"><a href={application.company_website} target="_blank" rel="noreferrer" className="text-primary underline-offset-4 hover:underline">{application.company_website}</a></dd></div>
                     <div><dt className="text-xs text-muted-foreground">Registration number</dt><dd className="mt-1">{application.registration_number || "Not provided"}</dd></div>
+                    {application.request_type === "new_company" ? <>
+                      <div><dt className="text-xs text-muted-foreground">Proposed representative</dt><dd className="mt-1">{application.representative_name || "Not provided"}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Industry</dt><dd className="mt-1">{application.proposed_industry || "Not provided"}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Location</dt><dd className="mt-1">{[application.proposed_location, application.proposed_country].filter(Boolean).join(", ") || "Not provided"}</dd></div>
+                    </> : null}
                   </dl>
+                  {application.request_type === "new_company" ? <p className="mt-4 border-l-2 border-amber-300 px-4 py-2 text-xs leading-5 text-muted-foreground">Approval publishes a new directory page, verifies it, and links it to this company account. Confirm the business and representative before approving.</p> : null}
+                  {application.duplicate_matches?.length ? <div className="mt-4 border-l-2 border-danger px-4 py-2 text-xs leading-5 text-danger">Possible existing page match{application.duplicate_matches.length > 1 ? "es" : ""}: {application.duplicate_matches.map((match) => `${match.name} (#${match.slug})`).join(", ")}. The system will block creating an exact duplicate; verify whether this should be a claim instead.</div> : null}
                   <p className="mt-5 text-xs leading-5 text-muted-foreground">Account ID: {application.user_id}</p>
                 </div>
                 <div className="space-y-4">
                   <Textarea value={notes[application.id] ?? ""} onChange={(event) => setNotes((current) => ({ ...current, [application.id]: event.target.value }))} maxLength={1000} placeholder="Review note (optional on approval; helpful if declined)" className="min-h-24 resize-y" />
                   <div className="flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row">
-                    <Button disabled={busy} onClick={() => void decide(application.id, "approve")} className="h-11 flex-1 rounded-full"><Check className="size-4" />Approve and verify</Button>
+                    <Button disabled={busy} onClick={() => void decide(application.id, "approve")} className="h-11 flex-1 rounded-full"><Check className="size-4" />{application.request_type === "new_company" ? "Create page, approve & verify" : "Approve and verify"}</Button>
                     <Button disabled={busy} variant="outline" onClick={() => void decide(application.id, "decline")} className="h-11 flex-1 rounded-full"><X className="size-4" />Decline</Button>
                   </div>
                 </div>

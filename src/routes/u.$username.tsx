@@ -48,6 +48,7 @@ import {
   coverDeliveryUrl,
 } from "@/components/site/profile-photo";
 import { MembershipBadge } from "@/components/site/membership-badge";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { MentionText } from "@/components/site/mention-textarea";
 import { ProfileCommunity } from "@/components/site/profile-community";
 import { ProfileStoryComments } from "@/components/site/profile-story-comments";
@@ -67,6 +68,7 @@ type ProfileStory = {
   title: string;
   body: string;
   company_name: string | null;
+  company_verified: boolean;
   county: string | null;
   area: string | null;
   created_at: string;
@@ -666,6 +668,9 @@ function PublicProfilePage() {
                     {story.post_type === "announcement"
                       ? "Candid"
                       : story.company_name || "Workplace story"}
+                    {story.post_type !== "announcement" && story.company_verified ? (
+                      <CompanyVerifiedBadge />
+                    ) : null}
                     {story.county ? ` · ${story.county}${story.area ? `, ${story.area}` : ""}` : ""}
                   </p>
                   <Link
@@ -731,6 +736,9 @@ function PublicProfilePage() {
                             {story.post_type === "announcement"
                               ? "Candid"
                               : story.company_name || "Workplace story"}
+                            {story.post_type !== "announcement" && story.company_verified ? (
+                              <CompanyVerifiedBadge />
+                            ) : null}
                             {story.post_type !== "announcement" && story.county
                               ? ` · ${story.county}${story.area ? `, ${story.area}` : ""}`
                               : ""}{" "}

@@ -3,6 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { Flame, Star, Undo2 } from "lucide-react";
 import { getLeaderboards } from "@/lib/public.functions";
 import { formatCount } from "@/lib/utils";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 
 const boardsQuery = queryOptions({
   queryKey: ["leaderboards"],
@@ -35,6 +36,7 @@ type Row = {
   company_id: string | null;
   slug: string | null;
   name: string | null;
+  verified: boolean;
   story_count: number | null;
   overall: number | null;
   rating_count: number | null;
@@ -55,13 +57,13 @@ function Board({
   value: (row: Row) => string;
 }) {
   return (
-    <section className="glass-card animate-rise rounded-2xl border border-border p-5">
+    <section className="glass-card animate-rise rounded-2xl border border-border p-5 xl:home-surface xl:rounded-[0.3rem] xl:p-4 xl:shadow-none">
       <div className="flex items-center gap-2">
         <span className="text-primary">{icon}</span>
-        <h2 className="font-display text-lg font-semibold">{title}</h2>
+        <h2 className="font-display text-lg font-semibold xl:text-sm">{title}</h2>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{blurb}</p>
-      <ol className="mt-4 space-y-1">
+      <p className="mt-1 text-sm text-muted-foreground xl:text-xs">{blurb}</p>
+      <ol className="mt-4 space-y-1 xl:mt-3">
         {rows.length === 0 ? (
           <li className="py-6 text-sm text-muted-foreground">Not enough data yet.</li>
         ) : (
@@ -70,11 +72,14 @@ function Board({
               <Link
                 to="/companies/$slug"
                 params={{ slug: row.slug ?? "" }}
-                className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-secondary"
+                className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-secondary xl:gap-2 xl:rounded-[0.3rem] xl:py-2"
               >
-                <span className="w-6 text-sm font-semibold text-muted-foreground">{index + 1}</span>
-                <span className="flex-1 truncate text-sm font-medium">{row.name}</span>
-                <span className="text-sm font-semibold text-primary">{value(row)}</span>
+                <span className="w-6 text-sm font-semibold text-muted-foreground xl:text-xs">{index + 1}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-1 truncate text-sm font-medium xl:text-xs">
+                  <span className="truncate">{row.name}</span>
+                  {row.verified ? <CompanyVerifiedBadge /> : null}
+                </span>
+                <span className="text-sm font-semibold text-primary xl:text-xs">{value(row)}</span>
               </Link>
             </li>
           ))
@@ -88,15 +93,15 @@ function LeaderboardsPage() {
   const { data } = useSuspenseQuery(boardsQuery);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 xl:space-y-4">
       <header>
-        <h1 className="text-3xl font-semibold md:text-4xl">Leaderboards</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+        <h1 className="text-3xl font-semibold md:text-4xl xl:text-[28px]">Leaderboards</h1>
+        <p className="mt-2 max-w-2xl text-muted-foreground xl:text-sm">
           Rankings built from workplace stories and culture ratings by Kenyan workers.
         </p>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-3 xl:gap-5">
+      <div className="grid gap-4 md:grid-cols-3 xl:gap-3">
         <Board
           title="Most reported"
           blurb="Employers with the highest number of published exit stories."

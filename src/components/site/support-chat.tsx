@@ -121,7 +121,7 @@ export function SupportChat({
   return (
     <div
       className={[
-        "pointer-events-none fixed right-0 z-[95] md:right-6",
+        "pointer-events-none fixed right-0 z-[95] md:right-0",
         !mobileVisible && "hidden md:block",
         raised
           ? "bottom-[calc(env(safe-area-inset-bottom)+6.25rem)] md:bottom-6"
@@ -355,17 +355,27 @@ export function SupportChat({
         size="default"
         aria-expanded={open}
         aria-controls="support-chat-panel"
-        className="group pointer-events-auto relative hidden h-14 rounded-[20px] border border-primary-foreground/15 bg-gradient-to-br from-primary via-primary to-primary/80 px-0 text-primary-foreground shadow-[0_16px_42px_rgba(153,255,116,0.28)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_52px_rgba(153,255,116,0.38)] active:translate-y-0 active:scale-[0.98] md:inline-flex md:px-5"
+        className={[
+          "group pointer-events-auto relative hidden h-14 w-12 justify-start overflow-hidden rounded-l-[20px] rounded-r-none border border-r-0 border-primary-foreground/15 bg-gradient-to-br from-primary via-primary to-primary/80 p-0 text-primary-foreground shadow-[0_16px_42px_rgba(153,255,116,0.28)] transition-[width,transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_52px_rgba(153,255,116,0.38)] active:translate-y-0 active:scale-[0.98] md:inline-flex",
+          open
+            ? "md:w-40 md:translate-x-0"
+            : "md:translate-x-10 md:hover:w-40 md:hover:translate-x-0 md:focus-visible:w-40 md:focus-visible:translate-x-0",
+        ].join(" ")}
         aria-label={open ? "Close support chat" : "Open support chat"}
       >
         <span className="relative flex size-11 shrink-0 items-center justify-center">
           <MessageCircle className="size-[21px] transition-transform duration-300 group-hover:scale-110" />
           <span className="absolute right-1 top-1 size-2 rounded-full border-2 border-primary bg-emerald-300" />
         </span>
-        <span className="hidden text-left md:block">
-          <span className="block text-sm font-semibold leading-4">
-            {open ? "Close chat" : ""}
-          </span>
+        <span
+          className={[
+            "overflow-hidden whitespace-nowrap text-left text-sm font-semibold leading-4 transition-[max-width,opacity] duration-300",
+            open
+              ? "max-w-24 opacity-100"
+              : "max-w-0 opacity-0 group-hover:max-w-24 group-hover:opacity-100 group-focus-visible:max-w-24 group-focus-visible:opacity-100",
+          ].join(" ")}
+        >
+          {open ? "Close chat" : "Need help?"}
         </span>
       </Button>
     </div>

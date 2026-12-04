@@ -8,14 +8,14 @@ import {
   sendEmailVerification,
 } from "firebase/auth";
 import { notify as toast } from "@/lib/notifications-store";
-import { Building2, Eye, EyeOff, Flame, Loader2, MessageSquareText, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, Eye, EyeOff, Flame, Loader2, MessageSquareText, ShieldCheck, UserRound } from "lucide-react";
 import { firebaseAuth } from "@/integrations/firebase/client";
 import { AUTH_EMAIL_SESSION_KEY } from "@/lib/auth-email";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerFn } from "@tanstack/react-start";
-import { getOnboardingState } from "@/lib/onboarding.functions";
+import { declareAccountType, getOnboardingState } from "@/lib/onboarding.functions";
 import { changeMyAccountLifecycle, getMyAccountLifecycle } from "@/lib/account-lifecycle.functions";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -53,15 +53,14 @@ function MobileAuthVisual() {
   return (
     <div
       aria-hidden="true"
-      className="relative isolate flex min-h-40 flex-1 items-center justify-center overflow-hidden lg:hidden"
+      className="relative isolate flex min-h-20 mt-10 flex-1 items-center justify-center overflow-hidden lg:hidden"
     >
       <div className="absolute inset-x-5 top-1/2 -z-10 h-px bg-gradient-to-r from-transparent via-[#c7ff00]/20 to-transparent" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_52%,_rgba(199,255,0,0.055),_transparent_58%)]" />
 
       <div className="relative flex size-[clamp(9rem,46vw,16rem)] items-center justify-center">
         <motion.div
-          animate={animate ? { rotate: 360 } : undefined}
-          transition={animate ? { duration: 34, repeat: Infinity, ease: "linear" } : undefined}
+          {...(animate ? { animate: { rotate: 360 }, transition: { duration: 34, repeat: Infinity, ease: "linear" as const } } : {})}
           className="absolute inset-0 rounded-full border border-dashed border-[#c7ff00]/20"
         >
           <span className="absolute left-[16%] top-[18%] size-2 rounded-full bg-[#c7ff00] shadow-[0_0_18px_5px_rgba(199,255,0,.24)]" />
@@ -69,8 +68,7 @@ function MobileAuthVisual() {
         </motion.div>
         <div className="absolute inset-[12%] rounded-full border border-white/[0.07]" />
         <motion.div
-          animate={animate ? { scale: [1, 1.045, 1] } : undefined}
-          transition={animate ? { duration: 4.5, repeat: Infinity, ease: "easeInOut" } : undefined}
+          {...(animate ? { animate: { scale: [1, 1.045, 1] }, transition: { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const } } : {})}
           className="relative flex size-[4.25rem] items-center justify-center rounded-[1.4rem] border border-[#c7ff00]/25 bg-[#10140a] text-[#c7ff00] shadow-[0_0_65px_-22px_rgba(199,255,0,.42)]"
         >
           <MessageSquareText className="size-7 stroke-[1.5]" />
@@ -146,6 +144,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [signupStep, setSignupStep] = useState<"account" | "details">("account");
   const [signupAccountType, setSignupAccountType] = useState<"individual" | "company">("individual");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -154,6 +153,7 @@ function AuthPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
   const fetchOnboardingState = useServerFn(getOnboardingState);
+  const saveAccountType = useServerFn(declareAccountType);
   const fetchLifecycle = useServerFn(getMyAccountLifecycle);
   const changeLifecycle = useServerFn(changeMyAccountLifecycle);
 
@@ -176,35 +176,52 @@ function AuthPage() {
     // Let the signup handler finish requesting the verification email before
     // auth-state redirects replace this screen.
     if (mode === "signup" && busy) return;
-    if (requiresEmailVerification(user)) {
-      void navigate({ to: "/verify-email" });
-      return;
-    }
     let active = true;
-    // A paused account resumes the moment its owner logs back in.
-    void fetchLifecycle()
-      .then(async (lifecycle) => {
-        if (lifecycle.status === "deactivated") {
-          await changeLifecycle({ data: { action: "reactivate" } });
-          toast.success("Welcome back. Your account is active again.");
-        }
-        return fetchOnboardingState();
-      })
-      .then((state) => {
-        if (active) void navigate({ to: state.needsOnboarding ? "/onboarding" : "/" });
-      })
-      .catch((error: unknown) => {
-        console.error("Signed in, but Candid could not load the account profile", error);
-        if (active) {
-          setAccountError(
-            "You’re signed in, but Candid couldn’t load your account. Check your connection and try again.",
-          );
-        }
-      });
+    void (async () => {
+      const state = await fetchOnboardingState();
+      if (!active) return;
+      let pendingCompanySignup = false;
+      try {
+        pendingCompanySignup = window.sessionStorage.getItem("candid:signup-account-type") === "company";
+      } catch {
+        // Account type remains available from the saved profile when storage is unavailable.
+      }
+      if (pendingCompanySignup && state.accountType !== "company") {
+        await saveAccountType({ data: { accountType: "company" } });
+      }
+      if (requiresEmailVerification(user)) {
+        void navigate({ to: "/verify-email", replace: true });
+        return;
+      }
+      if (
+        (state.accountType === "company" || pendingCompanySignup) &&
+        (state.accountType !== "company" || !state.companyOnboardingComplete || state.companyReviewStatus !== "approved")
+      ) {
+        void navigate({ to: "/company/setup", replace: true });
+        return;
+      }
+
+      // A paused account resumes the moment its owner logs back in.
+      const lifecycle = await fetchLifecycle();
+      if (lifecycle.status === "deactivated") {
+        await changeLifecycle({ data: { action: "reactivate" } });
+        toast.success("Welcome back. Your account is active again.");
+      }
+      if (active) {
+        void navigate({ to: state.accountType === "company" ? "/" : state.needsOnboarding ? "/onboarding" : "/" });
+      }
+    })().catch((error: unknown) => {
+      console.error("Signed in, but Candid could not load the account profile", error);
+      if (active) {
+        setAccountError(
+          "You’re signed in, but Candid couldn’t load your account. Check your connection and try again.",
+        );
+      }
+    });
     return () => {
       active = false;
     };
-  }, [authLoading, user, fetchOnboardingState, fetchLifecycle, changeLifecycle, navigate, mode, busy, accountError]);
+  }, [authLoading, user, fetchOnboardingState, fetchLifecycle, changeLifecycle, saveAccountType, navigate, mode, busy, accountError]);
 
   if (authLoading) {
     return (
@@ -246,6 +263,7 @@ function AuthPage() {
       if (mode === "signup") {
         window.sessionStorage.setItem("candid:signup-account-type", signupAccountType);
         const credential = await createUserWithEmailAndPassword(firebaseAuth, email.trim(), password);
+        await saveAccountType({ data: { accountType: signupAccountType } });
         try {
           await sendEmailVerification(credential.user, verificationActionSettings());
           window.sessionStorage.setItem("candid:verification-email", "sent");
@@ -274,10 +292,13 @@ function AuthPage() {
   function switchMode(nextMode: "signin" | "signup") {
     if (nextMode === mode) return;
     setMode(nextMode);
+    setSignupStep("account");
     setPassword("");
     setShowPassword(false);
     setAuthError(null);
   }
+
+  const choosingAccount = mode === "signup" && signupStep === "account";
 
   return (
     <div className="auth-screen h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
@@ -313,9 +334,9 @@ function AuthPage() {
             </div>
           </section>
 
-          <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain px-6 py-5 sm:px-10 sm:py-8 lg:justify-center lg:px-14 lg:py-12 xl:px-20">
-            <div className="mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full max-w-[620px] flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] lg:my-auto lg:min-h-0">
-              <div className="mb-7 flex items-center sm:mb-10 lg:hidden">
+          <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain lg:justify-center">
+            <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] ${choosingAccount ? "lg:max-w-none lg:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] lg:my-auto lg:min-h-0"}`}>
+              <div className={`mb-7 flex items-center sm:mb-10 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
                 <Link
                   to="/"
                   className="inline-flex items-center gap-3 font-display text-[1.65rem] font-bold tracking-tight text-[#f5f5f0]"
@@ -324,15 +345,15 @@ function AuthPage() {
                   <span>Candid<span className="text-[#c7ff00]">.</span></span>
                 </Link>
               </div>
-              <div className="max-w-[700px]">
-                <h1 className="mb-6 font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#f5f5f0] lg:hidden">
-                  {mode === "signin" ? "Good to have you back" : "Create your account"}
+              <div className={`w-full ${choosingAccount ? "max-w-none" : "max-w-[700px]"}`}>
+                <h1 className={`mb-6 font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#f5f5f0] lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+                  {mode === "signin" ? "Good to have you back" : signupStep === "account" ? "Join the conversation" : "Create your account"}
                 </h1>
 
                 <div
                   role="tablist"
                   aria-label="Choose sign in or account creation"
-                  className="mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8"
+                  className={`mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8 ${choosingAccount ? "hidden" : ""}`}
                 >
                   {([
                     ["signin", "Sign in"],
@@ -361,38 +382,89 @@ function AuthPage() {
                 </div>
 
                 <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`}>
+                  {choosingAccount ? (
+                    <section className="relative isolate flex min-h-[calc(100dvh-2.5rem)] flex-col overflow-hidden bg-[#070807] text-[#f5f5f0] sm:min-h-[calc(100dvh-4rem)] lg:min-h-[calc(100dvh-6rem)]">
+                      <div aria-hidden="true" className="pointer-events-none absolute -right-48 -top-52 -z-10 size-[34rem] rounded-full bg-[#c7ff00]/[.045] blur-3xl" />
+                      <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-48 -z-10 size-[32rem] rounded-full bg-emerald-400/[.035] blur-3xl" />
+                      <header className="flex items-center justify-between border-b border-white/[.08] pb-5 px-4 pt-6">
+                        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight lg:hidden">
+                          <Flame className="size-7 text-[#c7ff00]" />
+                          Candid<span className="text-[#c7ff00]">.</span>
+                        </Link>
+                        <p className="hidden text-xs font-semibold uppercase tracking-[.2em] text-white/40 lg:block">Create your account</p>
+                        <button type="button" onClick={() => switchMode("signin")} className="inline-flex min-h-10 items-center gap-2 text-sm text-white/50 transition-colors hover:text-white">
+                          Already a member?
+                          <span className="font-semibold text-[#c7ff00]">Sign in</span>
+                        </button>
+                      </header>
+
+                      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-8 px-6 sm:py-10">
+                        <div className="mb-8 flex items-center gap-3 text-xs font-medium sm:mb-10">
+                          <span className="inline-flex items-center gap-2 text-[#c7ff00]">
+                            <span className="grid size-7 place-items-center rounded-full bg-[#c7ff00] text-[11px] font-bold text-black">01</span>
+                            Account type
+                          </span>
+                          <span className="h-px flex-1 bg-white/10"><span className="block h-px w-1/2 bg-[#c7ff00]/50" /></span>
+                          <span className="inline-flex items-center gap-2 text-white/35">
+                            <span className="grid size-7 place-items-center rounded-full border border-white/15 text-[11px]">02</span>
+                            Login details
+                          </span>
+                        </div>
+
+                        <div className="mb-7 max-w-2xl sm:mb-9">
+                          <p className="mb-3 text-xs font-semibold uppercase tracking-[.24em] text-[#c7ff00]">Choose your workspace</p>
+                          <p className="mt-4 max-w-xl text-sm leading-6 text-white/55 sm:text-base sm:leading-7">Choose the account that fits you. Public workplace stories are open to everyone.</p>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                          {([ ["individual", "Individual", "Share your experience, find your people, and make more informed career moves.", UserRound, "For people navigating work"], ["company", "Company", "Represent an employer and build a trusted presence with your team.", Building2, "For organizations"] ] as const).map(([value, title, description, Icon, eyebrow]) => {
+                            const selected = signupAccountType === value;
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => setSignupAccountType(value)}
+                                className={`group relative flex min-h-[210px] flex-col rounded-2xl border p-5 text-left transition-all duration-200 sm:min-h-[230px] sm:p-6 ${selected ? "border-[#c7ff00]/60 bg-[#c7ff00]/[.055] shadow-[0_24px_70px_-48px_rgba(199,255,0,.55)]" : "border-white/10 bg-white/[.025] hover:border-white/25 hover:bg-white/[.045]"}`}
+                              >
+                                <span className={`mb-8 flex size-11 items-center justify-center rounded-xl border transition-colors ${selected ? "border-[#c7ff00]/25 bg-[#c7ff00]/10 text-[#c7ff00]" : "border-white/10 bg-white/[.035] text-white/65 group-hover:text-white"}`}>
+                                  <Icon className="size-5" />
+                                </span>
+                                <span className={`text-[10px] font-semibold uppercase tracking-[.18em] ${selected ? "text-[#c7ff00]" : "text-white/40"}`}>{eyebrow}</span>
+                                <span className="mt-2 block font-display text-2xl font-semibold tracking-tight">{title}</span>
+                                <span className="mt-2 block max-w-sm text-sm leading-6 text-white/50">{description}</span>
+                                <span className={`absolute right-5 top-5 flex size-6 items-center justify-center rounded-full border transition-colors ${selected ? "border-[#c7ff00] bg-[#c7ff00] text-black" : "border-white/15 text-transparent group-hover:border-white/30"}`}>
+                                  {selected ? <Check className="size-3.5" /> : null}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="mt-6 flex flex-col gap-4 border-t border-white/[.08] pt-5 sm:mt-7 sm:flex-row sm:items-center sm:justify-between">
+                          <p className="max-w-lg text-xs leading-5 text-white/45">
+                            {signupAccountType === "company" ? "Company accounts can explore public stories. Claiming a company page is reviewed separately." : "Your Candid handle is public. Your email and legal name stay private."}
+                          </p>
+                          <Button type="button" onClick={() => { setSignupStep("details"); setAuthError(null); }} className="h-12 w-full justify-between rounded-xl bg-[#c7ff00] px-5 text-sm font-semibold text-black shadow-[0_12px_36px_-24px_#c7ff00] transition-all hover:bg-[#d4ff4a] sm:w-48">
+                            Continue
+                            <ArrowRight className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <footer className="flex items-center justify-between border-t border-white/[.08] pt-4 px-4 text-[11px] text-white/35">
+                        <span>© 2026 Candid</span>
+                        <Link to="/privacy" className="transition-colors hover:text-white">Privacy</Link>
+                      </footer>
+                    </section>
+                  ) : null}
+                  {mode === "signup" && signupStep === "details" ? <div className="mb-6 px-4 flex items-center justify-between border-b border-white/10 pb-4"><button type="button" onClick={() => { setSignupStep("account"); setAuthError(null); }} className="inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft className="size-4" /> Account type</button><span className="text-xs uppercase tracking-widest text-[#c7ff00]">Step 2 of 2 · {signupAccountType === "company" ? "Company login" : "Your login"}</span></div> : null}
                   {authError ? (
                     <div role="alert" className="mb-6 border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm leading-5 text-red-200">
                       {authError}
                     </div>
                   ) : null}
-                  <form onSubmit={submit} className="max-w-[680px] space-y-6 sm:space-y-8">
-                    {mode === "signup" ? (
-                      <fieldset className="space-y-3">
-                        <legend className="text-base font-medium text-[#f5f5f0] sm:text-lg">What kind of account are you creating?</legend>
-                        <div className="grid grid-cols-2 gap-3">
-                          {([
-                            ["individual", "Individual", "Share as a worker", UserRound],
-                            ["company", "Company", "Represent an employer", Building2],
-                          ] as const).map(([value, title, description, Icon]) => (
-                            <button
-                              key={value}
-                              type="button"
-                              aria-pressed={signupAccountType === value}
-                              onClick={() => setSignupAccountType(value)}
-                              className={`min-h-28 border px-4 py-4 text-left transition-colors ${signupAccountType === value ? "border-[#c7ff00]/70 bg-[#c7ff00]/[0.07]" : "border-white/15 bg-white/[0.02] hover:border-white/30"}`}
-                            >
-                              <Icon className={`size-5 ${signupAccountType === value ? "text-[#c7ff00]" : "text-white/55"}`} />
-                              <span className="mt-3 block text-sm font-semibold text-[#f5f5f0]">{title}</span>
-                              <span className="mt-1 block text-xs leading-5 text-white/45">{description}</span>
-                            </button>
-                          ))}
-                        </div>
-                        {signupAccountType === "company" ? (
-                          <p className="text-xs leading-5 text-white/45">Company accounts can read public stories. Claiming a company page requires review; official contributions require verification and Premium.</p>
-                        ) : null}
-                      </fieldset>
-                    ) : null}
+                  <form onSubmit={submit} className={`max-w-[680px] space-y-6 px-6 sm:space-y-8 ${mode === "signup" && signupStep === "account" ? "hidden" : ""}`}>
                     <div className="space-y-3">
                       <Label htmlFor="email" className="text-base font-medium text-[#f5f5f0] sm:text-lg">
                         Email address
@@ -471,10 +543,9 @@ function AuthPage() {
                 </div>
 
               </div>
-              <MobileAuthVisual />
-              <footer className="mt-auto flex max-w-[680px] flex-col gap-3 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:pt-14 sm:text-sm lg:mt-8 lg:pt-0 xl:mt-14">
-                <p className="flex items-center gap-3"><span aria-hidden>⌑</span> Your space. Safe and secure.</p>
-                <div className="flex items-center gap-5"><span>© 2026 Candid</span><Link to="/privacy" className="hover:text-white">Privacy</Link><Link to="/guidelines" className="hover:text-white">Terms</Link></div>
+              {mode === "signin" ? <MobileAuthVisual /> : null}
+              <footer className={`mt-auto flex max-w-[680px] flex-col gap-3 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:pt-14 sm:text-sm lg:mt-8 lg:pt-0 xl:mt-14 ${choosingAccount ? "hidden" : ""}`}>
+                <div className="hidden sm:flex items-center gap-5"><span>© 2026 Candid</span><Link to="/privacy" className="hover:text-white">Privacy</Link><Link to="/guidelines" className="hover:text-white">Terms</Link></div>
               </footer>
             </div>
           </main>

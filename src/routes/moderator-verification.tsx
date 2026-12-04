@@ -28,7 +28,7 @@ type UploadReceipt = {
   format: string;
   bytes: number;
 };
-type CloudinaryResponse = UploadReceipt & { error?: { message?: string } };
+type CloudinaryResponse = UploadReceipt & { resource_type?: string; error?: { message?: string } };
 
 const slotLabels: Record<EvidenceSlot, string> = {
   id_front: "ID front",

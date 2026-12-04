@@ -22,6 +22,7 @@ import {
   submitSalary,
 } from "@/lib/actions.functions";
 import { useAuth } from "@/hooks/useAuth";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,27 +144,27 @@ function SalaryDirectory() {
   ];
 
   return (
-    <div className="min-w-0 space-y-4 overflow-x-clip bg-[#f5f6f1] pb-8 text-[#102015] dark:bg-background dark:text-foreground md:bg-transparent">
-      <header className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,#142b17_0%,#09160d_72%)] px-6 py-6 text-white shadow-sm sm:px-8 sm:py-8">
-        <Wallet className="absolute -right-4 -top-3 size-32 rotate-[-12deg] text-lime-200/10 sm:size-40" />
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-200">Salaries</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+    <div className="min-w-0 space-y-4 overflow-x-clip bg-[#f5f6f1] pb-8 text-[#102015] dark:bg-background dark:text-foreground md:bg-transparent xl:space-y-4">
+      <header className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(145deg,#142b17_0%,#09160d_72%)] px-6 py-6 text-white shadow-sm sm:px-8 sm:py-8 xl:rounded-[0.3rem] xl:border xl:border-border xl:bg-card/70 xl:px-4 xl:py-4 xl:text-foreground xl:shadow-none xl:[background-image:none]">
+        <Wallet className="absolute -right-4 -top-3 size-32 rotate-[-12deg] text-lime-200/10 sm:size-40 xl:hidden" />
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-lime-200 xl:text-[10px] xl:text-primary">Salaries</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl xl:mt-1 xl:text-[28px]">
           Salary honesty
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75">
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/75 xl:mt-1 xl:text-xs xl:leading-5 xl:text-muted-foreground">
           See what people are paid, position by position. Typical ranges appear only after enough
           people contribute, so individual salaries stay private.
         </p>
-        <div className="mt-5 grid max-w-lg grid-cols-3 gap-2">
+        <div className="mt-5 grid max-w-lg grid-cols-3 gap-2 xl:mt-3 xl:gap-2">
           <SummaryStat value={formatCount(totalReports)} label="Reports" />
           <SummaryStat value={formatCount(liveCompanies)} label="Ranges live" />
           <SummaryStat value={formatCount(totalPositions)} label="Positions" />
         </div>
       </header>
 
-      <section className="sticky top-16 z-30 -mx-2 space-y-2 bg-[#f5f6f1]/95 px-2 py-2 backdrop-blur-md dark:bg-background/95 md:mx-0 md:px-0">
+      <section className="sticky top-16 z-30 -mx-2 space-y-2 bg-[#f5f6f1]/95 px-2 py-2 backdrop-blur-md dark:bg-background/95 md:mx-0 md:px-0 xl:bg-transparent xl:py-0 xl:backdrop-blur-none">
         <label className="relative block">
-          <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground xl:left-3" />
           <Input
             value={q}
             onChange={(event) => {
@@ -171,7 +172,7 @@ function SalaryDirectory() {
               resetVisibleCount();
             }}
             placeholder="Search employer, industry or county"
-            className="h-12 rounded-full border-0 bg-white pl-11 shadow-sm dark:border dark:border-border dark:bg-card"
+            className="h-12 rounded-full border-0 bg-white pl-11 shadow-sm dark:border dark:border-border dark:bg-card xl:h-9 xl:rounded-[0.3rem] xl:border-border xl:bg-card/70 xl:pl-9 xl:text-xs xl:shadow-none"
           />
         </label>
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -184,7 +185,7 @@ function SalaryDirectory() {
                 setStatus(filter.value);
                 resetVisibleCount();
               }}
-              className={`min-h-9 shrink-0 rounded-full px-4 text-xs font-medium transition-colors ${
+              className={`min-h-9 shrink-0 rounded-full px-4 text-xs font-medium transition-colors xl:min-h-8 xl:rounded-[0.3rem] xl:px-2.5 xl:hover:bg-secondary/80 ${
                 status === filter.value
                   ? "bg-[#0b1b10] text-white dark:bg-primary dark:text-primary-foreground"
                   : "bg-white text-muted-foreground shadow-sm dark:bg-card"
@@ -201,7 +202,7 @@ function SalaryDirectory() {
           No employers match this search.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3 xl:space-y-2">
           {visibleRows.map((row) => {
             const isExpanded = expandedId === row.company_id;
             const hasLiveRange = row.position_summaries.some((position) => position.range_visible);
@@ -216,28 +217,31 @@ function SalaryDirectory() {
               user && !eligibleCompanies.isPending && !eligibleCompanies.isError && !eligibleCompanyIds.has(row.company_id),
             );
             return (
-              <li key={row.company_id} className="overflow-hidden rounded-[1.6rem] bg-white shadow-[0_5px_20px_rgba(10,25,15,.06)] dark:border dark:border-border dark:bg-card dark:shadow-none">
+              <li key={row.company_id} className="overflow-hidden rounded-[1.6rem] bg-white shadow-[0_5px_20px_rgba(10,25,15,.06)] dark:border dark:border-border dark:bg-card dark:shadow-none xl:home-surface xl:rounded-[0.3rem] xl:border xl:border-border xl:bg-card/70 xl:shadow-none">
                 <button
                   type="button"
                   aria-expanded={isExpanded}
                   onClick={() => setExpandedId(isExpanded ? null : row.company_id)}
-                  className="flex min-h-[96px] w-full items-start gap-3 px-4 py-4 text-left sm:px-5"
+                  className="flex min-h-[96px] w-full items-start gap-3 px-4 py-4 text-left sm:px-5 xl:min-h-0 xl:items-center xl:gap-3 xl:px-3 xl:py-2.5 xl:transition-colors xl:hover:bg-secondary/40 xl:focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-inset xl:focus-visible:ring-primary"
                 >
-                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#102015] ${avatarColor(row.name)}`}>
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-[#102015] ${avatarColor(row.name)} xl:size-9 xl:rounded-[0.3rem] xl:text-xs`}>
                     {row.name.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="truncate font-semibold">{row.name}</span>
-                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold ${hasLiveRange ? "bg-lime-100 text-[#2e591a] dark:bg-primary/15 dark:text-primary" : row.contributions > 0 ? "bg-lime-100 text-[#3e591e] dark:bg-primary/10 dark:text-primary" : "bg-secondary text-muted-foreground"}`}>
+                      <span className="flex min-w-0 items-center gap-1 truncate font-semibold xl:text-sm">
+                        <span className="truncate">{row.name}</span>
+                        {row.verified ? <CompanyVerifiedBadge /> : null}
+                      </span>
+                      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold xl:rounded-[0.3rem] xl:px-2 xl:py-0.5 ${hasLiveRange ? "bg-lime-100 text-[#2e591a] dark:bg-primary/15 dark:text-primary" : row.contributions > 0 ? "bg-lime-100 text-[#3e591e] dark:bg-primary/10 dark:text-primary" : "bg-secondary text-muted-foreground"}`}>
                         {hasLiveRange ? <TrendingUp className="size-3" /> : row.contributions === 0 ? <LockKeyhole className="size-3" /> : <BarChart3 className="size-3" />}
                         {hasLiveRange ? "Ranges live" : row.contributions > 0 ? "Not enough data" : "No reports yet"}
                       </span>
                     </span>
-                    <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    <span className="mt-1 block truncate text-xs text-muted-foreground xl:text-[11px]">
                       {row.industry || "Industry not listed"} · <MapPin className="inline size-3" /> {row.county || "Kenya"}
                     </span>
-                    <span className="mt-1.5 block text-xs text-muted-foreground">
+                    <span className="mt-1.5 block text-xs text-muted-foreground xl:mt-1 xl:text-[11px]">
                       {row.positions} position{row.positions === 1 ? "" : "s"} · {formatCount(row.contributions)} salary report{row.contributions === 1 ? "" : "s"}
                       {row.contributions > 0 && !hasLiveRange ? <strong className="font-semibold text-foreground"> · {Math.max(0, 3 - reportsInMostReportedRole)} more to unlock a range</strong> : null}
                     </span>
@@ -246,15 +250,15 @@ function SalaryDirectory() {
                 </button>
 
                 {isExpanded ? (
-                  <div className="border-t border-border px-4 pb-4 pt-3 sm:px-5">
+                  <div className="border-t border-border px-4 pb-4 pt-3 sm:px-5 xl:px-3 xl:pb-3 xl:pt-2">
                     {row.position_summaries.length ? (
-                      <div className="space-y-3">
+                      <div className="space-y-3 xl:space-y-2">
                         {row.position_summaries.map((position) => (
                           <PositionRange key={position.role_title} position={position} />
                         ))}
                       </div>
                     ) : (
-                      <p className="rounded-2xl bg-secondary/60 px-3 py-4 text-sm text-muted-foreground">
+                      <p className="rounded-2xl bg-secondary/60 px-3 py-4 text-sm text-muted-foreground xl:rounded-[0.3rem] xl:py-3 xl:text-xs">
                         No salary reports yet. Be the first eligible contributor.
                       </p>
                     )}
@@ -262,7 +266,7 @@ function SalaryDirectory() {
                       <Link
                         to="/companies/$slug"
                         params={{ slug: row.slug }}
-                        className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs font-medium"
+                        className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs font-medium xl:min-h-8 xl:rounded-[0.3rem] xl:text-[11px]"
                       >
                         <Building2 className="size-4" /> Company profile
                       </Link>
@@ -270,22 +274,22 @@ function SalaryDirectory() {
                         <button
                           type="button"
                           onClick={() => setActiveCompany(row)}
-                          className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#0b1b10] px-3 text-xs font-medium text-white dark:bg-primary dark:text-primary-foreground"
+                          className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#0b1b10] px-3 text-xs font-medium text-white dark:bg-primary dark:text-primary-foreground xl:min-h-8 xl:rounded-[0.3rem] xl:text-[11px]"
                         >
                           <Wallet className="size-4" /> Add my salary
                         </button>
                       ) : user && submittedCompanyIds.has(row.company_id) ? (
-                        <span className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs text-muted-foreground">
+                        <span className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs text-muted-foreground xl:min-h-8 xl:rounded-[0.3rem] xl:text-[11px]">
                           <Check className="size-4" /> Already submitted
                         </span>
                       ) : needsEligibility ? (
-                        <span className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-[11px] text-muted-foreground">
+                        <span className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-[11px] text-muted-foreground xl:min-h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-[10px]">
                           Share workplace experience to contribute
                         </span>
                       ) : (
                         <Link
                           to={user ? "/profile" : "/auth"}
-                          className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs font-medium"
+                          className="flex min-h-10 items-center justify-center gap-2 rounded-full bg-secondary px-3 text-center text-xs font-medium xl:min-h-8 xl:rounded-[0.3rem] xl:text-[11px]"
                         >
                           {user ? "Eligibility details" : "Sign in to contribute"}
                         </Link>
@@ -295,7 +299,7 @@ function SalaryDirectory() {
                       <Link
                         to="/salaries/$slug"
                         params={{ slug: row.slug }}
-                        className="mt-3 flex min-h-10 items-center justify-center gap-2 text-xs font-medium text-muted-foreground"
+                        className="mt-3 flex min-h-10 items-center justify-center gap-2 text-xs font-medium text-muted-foreground xl:mt-2 xl:min-h-8 xl:text-[11px]"
                       >
                         Full salary insight <ArrowUpRight className="size-4" />
                       </Link>
@@ -309,12 +313,12 @@ function SalaryDirectory() {
       )}
 
       {rows.length > 0 ? (
-        <div className="flex flex-col items-center gap-2 pt-2">
+        <div className="flex flex-col items-center gap-2 pt-2 xl:gap-1 xl:pt-1">
           <p className="text-xs text-muted-foreground">
             Showing {formatCount(visibleRows.length)} of {formatCount(rows.length)} employers
           </p>
           {rows.length > visibleRows.length ? (
-            <Button variant="ghost" onClick={(event) => expandBy(20, event.currentTarget)}>
+            <Button variant="ghost" className="xl:rounded-[0.3rem] xl:text-xs" onClick={(event) => expandBy(20, event.currentTarget)}>
               Show more employers
             </Button>
           ) : null}
@@ -341,9 +345,9 @@ function SalaryDirectory() {
 
 function SummaryStat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-2xl bg-white/10 px-3 py-3 backdrop-blur-sm">
-      <p className="text-xl font-bold leading-none">{value}</p>
-      <p className="mt-1 text-[10px] text-white/65">{label}</p>
+    <div className="rounded-2xl bg-white/10 px-3 py-3 backdrop-blur-sm xl:rounded-[0.3rem] xl:bg-secondary xl:px-2.5 xl:py-2 xl:backdrop-blur-none">
+      <p className="text-xl font-bold leading-none xl:text-base">{value}</p>
+      <p className="mt-1 text-[10px] text-white/65 xl:text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -356,7 +360,7 @@ function avatarColor(name: string) {
 function PositionRange({ position }: { position: SalaryCompany["position_summaries"][number] }) {
   if (!position.range_visible || position.low_kes === null || position.high_kes === null) {
     return (
-      <div className="rounded-2xl bg-[#f2f3ee] px-3 py-3 dark:bg-secondary/70">
+      <div className="rounded-2xl bg-[#f2f3ee] px-3 py-3 dark:bg-secondary/70 xl:rounded-[0.3rem] xl:px-2.5 xl:py-2">
         <div className="flex items-center justify-between gap-3">
           <span className="truncate text-sm font-medium">{position.role_title}</span>
           <span className="shrink-0 rounded-full bg-white px-2 py-1 text-[10px] text-muted-foreground dark:bg-background">
@@ -374,7 +378,7 @@ function PositionRange({ position }: { position: SalaryCompany["position_summari
     ? 50
     : Math.max(4, Math.min(96, ((average - position.low_kes) / (position.high_kes - position.low_kes)) * 100));
   return (
-    <div className="rounded-2xl bg-[#f2f3ee] px-3 py-3 dark:bg-secondary/70">
+    <div className="rounded-2xl bg-[#f2f3ee] px-3 py-3 dark:bg-secondary/70 xl:rounded-[0.3rem] xl:px-2.5 xl:py-2">
       <div className="flex items-center justify-between gap-3">
         <span className="truncate text-sm font-medium">{position.role_title}</span>
         <span className="shrink-0 rounded-full bg-lime-100 px-2 py-1 text-[10px] font-semibold text-[#31561c] dark:bg-primary/15 dark:text-primary">

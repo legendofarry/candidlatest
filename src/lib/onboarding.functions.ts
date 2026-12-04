@@ -7,6 +7,7 @@ import {
 } from "./membership";
 import {
   requireFirebaseAuth,
+  requireOnboardingFirebaseAuth,
   requireVerifiedFirebaseAuth,
 } from "@/integrations/firebase/auth-middleware";
 
@@ -22,16 +23,27 @@ const socialSchema = z
 
 /** Current signed-in user's profile + whether onboarding is still required. */
 export const getOnboardingState = createServerFn({ method: "POST" })
-  .middleware([requireFirebaseAuth])
+  .middleware([requireOnboardingFirebaseAuth])
   .handler(async ({ context }) => {
     const { readProfile } = await import("./onboarding.server");
     const profile = await readProfile(context.userId);
+    const companyProfile = (profile as (typeof profile & { company_profile?: { name?: string; country?: string; location?: string; industry?: string; website?: string; representative_name?: string; role_title?: string; logo_url?: string | null; cover_url?: string | null } }) | null)?.company_profile;
+    const hasCompanySetupValue = (value: string | undefined) => typeof value === "string" && value.trim().length > 0;
+    const companyOnboardingComplete = profile?.account_type !== "company" || Boolean(
+      hasCompanySetupValue(companyProfile?.name) && hasCompanySetupValue(companyProfile?.country) &&
+      hasCompanySetupValue(companyProfile?.location) && hasCompanySetupValue(companyProfile?.industry) &&
+      hasCompanySetupValue(companyProfile?.representative_name) &&
+      hasCompanySetupValue(companyProfile?.role_title),
+    );
+    const companyApplication = profile?.account_type === "company"
+      ? await (await import("./company-groups.server")).getMyCompanyAccountApplication(context.userId)
+      : null;
     const developerEmail = process.env["DEVELOPER_EMAIL"]?.trim().toLowerCase();
     const userEmail = context.claims.email?.trim().toLowerCase();
     return {
       needsOnboarding: !profile?.username,
       canClaimOfficialAccount: Boolean(
-        developerEmail && userEmail === developerEmail && context.claims.email_verified === true,
+        developerEmail && userEmail === developerEmail && context.claims["email_verified"] === true,
       ),
       username: profile?.username ?? null,
       photoUrl: profile?.photo_url ?? null,
@@ -41,6 +53,19 @@ export const getOnboardingState = createServerFn({ method: "POST" })
       usernameChangedAt: profile?.username_changed_at ?? null,
       socials: profile?.socials ?? null,
       accountType: profile?.account_type ?? "unknown",
+      companyOnboardingComplete,
+      companyReviewStatus: companyApplication?.status ?? null,
+      companyProfile: profile?.account_type === "company" ? {
+        name: companyProfile?.name ?? "",
+        country: companyProfile?.country ?? "Kenya",
+        location: companyProfile?.location ?? "",
+        industry: companyProfile?.industry ?? "",
+        website: companyProfile?.website ?? "",
+        representativeName: companyProfile?.representative_name ?? "",
+        roleTitle: companyProfile?.role_title ?? "",
+        logoUrl: companyProfile?.logo_url ?? null,
+        coverUrl: companyProfile?.cover_url ?? null,
+      } : null,
       investigationHold: (() => {
         const hold = profile?.investigation_hold;
         return hold === true || (typeof hold === "object" && hold?.active === true);
@@ -101,7 +126,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { claimUsername } = await import("./onboarding.server");
     return claimUsername(context.userId, data.username, data.socials, {
-      accountType: data.accountType,
+      ...(data.accountType ? { accountType: data.accountType } : {}),
       companyIds: data.companyIds,
       joinGroupIds: data.joinGroupIds,
     });
@@ -144,7 +169,7 @@ export const updateMyUsername = createServerFn({ method: "POST" })
  * instead of being stuck as "unknown" forever.
  */
 export const declareAccountType = createServerFn({ method: "POST" })
-  .middleware([requireFirebaseAuth])
+  .middleware([requireOnboardingFirebaseAuth])
   .inputValidator((input: unknown) =>
     z.object({ accountType: z.enum(["individual", "company"]) }).parse(input),
   )

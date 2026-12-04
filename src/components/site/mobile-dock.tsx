@@ -135,7 +135,7 @@ export function MobileDock({
           <Link
             to="/post"
             aria-label="Post a story"
-            className="group absolute -top-6 left-1/2 flex size-[3.4rem] -translate-x-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_12px_30px_-8px_var(--color-primary)] ring-4 ring-background transition-transform duration-200 ease-out active:scale-90"
+            className="group absolute -top-6 left-1/2 flex size-[3.4rem] -translate-x-1/2 items-center justify-center rounded-[0.3rem] bg-primary text-primary-foreground shadow-[0_12px_30px_-8px_var(--color-primary)] ring-4 ring-background transition-transform duration-200 ease-out active:scale-90"
           >
             <span className="absolute inset-0 animate-ping rounded-full bg-primary/25 [animation-duration:2.8s]" />
             <PenLine className="relative size-5 transition-transform duration-200 group-active:rotate-[-12deg]" />

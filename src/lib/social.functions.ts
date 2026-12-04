@@ -236,7 +236,10 @@ export const getMyContributions = createServerFn({ method: "POST" })
       stories?.docs.map((doc) => ({ ...doc.data(), id: doc.id, type: "story" as const })) ?? [];
     const commentRows =
       comments?.docs.map((doc) => ({ ...doc.data(), id: doc.id, type: "comment" as const })) ?? [];
-    const storyTitles = new Map<string, { title: string; status: string }>();
+    const storyDetails = new Map<
+      string,
+      { title: string; status: string; companyId: string; companyName: string }
+    >();
     const commentStoryIds = [
       ...new Set(commentRows.map((comment) => String(comment["story_id"] ?? "")).filter(Boolean)),
     ];
@@ -245,10 +248,34 @@ export const getMyContributions = createServerFn({ method: "POST" })
     );
     for (const story of relatedStories)
       if (story.exists)
-        storyTitles.set(story.id, {
+        storyDetails.set(story.id, {
           title: String(story.data()?.["title"] ?? "Story"),
           status: String(story.data()?.["status"] ?? "hidden"),
+          companyId: String(story.data()?.["company_id"] ?? ""),
+          companyName: String(story.data()?.["company_name"] ?? ""),
         });
+    for (const story of storyRows)
+      storyDetails.set(story.id, {
+        title: String(story["title"] ?? "Story"),
+        status: String(story["status"] ?? "hidden"),
+        companyId: String(story["company_id"] ?? ""),
+        companyName: String(story["company_name"] ?? ""),
+      });
+    const companyIds = [
+      ...new Set([...storyDetails.values()].map((story) => story.companyId).filter(Boolean)),
+    ];
+    const companyDocs = await Promise.all(
+      companyIds.map((companyId) => db.collection("companies").doc(companyId).get()),
+    );
+    const companiesById = new Map(
+      companyDocs.map((doc) => [
+        doc.id,
+        {
+          name: String(doc.get("name") ?? ""),
+          verified: doc.get("verified") === true,
+        },
+      ] as const),
+    );
     const items = [...storyRows, ...commentRows]
       .sort(
         (a, b) =>
@@ -291,13 +318,21 @@ export const getMyContributions = createServerFn({ method: "POST" })
           storyId: item.type === "comment" ? String(item["story_id"] ?? "") : item.id,
           storyTitle:
             item.type === "comment"
-              ? (storyTitles.get(String(item["story_id"] ?? ""))?.title ?? "Workplace story")
+              ? (storyDetails.get(String(item["story_id"] ?? ""))?.title ?? "Workplace story")
               : String(item["title"] ?? "Your story"),
           storyStatus:
             item.type === "comment"
-              ? (storyTitles.get(String(item["story_id"] ?? ""))?.status ?? "hidden")
+              ? (storyDetails.get(String(item["story_id"] ?? ""))?.status ?? "hidden")
               : String(item["status"] ?? "published"),
-          companyName: item.type === "story" ? String(item["company_name"] ?? "") : null,
+          companyName: (() => {
+            const story = storyDetails.get(item.type === "comment" ? String(item["story_id"] ?? "") : item.id);
+            const company = story?.companyId ? companiesById.get(story.companyId) : undefined;
+            return company?.name || story?.companyName || null;
+          })(),
+          companyVerified: (() => {
+            const story = storyDetails.get(item.type === "comment" ? String(item["story_id"] ?? "") : item.id);
+            return story?.companyId ? companiesById.get(story.companyId)?.verified === true : false;
+          })(),
           isDeleted: item.type === "comment" && item["is_deleted"] === true,
           authorDeleted: item.type === "story" && item["author_deleted"] === true,
         })),

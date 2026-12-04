@@ -22,7 +22,7 @@ export function BackButton({
       title={compact ? "Go back" : `Back to ${label}`}
       className={
         compact
-          ? "rounded-full border border-border bg-card/80 text-muted-foreground shadow-sm backdrop-blur transition-transform hover:-translate-x-0.5 hover:bg-secondary hover:text-foreground"
+          ? "!size-9 rounded-[0.3rem] border border-border bg-card/80 text-muted-foreground shadow-sm backdrop-blur transition-colors hover:bg-secondary hover:text-foreground"
           : "-ml-2 text-muted-foreground hover:text-foreground"
       }
       onClick={() => {

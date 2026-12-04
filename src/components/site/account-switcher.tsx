@@ -339,7 +339,7 @@ export function AccountSwitcher({
               className="space-y-4"
             >
               <section className="space-y-2">
-                <div className="overflow-hidden rounded-[1.4rem] border border-border/80 bg-card/80 shadow-sm">
+                <div className="overflow-hidden rounded-[0.3rem] border border-border/80 bg-card/80 shadow-sm">
                   <AnimatePresence initial={false}>
                     {accounts.map((account, index) => {
                       const current = account.uid === user.uid;

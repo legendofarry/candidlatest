@@ -49,7 +49,7 @@ import {
 type StoryTimeline = {
   id: string;
   data: {
-    story: { title: string; body: string; created_at: string; company_name: string | null };
+    story: { title: string; body: string; created_at: string; company_name: string | null; company_verified: boolean };
     summary: string;
     timeline: { id: string; body: string; created_at: string; official: boolean }[];
     totalUpdates: number;
@@ -280,10 +280,9 @@ export function FollowedStories({ username }: { username: string | null }) {
               <DialogTitle className="mt-1 line-clamp-2 text-base sm:text-xl">
                 {storyTimeline?.data.story.title ?? selectedStory?.title ?? "Loading story…"}
               </DialogTitle>
-              <DialogDescription className="text-xs">
-                {storyTimeline?.data.story.company_name ??
-                  selectedStory?.company_name ??
-                  "Your followed story"}
+              <DialogDescription className="flex items-center gap-1 text-xs">
+                <span className="truncate">{storyTimeline?.data.story.company_name ?? selectedStory?.company_name ?? "Your followed story"}</span>
+                {(storyTimeline?.data.story.company_verified ?? selectedStory?.company_verified) ? <CompanyVerifiedBadge /> : null}
               </DialogDescription>
             </DialogHeader>
             <DialogClose asChild>
@@ -631,6 +630,7 @@ function ProfileStatsDrawer({
                           </span>
                           <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                             {story.company_name ?? "Unknown company"}
+                            {story.company_verified ? <CompanyVerifiedBadge /> : null}
                           </span>
                         </span>
                         <ArrowRight className="size-4 shrink-0 text-muted-foreground" />

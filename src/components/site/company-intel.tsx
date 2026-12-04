@@ -91,8 +91,8 @@ export function CompanyIntelPanel({
   const location = data?.location ?? null;
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="space-y-4 xl:space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-5 xl:home-surface xl:rounded-[0.3rem] xl:p-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">What people say</h2>
@@ -101,7 +101,7 @@ export function CompanyIntelPanel({
             </p>
           </div>
           {ratingEligibility.data ? (
-            <Button size="sm" onClick={() => setRateOpen(true)}>
+            <Button size="sm" className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs" onClick={() => setRateOpen(true)}>
               <Star className="size-4" /> Rate
             </Button>
           ) : null}
@@ -112,17 +112,17 @@ export function CompanyIntelPanel({
           </p>
         ) : null}
 
-        <div className="mt-4 grid grid-cols-2 gap-3 text-center">
-          <div className="rounded-xl border border-border/60 p-3">
-            <p className="text-xl font-semibold text-primary">
+        <div className="mt-4 grid grid-cols-2 gap-3 text-center xl:mt-3 xl:gap-2">
+          <div className="rounded-xl border border-border/60 p-3 xl:rounded-[0.3rem] xl:p-2">
+            <p className="text-xl font-semibold text-primary xl:text-base">
               {data?.would_work_here_pct === null || data?.would_work_here_pct === undefined
                 ? "—"
                 : `${data.would_work_here_pct}%`}
             </p>
             <p className="text-[11px] text-muted-foreground">would work here</p>
           </div>
-          <div className="rounded-xl border border-border/60 p-3">
-            <p className="inline-flex items-center gap-1 text-xl font-semibold">
+          <div className="rounded-xl border border-border/60 p-3 xl:rounded-[0.3rem] xl:p-2">
+            <p className="inline-flex items-center gap-1 text-xl font-semibold xl:text-base">
               <Users className="size-4 text-muted-foreground" /> {metooTotal}
             </p>
             <p className="text-[11px] text-muted-foreground">“me too” on these stories</p>
@@ -154,7 +154,7 @@ export function CompanyIntelPanel({
         <button
           type="button"
           onClick={() => setMapOpen(true)}
-          className="flex w-full items-center gap-2 rounded-2xl border border-border bg-card p-4 text-left text-sm transition hover:border-primary/50"
+          className="flex w-full items-center gap-2 rounded-2xl border border-border bg-card p-4 text-left text-sm transition hover:border-primary/50 xl:home-surface xl:rounded-[0.3rem] xl:p-3 xl:text-xs"
         >
           <MapPin className="size-4 text-primary" />
           <span className="flex-1">{location.label ?? "View this employer on the map"}</span>
@@ -251,37 +251,39 @@ function CompanyLocationPrompt({
   }
 
   return (
-    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
-      <h2 className="text-sm font-semibold">Add your workplace location</h2>
-      <p className="mt-1 text-xs text-muted-foreground">
+    <div className="rounded-2xl border border-primary/30 bg-primary/5 p-5 xl:rounded-[0.3rem] xl:p-3">
+      <h2 className="text-sm font-semibold xl:text-xs">Add your workplace location</h2>
+      <p className="mt-1 text-xs text-muted-foreground xl:text-[11px]">
         Pin it automatically or paste a map link. Location tags on stories stay hidden until you do.
       </p>
       <div className="mt-3 space-y-2">
         <div className="space-y-1.5">
-          <Label htmlFor="loc-label">Label</Label>
+          <Label htmlFor="loc-label" className="xl:text-xs">Label</Label>
           <Input
             id="loc-label"
+            className="xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
             value={label}
             onChange={(event) => setLabel(event.target.value)}
             placeholder="Head office, Westlands"
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loc-url">Map link</Label>
+          <Label htmlFor="loc-url" className="xl:text-xs">Map link</Label>
           <Input
             id="loc-url"
+            className="xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
             value={mapUrl}
             onChange={(event) => setMapUrl(event.target.value)}
             placeholder="https://maps.google.com/..."
           />
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="flex-1" disabled={pinning || busy} onClick={pin}>
+          <Button variant="outline" className="flex-1 xl:h-8 xl:rounded-[0.3rem] xl:text-xs" disabled={pinning || busy} onClick={pin}>
             {pinning ? <Loader2 className="size-4 animate-spin" /> : <MapPin className="size-4" />}
             Auto-pin
           </Button>
           <Button
-            className="flex-1"
+            className="flex-1 xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
             disabled={busy || !mapUrl.trim()}
             onClick={() => void persist(null, null)}
           >

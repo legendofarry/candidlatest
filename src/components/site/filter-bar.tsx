@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ListFilter, RotateCcw, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import {
@@ -44,9 +44,11 @@ export type FilterSelect = {
 function FilterDropdown({
   filter,
   fullWidth = false,
+  compact = false,
 }: {
   filter: FilterSelect;
   fullWidth?: boolean;
+  compact?: boolean;
 }) {
   const active = filter.value !== null;
   const label = filter.optionLabel ?? ((option: string) => option);
@@ -57,6 +59,7 @@ function FilterDropdown({
         <button
           className={cn(
             "group inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background/60 px-3.5 text-sm font-medium text-muted-foreground",
+            compact && "md:h-8 md:rounded-[0.3rem] md:px-2.5 md:text-xs",
             "transition-all duration-200 hover:border-primary/40 hover:text-foreground active:scale-[0.97]",
             active && "border-primary/50 bg-primary/10 text-foreground",
             fullWidth &&
@@ -107,6 +110,7 @@ function FilterDropdown({
 export function FilterBar({
   query,
   onQueryChange,
+  inputId,
   placeholder = "Search",
   filters,
   onReset,
@@ -114,9 +118,12 @@ export function FilterBar({
   className,
   centerFiltersOnMobile = false,
   collapsibleFilters = false,
+  compactDesktop = false,
+  hideControlsAtXl = false,
 }: {
   query: string;
   onQueryChange: (next: string) => void;
+  inputId?: string;
   placeholder?: string;
   filters: FilterSelect[];
   onReset: () => void;
@@ -126,12 +133,21 @@ export function FilterBar({
   centerFiltersOnMobile?: boolean;
   /** Shows a single filter button beside search and reveals the filter controls on demand. */
   collapsibleFilters?: boolean;
+  /** Uses smaller desktop controls for dense directory and dashboard layouts. */
+  compactDesktop?: boolean;
+  /** Hides the search and filter trigger at xl when another desktop search is present. */
+  hideControlsAtXl?: boolean;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [countySearch, setCountySearch] = useState("");
   const [areaSearch, setAreaSearch] = useState("");
   const [industrySearch, setIndustrySearch] = useState("");
   const isMobile = useIsMobile();
+  useEffect(() => {
+    const openFilters = () => setFiltersOpen(true);
+    window.addEventListener("candid:open-feed-filters", openFilters);
+    return () => window.removeEventListener("candid:open-feed-filters", openFilters);
+  }, []);
   const hasActiveFilter = filters.some((filter) =>
     filter.required ? filter.value !== (filter.options[0] ?? null) : filter.value !== null,
   );
@@ -142,7 +158,7 @@ export function FilterBar({
   const filterOptions = (
     <div className="flex flex-wrap items-center gap-2">
       {filters.map((filter) => (
-        <FilterDropdown key={filter.id} filter={filter} />
+          <FilterDropdown key={filter.id} filter={filter} compact={compactDesktop} />
       ))}
       <button
         onClick={() => {
@@ -151,7 +167,10 @@ export function FilterBar({
         }}
         disabled={!canReset}
         className={cn(
-          "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-all duration-200",
+          cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-all duration-200",
+            compactDesktop && "md:h-8 md:rounded-[0.3rem] md:px-2 md:text-xs",
+          ),
           canReset
             ? "text-primary hover:bg-primary/10 active:scale-[0.97]"
             : "pointer-events-none opacity-0",
@@ -163,12 +182,14 @@ export function FilterBar({
   );
   const filterControls = (
     <div
+      id="feed-filter-bar"
       className={cn(
         "flex flex-wrap items-center gap-2",
         centerFiltersOnMobile &&
           !collapsibleFilters &&
           "w-full justify-center sm:w-auto sm:justify-start",
         collapsibleFilters && "rounded-2xl border border-border bg-card p-3 shadow-sm",
+        compactDesktop && "md:rounded-[0.3rem] md:p-2 md:shadow-none",
       )}
     >
       {filterOptions}
@@ -438,23 +459,29 @@ export function FilterBar({
   return (
     <div
       className={cn(
-        "sticky top-16 z-30 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl bg-background/80 px-1 py-2 backdrop-blur-md",
+        "sticky top-16 z-30 -mx-1 flex flex-wrap items-center gap-2 rounded-2xl bg-background/80 px-1 py-2 backdrop-blur-md xl:py-0 xl:bg-transparent xl:backdrop-blur-none",
         className,
+        compactDesktop && "md:rounded-[0.3rem] md:bg-card/80 md:px-2 md:py-2 md:backdrop-blur-none",
       )}
     >
       <div
         className={cn(
           "flex min-w-0 items-center gap-2",
+          hideControlsAtXl && "xl:hidden",
           collapsibleFilters ? "w-full" : "contents",
         )}
       >
         <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id={inputId}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={placeholder}
-            className="h-9 rounded-full border-border bg-background/60 pl-9 pr-9 text-sm transition-shadow focus-visible:ring-primary/40"
+            className={cn(
+              "h-9 rounded-full border-border bg-background/60 pl-9 pr-9 text-sm transition-shadow focus-visible:ring-primary/40",
+              compactDesktop && "md:rounded-[0.3rem] md:text-xs",
+            )}
           />
           {query ? (
             <button

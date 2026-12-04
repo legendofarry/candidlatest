@@ -4,10 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Activity,
+  ArrowUpRight,
+  Building2,
+  ArrowRight,
+  Clock3,
+  Lightbulb,
   Navigation,
   PenLine,
   Radar,
   Sparkles,
+  ShieldCheck,
   TrendingUp,
   UserCheck,
   X,
@@ -103,6 +109,15 @@ function FeedPage() {
   const [heroSlide, setHeroSlide] = useState<"pulse" | "story">("pulse");
   const [heroPaused, setHeroPaused] = useState(false);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const receiveSearch = (event: Event) => {
+      const value = (event as CustomEvent<string>).detail;
+      if (typeof value === "string") setQ(value);
+    };
+    window.addEventListener("candid:feed-search", receiveSearch);
+    return () => window.removeEventListener("candid:feed-search", receiveSearch);
+  }, []);
 
   useEffect(() => {
     if (reduceMotion || heroPaused) return;
@@ -239,10 +254,10 @@ function FeedPage() {
             to="/companies/$slug"
             params={{ slug: company.slug }}
             className={desktop
-              ? "flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-primary"
+              ? "flex min-h-[55px] items-center gap-3 px-1 text-sm text-foreground transition-colors hover:text-primary"
               : "text-muted-foreground hover:text-primary"}
           >
-            <span className={desktop ? "min-w-0 break-words leading-5" : ""}>{company.name}</span>
+            {desktop ? <><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary xl:rounded-[0.3rem]"><Building2 className="size-4" /></span><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{company.name}</span><span className="mt-1 block truncate text-xs text-muted-foreground">{company.industry || "Workplace stories"}</span></span><ArrowUpRight className="size-4 shrink-0 text-muted-foreground" /></> : <span>{company.name}</span>}
             {company.verified ? (
               <CompanyVerifiedBadge className={desktop ? "shrink-0" : "ml-1 align-middle"} />
             ) : null}
@@ -253,11 +268,12 @@ function FeedPage() {
   );
   const renderMostDiscussed = (desktop: boolean) =>
     desktop ? (
-      <aside className="hidden min-h-[280px] flex-col rounded-3xl border border-border bg-card/80 p-5 lg:flex xl:p-6">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
+      <aside className="hidden min-h-[280px] flex-col rounded-3xl border border-border bg-card/80 p-5 lg:flex xl:min-h-[326px] xl:home-surface xl:rounded-[0.3rem] xl:p-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Community pulse</p>
+        <h2 className="mt-2 flex items-center gap-2 text-xl font-semibold xl:text-sm">
           <TrendingUp className="size-4 text-primary" /> Most discussed
         </h2>
-        {mostDiscussedList("mt-4 flex-1 space-y-1", true)}
+        {mostDiscussedList("mt-5 flex-1 divide-y divide-border", true)}
       </aside>
     ) : (
       <aside className="mt-8 grid gap-4 border-t border-border/70 pt-6 sm:grid-cols-2 lg:hidden">
@@ -271,9 +287,10 @@ function FeedPage() {
     );
 
   return (
-    <div className="space-y-5 md:space-y-8">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(260px,0.75fr)] lg:items-stretch lg:gap-5 xl:gap-6">
-        <section className="mesh-hero animate-fade relative overflow-hidden rounded-3xl border border-border p-4 sm:p-6 md:p-12 lg:min-h-[340px] lg:p-5 xl:p-6">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px] xl:gap-[27px] xl:pr-12">
+      <div className="min-w-0 space-y-5 md:space-y-8 xl:text-sm">
+      <div className="grid gap-4">
+        <section className="mesh-hero animate-fade relative overflow-hidden rounded-3xl border border-border p-4 sm:p-6 md:p-12 lg:min-h-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none">
         <div className="lg:hidden">
           <h1 className="max-w-3xl text-3xl font-semibold leading-[1.05] sm:text-4xl md:text-6xl">
             The <span className="text-gradient">real reasons</span> Kenyans left their jobs.
@@ -293,8 +310,20 @@ function FeedPage() {
           </div>
         </div>
 
+        <div className="hidden lg:block">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="size-2 rounded-full bg-primary" />Your community feed</p>
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <div><h1 className="font-display text-4xl font-semibold tracking-tight xl:text-[32px]">The inside scoop.</h1><p className="mt-2 text-base text-muted-foreground xl:text-sm">Honest stories and useful insights from people who know work best.</p></div>
+            <span className="mb-1 inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-3 py-2 text-xs text-muted-foreground"><span className="size-2 rounded-full bg-cyan-400" />{stories.length} stories in this feed</span>
+          </div>
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            <div className="home-surface rounded-xl border border-border bg-card/70 px-4 py-4 xl:rounded-[0.3rem] xl:px-3 xl:py-3"><span className="text-xs text-muted-foreground">Stories in feed</span><strong className="mt-2 block text-2xl tabular-nums xl:mt-1 xl:text-lg">{stories.length.toLocaleString()}</strong></div>
+            <div className="home-surface rounded-xl border border-border bg-card/70 px-4 py-4 xl:rounded-[0.3rem] xl:px-3 xl:py-3"><span className="text-xs text-muted-foreground">Employers explored</span><strong className="mt-2 block text-2xl tabular-nums xl:mt-1 xl:text-lg">{filters.companies.length.toLocaleString()}</strong></div>
+            <div className="home-surface rounded-xl border border-border bg-card/70 px-4 py-4 xl:rounded-[0.3rem] xl:px-3 xl:py-3"><span className="text-xs text-muted-foreground">Helpful reactions</span><strong className="mt-2 block text-2xl tabular-nums xl:mt-1 xl:text-lg">{stories.length ? Math.round((stories.reduce((sum, story) => sum + (story.upvotes ?? 0), 0) / Math.max(1, stories.reduce((sum, story) => sum + (story.upvotes ?? 0) + (story.metoo ?? 0), 0))) * 100) : 0}%</strong></div>
+          </div>
+        </div>
         <div
-          className="relative hidden h-full min-h-[280px] lg:block xl:min-h-[300px]"
+          className="relative hidden h-full min-h-[280px] lg:hidden"
           aria-label="Candid highlights"
           role="region"
           aria-roledescription="carousel"
@@ -380,10 +409,9 @@ function FeedPage() {
           </div>
         </div>
         </section>
-        {renderMostDiscussed(true)}
       </div>
 
-      <FreePackageBanner />
+      <div className="lg:hidden"><FreePackageBanner /></div>
 
       <button
         type="button"
@@ -435,7 +463,13 @@ function FeedPage() {
         className={`grid gap-6 ${activeDiscussion ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : "grid-cols-1"}`}
       >
         <div id="feed" className="min-w-0 scroll-mt-20 space-y-0">
+          <Link to="/post" className="home-surface mb-5 hidden min-h-20 items-center gap-4 rounded-xl border border-border bg-card px-5 transition-colors hover:bg-secondary/50 lg:flex xl:min-h-16 xl:gap-3 xl:rounded-[0.3rem] xl:px-4">
+            <span className="flex size-12 items-center justify-center rounded-full bg-primary/15 text-primary xl:size-9"><Sparkles className="size-5 xl:size-4" /></span>
+            <span className="flex-1 text-base font-medium xl:text-sm">What’s the real story at work?</span>
+            <span className="text-sm font-semibold">Write anonymously</span>
+          </Link>
           <FeedChips
+            className="lg:hidden"
             verified={Boolean(user?.emailVerified)}
             signedIn={Boolean(user)}
             lens={lens}
@@ -446,6 +480,8 @@ function FeedPage() {
               setLens((current) => (current === next ? null : next));
               nearMe.setOn(false);
             }}
+            onSort={setSort}
+            onClearLens={() => { setLens(null); nearMe.setOn(false); }}
             onNear={() => {
               if (lens === "near") {
                 setLens(null);
@@ -466,12 +502,15 @@ function FeedPage() {
           ) : null}
           <NearMeSheet open={nearSheetOpen} onOpenChange={setNearSheetOpen} />
           <FilterBar
+            inputId="feed-search"
+            hideControlsAtXl
             query={q}
             onQueryChange={setQ}
             placeholder="Search stories, employers…"
             canReset={canReset}
             onReset={() => {
               setQ("");
+              window.dispatchEvent(new Event("candid:feed-search-reset"));
               setIndustry(null);
               setCounty(null);
               setArea(null);
@@ -594,11 +633,34 @@ function FeedPage() {
         </AnimatePresence>
       </div>
       {!activeDiscussion ? renderMostDiscussed(false) : null}
+      </div>
+      <aside className="hidden space-y-5 lg:block">
+        {renderMostDiscussed(true)}
+        <section className="home-surface rounded-2xl border border-border bg-card/80 p-5 xl:rounded-[0.3rem] xl:p-4">
+          <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400 xl:size-9 xl:rounded-[0.3rem]"><Activity className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Salary insights</h2></div>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">See how pay ranges compare across roles and experience levels.</p>
+          <div className="mt-4 flex items-center justify-between rounded-lg bg-background px-4 py-3 text-xs text-muted-foreground xl:rounded-[0.3rem] xl:px-3 xl:py-2"><span>Explore salary ranges</span><ArrowRight className="size-4 text-cyan-400" /></div>
+          <Link to="/salaries" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore insights <ArrowRight className="size-4" /></Link>
+        </section>
+        <section className="home-surface rounded-2xl border border-border bg-card/80 p-5 xl:rounded-[0.3rem] xl:p-4">
+          <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary xl:size-9 xl:rounded-[0.3rem]"><Lightbulb className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Compare employers</h2></div>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">Bring the details together before your next career move.</p>
+          <p className="mt-4 text-xs text-muted-foreground">Culture · pay · growth</p>
+          <Link to="/compare" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Start comparing <ArrowRight className="size-4" /></Link>
+        </section>
+        <section className="home-surface rounded-2xl border border-border bg-card/80 p-5 xl:rounded-[0.3rem] xl:p-4">
+          <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-rose-400/10 text-rose-400 xl:size-9 xl:rounded-[0.3rem]"><TrendingUp className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Community voices</h2></div>
+          <p className="mt-4 text-sm leading-6 text-muted-foreground">Thoughtful stories help everyone make better work choices.</p>
+          <Link to="/leaderboards" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Meet the community <ArrowRight className="size-4" /></Link>
+        </section>
+        <p className="flex items-center gap-3 px-3 py-2 text-xs text-muted-foreground"><ShieldCheck className="size-5 shrink-0" />Privacy<Link to="/privacy" className="font-semibold text-foreground text-primary">Learn how</Link></p>
+      </aside>
     </div>
   );
 }
 
 function FeedChips({
+  className = "",
   verified,
   signedIn,
   lens,
@@ -607,7 +669,10 @@ function FeedChips({
   nearLabel,
   onLens,
   onNear,
+  onSort,
+  onClearLens,
 }: {
+  className?: string;
   verified: boolean;
   signedIn: boolean;
   lens: null | "radar" | "following" | "near";
@@ -616,6 +681,8 @@ function FeedChips({
   nearLabel: string | null;
   onLens: (lens: "radar" | "following") => void;
   onNear: () => void;
+  onSort: (sort: "new" | "top" | "trending") => void;
+  onClearLens: () => void;
 }) {
   const chip = (active: boolean) =>
     `h-9 shrink-0 gap-1.5 rounded-full px-3.5 text-sm ${active ? "" : "bg-background"}`;
@@ -655,10 +722,17 @@ function FeedChips({
     );
   };
   return (
+    <>
+    <div role="group" aria-label="Desktop feed views" className="mb-3 hidden items-center gap-1 border-b border-border lg:flex">
+      <button type="button" onClick={() => { onSort("new"); onClearLens(); }} className={`rounded-t-[0.3rem] px-4 py-3 text-sm font-medium ${sort === "new" && lens === null ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>For you</button>
+      <button type="button" onClick={() => { onSort("trending"); onClearLens(); }} className={`rounded-t-[0.3rem] px-4 py-3 text-sm font-medium ${sort === "trending" && lens === null ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}><TrendingUp className="mr-2 inline size-4" />Trending</button>
+      <button type="button" onClick={() => { onLens("following"); }} className={`rounded-t-[0.3rem] px-4 py-3 text-sm font-medium ${lens === "following" ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>Following</button>
+      <span className="ml-auto inline-flex items-center gap-2 pb-3 text-sm text-muted-foreground"><Clock3 className="size-4" />{sort === "trending" ? "Trending stories" : sort === "top" ? "Top rated" : "Latest stories"}</span>
+    </div>
     <div
       role="group"
       aria-label="Feed shortcuts"
-      className="-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+      className={`-mx-3 mb-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden ${className}`}
     >
       {renderGated({ id: "radar", label: "Companies I watch", icon: Radar, count: radarCount })}
       {renderGated({ id: "following", label: "People I follow", icon: UserCheck })}
@@ -673,6 +747,7 @@ function FeedChips({
         {lens === "near" && nearLabel ? `Near ${nearLabel}` : "Near me"}
       </Button>
     </div>
+    </>
   );
 }
 

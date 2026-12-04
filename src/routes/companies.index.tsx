@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { CompanyLogo } from "@/components/site/company-logo";
 import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { useAutoCollapsingCount } from "@/hooks/use-auto-collapsing-count";
-import { getCompanyBrand } from "@/lib/company-branding";
+import { getCompanyAccent, getCompanyBrand } from "@/lib/company-branding";
 import {
   Drawer,
   DrawerContent,
@@ -103,7 +103,7 @@ function CompaniesPage() {
   }
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="space-y-4 md:space-y-6 xl:space-y-4">
       <div className="md:hidden">
         <section className="overflow-hidden rounded-[1.9rem] bg-gradient-to-br from-[#0b1a0f] via-[#0d1e11] to-[#2d4a18] px-5 py-5 text-white">
           <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-lime-200/90">
@@ -282,21 +282,21 @@ function CompaniesPage() {
       </div>
 
       <div className="hidden md:block">
-        <header className="relative isolate overflow-hidden border-y border-border/70 py-7 lg:py-9">
+        <header className="border-b border-border/70 py-5 lg:py-6 xl:py-5">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-32 size-96 rounded-full bg-[radial-gradient(circle,_rgba(199,255,0,0.12),_transparent_68%)]"
+            className="pointer-events-none absolute -right-16 -top-32 hidden size-96 rounded-full bg-[radial-gradient(circle,_rgba(199,255,0,0.12),_transparent_68%)] xl:hidden"
           />
-          <div className="relative flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+          <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-                <span className="size-1.5 rounded-full bg-primary shadow-[0_0_14px_rgba(199,255,0,.7)]" />
+              <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+                <span className="size-1.5 rounded-full bg-primary" />
                 Candid · Employer directory
               </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.045em] lg:text-5xl">
+              <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight lg:text-4xl xl:text-[28px]">
                 Company directory<span className="text-primary">.</span>
               </h1>
-              <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+              <p className="mt-2 max-w-2xl text-sm leading-5 text-muted-foreground">
                 Every employer Kenyans have tagged here, with culture scores from member ratings and
                 AI-researched background.
               </p>
@@ -305,7 +305,7 @@ function CompaniesPage() {
               <Button
                 asChild
                 variant="outline"
-                className="h-11 rounded-xl border-border/80 bg-background/60 px-4"
+                className="h-9 rounded-[0.3rem] border-border/80 bg-background/60 px-3 text-xs"
               >
                 <Link to="/companies/watched">
                   <Bell className="size-4" /> Watched
@@ -313,7 +313,7 @@ function CompaniesPage() {
               </Button>
               <Button
                 asChild
-                className="h-11 rounded-xl bg-primary px-4 font-semibold text-primary-foreground shadow-[0_8px_30px_-12px_rgba(199,255,0,.65)] hover:bg-primary/90"
+                className="h-9 rounded-[0.3rem] bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90"
               >
                 <Link to="/compare">
                   <Scale className="size-4" /> Compare employers
@@ -324,7 +324,8 @@ function CompaniesPage() {
         </header>
 
         <FilterBar
-          className="md:mx-0 md:rounded-2xl md:border md:border-border/70 md:bg-background/90 md:px-4 md:py-3 md:shadow-sm"
+          compactDesktop
+          className="md:mx-0 md:mt-2 md:rounded-[0.3rem] md:border md:border-border/70 md:bg-card/70 md:px-2 md:py-2 md:shadow-none"
           query={q}
           onQueryChange={(value) => {
             setQ(value);
@@ -398,16 +399,16 @@ function CompaniesPage() {
         </section>
       ) : (
         <>
-          <div className="mb-3 mt-7 hidden items-end justify-between gap-4 border-b border-border/70 pb-3 md:flex">
+          <div className="mb-3 mt-5 hidden items-end justify-between gap-4 border-b border-border/70 pb-2 md:flex xl:mt-4 xl:mb-2">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                 Candid directory
               </p>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight">
+              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight xl:text-sm">
                 Employers to explore
               </h2>
             </div>
-            <p className="pb-1 text-sm text-muted-foreground">
+            <p className="pb-1 text-sm text-muted-foreground xl:text-xs">
               <span className="font-semibold text-foreground">{formatCount(visibleRows.length)}</span>
               {" employers shown · "}
               {formatCount(rows.length)} matching
@@ -417,7 +418,8 @@ function CompaniesPage() {
             {visibleRows.map((company) => {
               const score = company.overall === null ? null : Number(company.overall);
               const brand = getCompanyBrand(company.name);
-              const accent =
+              const companyAccent = getCompanyAccent(company.name);
+              const scoreTone =
                 score === null
                   ? "bg-[#f0f0ee] text-slate-700"
                   : score >= 4.5
@@ -428,47 +430,53 @@ function CompaniesPage() {
               return (
                 <article
                   key={company.company_id}
-                  className="rounded-[1.6rem] border border-border bg-card px-4 py-4 shadow-[0_6px_18px_rgba(0,0,0,.04)]"
-                  style={brand ? { borderLeftWidth: 3, borderLeftColor: brand.color } : undefined}
+                  className="rounded-[0.3rem] border border-border px-3 py-3 text-[#11140f]"
+                  style={
+                    {
+                      ...getBrightCompanyCardStyle(companyAccent),
+                      ...(brand ? { borderLeftWidth: 3, borderLeftColor: brand.color } : {}),
+                    }
+                  }
                 >
                   <div className="flex items-start gap-3">
-                    <CompanyLogo name={company.name} />
+                    <CompanyLogo name={company.name} sizeClassName="size-11 rounded-[0.3rem]" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h2 className="truncate text-xl font-semibold leading-none">
-                            {company.name}
+                          <h2 className="flex min-w-0 items-center gap-1 truncate text-sm font-semibold leading-tight">
+                            <span className="truncate">{company.name}</span>
+                            {company.verified ? <CompanyVerifiedBadge /> : null}
                           </h2>
-                          <p className="mt-1 truncate text-sm text-muted-foreground">
+                          <p className="mt-1 truncate text-xs text-black/70">
                             {company.industry || "Industry not listed"} ·{" "}
                             {company.county || "Location not listed"}
                           </p>
                         </div>
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
-                            accent,
+                            "inline-flex min-h-6 shrink-0 items-center gap-1 rounded-[0.3rem] px-2 py-1 text-[10px] font-semibold",
+                            scoreTone,
                           )}
                         >
                           {score === null ? "" : `★ ${score.toFixed(1)}/5`}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm text-muted-foreground">
+                      <p className="mt-2 text-[11px] text-black/70">
                         {company.story_count
                           ? `${formatCount(company.story_count)} story`
                           : "1 story"}{" "}
                         ·{" "}
                         {company.would_work_again_pct !== null
                           ? `${Math.round(Number(company.would_work_again_pct))}% would work here again`
-                          : "No ratings"}
+                          : "Awaiting member ratings"}
                       </p>
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
                     <Button
                       asChild
                       variant="secondary"
-                      className="flex-1 rounded-full bg-[#f2f3ee] text-slate-900 hover:bg-[#e7e8e2]"
+                      className="h-9 flex-1 rounded-[0.3rem] bg-[#f2f3ee] text-xs text-slate-900 hover:bg-[#e7e8e2]"
                     >
                       <Link to="/companies/$slug" params={{ slug: company.slug ?? "" }}>
                         View profile
@@ -476,7 +484,7 @@ function CompaniesPage() {
                     </Button>
                     <Button
                       asChild
-                      className="flex-1 rounded-full bg-[#09170e] text-white hover:bg-[#14251a]"
+                      className="h-9 flex-1 rounded-[0.3rem] bg-[#09170e] text-xs text-white hover:bg-[#14251a]"
                     >
                       <Link to="/compare">
                         Compare <ArrowUpRight className="size-4" />
@@ -488,54 +496,56 @@ function CompaniesPage() {
             })}
           </div>
 
-          <div className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="hidden gap-3 md:grid md:grid-cols-2 xl:grid-cols-4 xl:gap-2.5">
             {visibleRows.map((company, index) => {
               const brand = getCompanyBrand(company.name);
+              const companyAccent = getCompanyAccent(company.name);
               return (
                 <Link
                   key={company.company_id}
                   to="/companies/$slug"
                   params={{ slug: company.slug ?? "" }}
-                  className="group relative flex min-h-[218px] flex-col overflow-hidden rounded-[1.35rem] border border-border/80 border-t-2 border-t-transparent bg-card/70 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/35 hover:bg-card hover:shadow-[0_18px_48px_-30px_rgba(199,255,0,.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 animate-rise"
+                  className="home-surface group relative flex min-h-0 flex-col overflow-hidden rounded-[0.3rem] border border-border/80 border-t-2 border-t-transparent bg-card/70 p-3 text-[#11140f] transition duration-200 hover:brightness-105 hover:saturate-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 animate-rise"
                   style={{
                     animationDelay: `${Math.min(index, 8) * 50}ms`,
-                    ...(brand ? { borderTopColor: brand.color } : {}),
+                    ...getBrightCompanyCardStyle(companyAccent),
+                    ...(brand
+                      ? {
+                          borderTopColor: brand.color,
+                        }
+                      : {}),
                   }}
                 >
-                  <div className="flex items-start gap-3.5">
-                    <CompanyLogo name={company.name} sizeClassName="size-14 rounded-2xl" />
-                    <div className="min-w-0 flex-1 pt-0.5">
-                      <h2 className="flex items-center gap-1.5 pr-1 font-display text-lg font-semibold leading-tight tracking-tight group-hover:text-primary">
-                        <span className="line-clamp-2">{company.name}</span>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <CompanyLogo name={company.name} sizeClassName="size-10 rounded-[0.3rem]" />
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        title={company.name}
+                        className="flex min-w-0 items-center gap-1 font-display text-sm font-semibold leading-tight tracking-tight group-hover:text-primary"
+                      >
+                        <span className="truncate">{company.name}</span>
                         {company.verified ? <CompanyVerifiedBadge /> : null}
                       </h2>
-                      <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">
-                        {company.industry || "Industry not listed"}
-                        <span className="mx-1.5 text-border">·</span>
-                        {company.county || "Kenya"}
+                      <p className="mt-1 truncate text-[10px] text-black/70">
+                        {company.industry || "Industry not listed"} · {company.county || "Kenya"}
                       </p>
                     </div>
-                    <ScoreBadge value={company.overall} />
+                    <ScoreBadge value={company.overall} className="rounded-[0.3rem] border-black/20 bg-black/5 px-1.5 py-1 text-[10px] text-[#11140f]" />
                   </div>
-                  {company.descriptor ? (
-                    <p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">
-                      {company.descriptor}
-                    </p>
-                  ) : (
-                    <p className="mt-4 min-h-10 text-sm leading-5 text-muted-foreground">
-                      Explore workplace stories and ratings from Candid members.
-                    </p>
-                  )}
-                  {company.would_work_again_pct !== null ? (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground">
-                        {Math.round(Number(company.would_work_again_pct))}%
-                      </span>{" "}
-                      would work here again
-                    </p>
-                  ) : null}
-                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-border/70 pt-4">
-                    <p className="text-xs text-muted-foreground">
+                  <div className="mt-3 flex min-h-7 items-center justify-between gap-2 text-[10px] text-black/70">
+                    {company.would_work_again_pct !== null ? (
+                      <span>
+                        <span className="font-semibold text-foreground">
+                          {Math.round(Number(company.would_work_again_pct))}%
+                        </span>{" "}
+                        would work here again
+                      </span>
+                    ) : (
+                      <span>No member ratings yet</span>
+                    )}
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+                    <p className="text-[10px] text-black/70">
                       <span className="font-semibold text-foreground">
                         {formatCount(company.story_count)}
                       </span>{" "}
@@ -546,8 +556,8 @@ function CompaniesPage() {
                       </span>{" "}
                       ratings
                     </p>
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-all group-hover:border-primary/40 group-hover:bg-primary group-hover:text-primary-foreground">
-                      <ArrowUpRight className="size-4" />
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] border border-black/15 text-black/70 transition-colors group-hover:border-black/20 group-hover:bg-black/10 group-hover:text-black">
+                      <ArrowUpRight className="size-3.5" />
                     </span>
                   </div>
                 </Link>
@@ -562,7 +572,7 @@ function CompaniesPage() {
             Showing {formatCount(visibleRows.length)} of {formatCount(rows.length)} employers
           </p>
           {rows.length > visibleRows.length ? (
-            <Button variant="outline" onClick={(event) => expandBy(24, event.currentTarget)}>
+            <Button variant="outline" className="rounded-[0.3rem] text-xs" onClick={(event) => expandBy(24, event.currentTarget)}>
               Show 24 more employers
             </Button>
           ) : null}
@@ -572,17 +582,101 @@ function CompaniesPage() {
   );
 }
 
-export function ScoreBadge({ value }: { value: number | string | null }) {
+export function ScoreBadge({ value, className }: { value: number | string | null; className?: string }) {
   if (value === null) {
-    return <span className="rounded-full border border-border px-2 py-1 text-xs">No score</span>;
+    return <span className={cn("shrink-0 rounded-full border border-border px-2 py-1 text-xs", className)}>No score</span>;
   }
   const score = Number(value);
   const tone = score >= 3.5 ? "text-verified" : score >= 2.5 ? "text-primary" : "text-danger";
   return (
     <span
-      className={cn("rounded-full border border-border px-2.5 py-1 text-sm font-semibold", tone)}
+      className={cn("shrink-0 rounded-full border border-border px-2.5 py-1 text-sm font-semibold", tone, className)}
     >
       {score.toFixed(1)}/5
     </span>
   );
+}
+
+function getBrightCompanyCardStyle(accent: string): React.CSSProperties {
+  const rgb = parseAccentRgb(accent);
+  const foreground = [17, 20, 15] as const;
+  let whiteMix = 0;
+  if (rgb) {
+    while (whiteMix < 0.9 && contrastAgainstInk(mixWithWhite(rgb, whiteMix), foreground) < 5) {
+      whiteMix += 0.02;
+    }
+  } else {
+    whiteMix = 0.48;
+  }
+  whiteMix = Math.max(0.22, whiteMix);
+  const lighterMix = Math.min(0.94, whiteMix + 0.06);
+  const toColorMix = (white: number) =>
+    `color-mix(in srgb, ${accent} ${Math.round((1 - white) * 100)}%, white ${Math.round(white * 100)}%)`;
+
+  return {
+    color: "#11140f",
+    borderColor: `color-mix(in srgb, ${accent} 62%, #11140f)`,
+    backgroundImage: `linear-gradient(140deg, ${toColorMix(whiteMix)} 0%, ${toColorMix(lighterMix)} 100%)`,
+  };
+}
+
+function parseAccentRgb(color: string): [number, number, number] | null {
+  const hex = color.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
+  if (hex) {
+    const fullHex = hex.length === 3 ? [...hex].map((part) => part + part).join("") : hex;
+    return [0, 2, 4].map((index) => Number.parseInt(fullHex.slice(index, index + 2), 16)) as [
+      number,
+      number,
+      number,
+    ];
+  }
+
+  const hsl = color.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/i);
+  if (!hsl) return null;
+  const hue = (Number(hsl[1]) % 360) / 60;
+  const saturation = Number(hsl[2]) / 100;
+  const lightness = Number(hsl[3]) / 100;
+  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+  const secondary = chroma * (1 - Math.abs((hue % 2) - 1));
+  const offset = lightness - chroma / 2;
+  const channels =
+    hue < 1
+      ? [chroma, secondary, 0]
+      : hue < 2
+        ? [secondary, chroma, 0]
+        : hue < 3
+          ? [0, chroma, secondary]
+          : hue < 4
+            ? [0, secondary, chroma]
+            : hue < 5
+              ? [secondary, 0, chroma]
+              : [chroma, 0, secondary];
+  return channels.map((channel) => Math.round((channel + offset) * 255)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+function mixWithWhite(rgb: [number, number, number], amount: number): [number, number, number] {
+  return rgb.map((channel) => Math.round(channel * (1 - amount) + 255 * amount)) as [
+    number,
+    number,
+    number,
+  ];
+}
+
+function contrastAgainstInk(rgb: [number, number, number], ink: readonly number[]) {
+  const luminance = rgb.reduce((sum, channel, index) => {
+    const normalized = channel / 255;
+    const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    const coefficient = [0.2126, 0.7152, 0.0722][index] ?? 0;
+    return sum + linear * coefficient;
+  }, 0);
+  const inkLuminance = ink.reduce((sum, channel, index) => {
+    const normalized = channel / 255;
+    const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0);
+  }, 0);
+  return (luminance + 0.05) / (inkLuminance + 0.05);
 }

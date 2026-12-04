@@ -27,6 +27,7 @@ import { requiresEmailVerification } from "@/lib/email-verification";
 import { notify as toast } from "@/lib/notifications-store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { ProfileCoverPicker, ProfilePhotoPicker } from "@/components/site/profile-photo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -108,6 +109,8 @@ function OnboardingPage() {
     website: "",
   });
   const [saving, setSaving] = useState(false);
+  const [accountCheckComplete, setAccountCheckComplete] = useState(false);
+  const [accountCheckFailed, setAccountCheckFailed] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [accountType, setAccountType] = useState<"individual" | "company">("individual");
   const [companyOptions, setCompanyOptions] = useState<Array<{
@@ -115,6 +118,7 @@ function OnboardingPage() {
     name: string;
     slug: string;
     industry: string | null;
+    verified: boolean;
   }>>([]);
   const [selectedCompanyIds, setSelectedCompanyIds] = useState<string[]>([]);
   const [companySearch, setCompanySearch] = useState("");
@@ -124,13 +128,13 @@ function OnboardingPage() {
     if (loading) return;
     let active = true;
     if (!user) {
-      navigate({ to: "/auth" });
+      navigate({ to: "/auth", replace: true });
       return () => {
         active = false;
       };
     }
     if (requiresEmailVerification(user)) {
-      navigate({ to: "/verify-email" });
+      navigate({ to: "/verify-email", replace: true });
       return () => {
         active = false;
       };
@@ -144,10 +148,20 @@ function OnboardingPage() {
         setAccountType(storedAccountType === "company" || result.accountType === "company" ? "company" : "individual");
         setSelectedCompanyIds(result.companyIds.map((company) => company.company_id));
         setMediaStage(result.photoUrl ? "cover" : "profile");
-        if (!result.needsOnboarding && !editUsername) navigate({ to: "/" });
+        if (storedAccountType === "company" || result.accountType === "company") {
+          navigate({ to: "/company/setup", replace: true });
+          return;
+        }
+        if (!result.needsOnboarding && !editUsername) {
+          navigate({ to: "/", replace: true });
+          return;
+        }
+        setAccountCheckComplete(true);
       })
       .catch((error: unknown) => {
         if (!active) return;
+        setAccountCheckFailed(true);
+        setAccountCheckComplete(true);
         toast.error(error instanceof Error ? error.message : "Could not load onboarding.");
       });
     return () => {
@@ -168,6 +182,7 @@ function OnboardingPage() {
               name: company.name,
               slug: company.slug,
               industry: company.industry ?? null,
+              verified: Boolean(company.verified),
             }))
             .sort((a, b) => a.name.localeCompare(b.name)),
         );
@@ -284,7 +299,7 @@ function OnboardingPage() {
       }
       try {
         if (accountType === "company") window.sessionStorage.setItem("candid:company-account-created", "1");
-        window.sessionStorage.removeItem("candid:signup-account-type");
+        if (accountType !== "company") window.sessionStorage.removeItem("candid:signup-account-type");
       } catch {
         // Keep onboarding usable if browser storage is unavailable.
       }
@@ -302,13 +317,17 @@ function OnboardingPage() {
     }
   }
 
-  if (loading || !user) {
+  if (loading || !user || !accountCheckComplete) {
     return (
       <div className="flex min-h-[75dvh] items-center justify-center text-sm text-muted-foreground">
         <Loader2 className="mr-2 size-4 animate-spin" />
-        Getting your onboarding ready…
+        Checking your account setup…
       </div>
     );
+  }
+
+  if (accountCheckFailed) {
+    return <main className="flex min-h-[75dvh] items-center justify-center px-5 text-center"><div className="max-w-md"><h1 className="font-display text-2xl font-semibold">Couldn’t check your account setup</h1><p className="mt-2 text-sm text-muted-foreground">Try again to continue. We need to confirm your account type before showing onboarding.</p><Button className="mt-5 rounded-full px-6" onClick={() => window.location.reload()}>Try again</Button></div></main>;
   }
 
   return (
@@ -845,7 +864,10 @@ function OnboardingPage() {
                                 {selected ? <Check className="size-5" /> : <Building2 className="size-5" />}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium">{company.name}</span>
+                                <span className="flex min-w-0 items-center gap-1 truncate text-sm font-medium">
+                                  <span className="truncate">{company.name}</span>
+                                  {company.verified ? <CompanyVerifiedBadge /> : null}
+                                </span>
                                 <span className="block truncate text-xs text-muted-foreground">{company.industry ?? "Company"} · #{company.slug}</span>
                               </span>
                               {selected ? <span className="text-xs text-primary">Selected</span> : null}

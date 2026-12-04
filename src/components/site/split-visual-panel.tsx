@@ -18,7 +18,7 @@ export function SplitVisualPanel({
   return (
     <aside
       aria-labelledby="split-visual-title"
-      className="relative hidden min-h-screen overflow-hidden bg-[#132523] px-7 py-16 text-white md:flex md:h-dvh md:min-h-0 md:items-center lg:px-12 lg:py-24"
+      className="relative hidden min-h-screen overflow-hidden bg-[#132523] px-7 py-16 text-white md:flex md:h-full md:min-h-0 md:items-center lg:px-12 lg:py-24"
     >
       <div className="absolute inset-0 bg-[linear-gradient(145deg,#182c28_0%,#17212c_55%,#29271d_100%)]" />
       <div className="absolute inset-0 opacity-20" aria-hidden>
@@ -28,19 +28,19 @@ export function SplitVisualPanel({
         <p className="text-sm font-medium text-emerald-200">{eyebrow}</p>
         <Heading
           id="split-visual-title"
-          className="mt-5 max-w-md font-display text-4xl font-semibold leading-tight tracking-tight"
+          className="mt-5 max-w-md font-display text-3xl font-semibold leading-tight tracking-tight lg:text-4xl"
         >
           {title}
         </Heading>
         <p className="mt-3 max-w-md text-sm leading-6 text-white/70">{description}</p>
-        <div className="relative mt-14 h-64 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06] p-6 shadow-2xl backdrop-blur-sm">
+        <div className="relative mt-14 h-64 overflow-hidden rounded-[0.3rem] border border-white/15 bg-white/[0.06] p-6 shadow-2xl backdrop-blur-sm">
           <motion.div
-            className="absolute left-8 right-8 top-8 rounded-xl border border-white/15 bg-[#16211f] p-4"
+            className="absolute left-8 right-8 top-8 rounded-[0.3rem] border border-white/15 bg-[#16211f] p-4"
             animate={{ y: [0, -8, 0], rotate: [0, -1, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-300/15 text-emerald-200">
+              <span className="flex size-9 items-center justify-center rounded-[0.3rem] bg-emerald-300/15 text-emerald-200">
                 <ShieldCheck className="size-5" />
               </span>
               <div className="flex-1">
@@ -53,12 +53,12 @@ export function SplitVisualPanel({
             </div>
           </motion.div>
           <motion.div
-            className="absolute bottom-7 left-12 right-12 rounded-xl border border-white/15 bg-[#202425] p-4"
+            className="absolute bottom-7 left-12 right-12 rounded-[0.3rem] border border-white/15 bg-[#202425] p-4"
             animate={{ y: [0, 7, 0] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-amber-300/15 text-amber-200">
+              <span className="flex size-9 items-center justify-center rounded-[0.3rem] bg-amber-300/15 text-amber-200">
                 <Fingerprint className="size-5" />
               </span>
               <div className="flex-1">

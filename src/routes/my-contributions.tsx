@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { SplitVisualPanel } from "@/components/site/split-visual-panel";
-import { FloatingBackButton } from "@/components/site/floating-back-button";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { deleteStory, editComment, deleteComment } from "@/lib/actions.functions";
 import { getMyContributions } from "@/lib/social.functions";
 import { notify as toast } from "@/lib/notifications-store";
@@ -75,6 +75,7 @@ type Contribution = {
   storyTitle: string;
   storyStatus: string;
   companyName: string | null;
+  companyVerified: boolean;
   isDeleted: boolean;
   authorDeleted: boolean;
 };
@@ -201,12 +202,7 @@ function MyContributionsPage() {
   ] as const;
 
   return (
-    <main className="min-h-dvh bg-background pb-32 md:h-dvh md:overflow-hidden md:pb-0">
-      <FloatingBackButton
-        onClick={() => navigate({ to: "/profile" })}
-        className="hidden md:inline-flex"
-        label="Back to profile"
-      />
+    <main className="min-h-dvh bg-background pb-32 md:h-full md:overflow-hidden md:pb-0">
       <div className="md:grid md:h-full md:grid-cols-[minmax(280px,0.86fr)_1.14fr]">
         <SplitVisualPanel
           eyebrow="Your voice matters"
@@ -217,7 +213,7 @@ function MyContributionsPage() {
           }
           description="Manage what you have shared and see how your experience shapes the conversation."
         />
-        <section className="min-h-screen min-w-0 overflow-y-auto px-4 pb-16 pt-3 sm:px-10 md:h-dvh md:min-h-0 md:px-8 md:pt-16 lg:px-12">
+        <section className="min-h-screen min-w-0 overflow-y-auto px-4 pb-16 pt-3 sm:px-10 md:h-full md:min-h-0 md:px-8 md:pt-6 lg:px-12">
       <div className="mx-auto w-full max-w-5xl space-y-5 pb-8 md:space-y-8">
         <header className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-4">
           <Link
@@ -636,6 +632,18 @@ function ContributionCard({
         {!isStory ? (
           <p className="mt-2 truncate text-[13px] text-muted-foreground">
             Replying to <span className="font-medium text-foreground">{item.storyTitle}</span>
+            {item.companyName ? (
+              <span className="ml-1 inline-flex items-center gap-1">
+                · {item.companyName}
+                {item.companyVerified ? <CompanyVerifiedBadge /> : null}
+              </span>
+            ) : null}
+          </p>
+        ) : null}
+        {isStory && item.companyName ? (
+          <p className="mt-2 inline-flex items-center text-xs text-muted-foreground">
+            {item.companyName}
+            {item.companyVerified ? <CompanyVerifiedBadge /> : null}
           </p>
         ) : null}
         {heading ? (

@@ -816,6 +816,8 @@ export const addComment = createServerFn({ method: "POST" })
           account_type?: string;
           company_id?: string | null;
           badge_status?: string;
+          owner_verified?: boolean;
+          approval_status?: string;
         })
       : null;
     const isOfficial =
@@ -823,6 +825,8 @@ export const addComment = createServerFn({ method: "POST" })
       Boolean(
         verification?.account_type === "official" ||
         (verification?.account_type === "company" &&
+          verification.owner_verified === true &&
+          verification.approval_status === "approved" &&
           verification.company_id &&
           verification.company_id === currentStory?.["company_id"]),
       );

@@ -518,16 +518,20 @@ export async function listFollowedStories(
   const storyById = new Map(
     stories.filter((doc) => doc.exists).map((doc) => [doc.id, doc.data() as StoryRecord] as const),
   );
+  const companyIds = [...new Set([...storyById.values()].map((story) => story.company_id).filter(Boolean))];
+  const companyDocs = await Promise.all(companyIds.map((id) => db.collection("companies").doc(id).get()));
+  const companyById = new Map(companyDocs.filter((doc) => doc.exists).map((doc) => [doc.id, doc.data() as { name?: string; verified?: boolean }] as const));
   const commentCounts = new Map(comments);
   const items = records
     .map((record) => {
       const story = storyById.get(record.story_id) ?? null;
       const recentComments = commentCounts.get(record.story_id) ?? 0;
+      const company = story ? companyById.get(story.company_id) : null;
       return {
         story_id: record.story_id,
         title: story?.title ?? null,
-        company_name: story?.company_name ?? null,
-        company_verified: Boolean(story?.company_verified),
+        company_name: company?.name ?? story?.company_name ?? null,
+        company_verified: Boolean(company?.verified),
         last_seen_at: record.last_seen_at,
         new_comments: recentComments,
         total_comments: Number(story?.comment_count ?? 0),
@@ -578,6 +582,8 @@ export async function buildStoryCatchUp(storyId: string, userId: string) {
   ]);
   const story = storyDoc.exists ? (storyDoc.data() as StoryRecord) : null;
   if (!story || story.status !== "published") throw new Error("This story is no longer available.");
+  const companyDoc = story.company_id ? await db.collection("companies").doc(story.company_id).get() : null;
+  const company = companyDoc?.data() as { name?: string; verified?: boolean } | undefined;
 
   const timeline = commentSnap.docs
     .map((doc) => doc.data() as CommentRecord)
@@ -626,7 +632,8 @@ export async function buildStoryCatchUp(storyId: string, userId: string) {
       title: story.title,
       body: story.body,
       created_at: story.created_at,
-      company_name: story.company_name,
+      company_name: company?.name ?? story.company_name,
+      company_verified: Boolean(company?.verified),
     },
     summary,
     timeline: timeline.map((comment) => ({

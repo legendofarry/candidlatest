@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "motion/react";
@@ -36,7 +36,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { FloatingBackButton } from "@/components/site/floating-back-button";
 import { claimOfficialCandidAccount, getOnboardingState } from "@/lib/onboarding.functions";
 import { ProfilePhotoPicker } from "@/components/site/profile-photo";
 import { SplitVisualPanel } from "@/components/site/split-visual-panel";
@@ -54,7 +53,6 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const prefs = usePreferences();
   const queryClient = useQueryClient();
@@ -162,37 +160,39 @@ function SettingsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background md:h-dvh md:overflow-hidden">
-      <FloatingBackButton onClick={() => navigate({ to: "/" })} className="hidden md:inline-flex" />
-      <div className="grid min-h-screen md:h-dvh md:min-h-0 md:grid-cols-[minmax(280px,0.86fr)_1.14fr]">
-        <SplitVisualPanel
-          eyebrow="Your space, your rules"
-          title="Set Candid up the way you work."
-          description="Your privacy, appearance, notifications and account access live here."
-          titleLevel={1}
-        />
+    <div className="split-page-root settings-page">
+      <div className="split-page-grid">
+        <div className="settings-visual-panel">
+          <SplitVisualPanel
+            eyebrow="Your space, your rules"
+            title="Set Candid up the way you work."
+            description="Your privacy, appearance, notifications and account access live here."
+            titleLevel={1}
+          />
+        </div>
 
-        <section className="min-h-screen overflow-y-auto px-4 pb-16 pt-3 sm:px-10 md:h-dvh md:min-h-0 md:px-8 md:pt-16 lg:px-12">
+        <section className="split-page-content min-h-0 px-4 pb-16 pt-3 sm:px-10 md:h-full md:px-8 md:pb-10 md:pt-8 lg:px-10 xl:px-12 xl:pt-6">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className="mx-auto max-w-5xl space-y-5 md:space-y-8"
+            className="settings-content relative mx-auto w-full max-w-4xl space-y-5 md:space-y-5 xl:max-w-[1120px] xl:space-y-5 xl:[&_p]:text-xs xl:[&_p]:leading-5 xl:[&_span]:text-xs xl:[&_button]:text-xs xl:[&_label]:text-xs xl:[&_h2]:text-sm xl:[&_h3]:text-xs xl:[&_.rounded-xl]:rounded-[0.3rem] xl:[&_.rounded-2xl]:rounded-[0.3rem] xl:[&_.rounded-3xl]:rounded-[0.3rem] xl:[&_.rounded-lg]:rounded-[0.3rem] xl:[&_.p-4]:p-3 xl:[&_.px-4]:px-3 xl:[&_.py-4]:py-3 xl:[&_.py-12]:py-6"
           >
-            <header>
-              <div className="flex items-start justify-between gap-4">
-                {user ? (
-                  <Link
-                    to="/billing"
-                    aria-label="Membership"
-                    title="Membership"
-                    className="hidden size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary transition-colors hover:bg-primary/10 md:inline-flex"
-                  >
-                    <Gem className="size-5" />
-                  </Link>
-                ) : null}
-              </div>
+            <header className="hidden border-b border-border pb-4 xl:block">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Account</p>
+              <h1 className="mt-1 font-display text-xl font-semibold tracking-tight">Settings</h1>
+              <p className="mt-1 text-xs text-muted-foreground">Manage your account, privacy, and preferences.</p>
             </header>
+            {user ? (
+              <Link
+                to="/billing"
+                aria-label="Membership"
+                title="Membership"
+                className="absolute right-0 top-0 hidden size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-primary transition-colors hover:bg-primary/10 md:inline-flex xl:hidden"
+              >
+                <Gem className="size-5" />
+              </Link>
+            ) : null}
 
             {user ? (
               <>
@@ -314,26 +314,26 @@ function SettingsPage() {
               </SettingsGroup>
             ) : null}
 
-            <div className="grid gap-8 lg:grid-cols-[10rem_minmax(0,1fr)]">
+            <div className="grid gap-8 lg:grid-cols-[10rem_minmax(0,1fr)] xl:grid-cols-[180px_minmax(0,1fr)] xl:gap-6">
               <nav aria-label="Settings sections" className="hidden lg:block">
-                <div className="sticky top-8 space-y-1 border-l border-border pl-3">
+                <div className="sticky top-8 space-y-1 border-l border-border pl-3 xl:top-4 xl:pl-2">
                   <a
                     href="#security"
-                    className="block py-2 text-sm text-muted-foreground hover:text-foreground"
+                    className="block rounded-[0.3rem] px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground xl:text-xs"
                   >
                     Security
                   </a>
                   <a
                     href="#privacy"
-                    className="block py-2 text-sm text-muted-foreground hover:text-foreground"
+                    className="block rounded-[0.3rem] px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground xl:text-xs"
                   >
                     Privacy
                   </a>
                 </div>
               </nav>
-              <div className="space-y-8">
+              <div className="space-y-8 xl:space-y-5">
                 <div id="security">
-                  <div className="mt-4">
+                  <div className="mt-4 xl:mt-0">
                     <SettingsGroup title="Security & access">
                       <ToggleRow
                         icon={<Fingerprint className="size-4" />}
@@ -356,7 +356,7 @@ function SettingsPage() {
                       ) : null}
                     </SettingsGroup>
                   </div>
-                  <div className="mt-4">
+                  <div className="mt-4 xl:mt-3">
                     <SignInMethods user={user} />
                   </div>
                 </div>
@@ -471,7 +471,7 @@ function SignInMethods({ user }: { user: User | null }) {
           Sign in to manage email and password access.
         </p>
       ) : (
-        <div className="space-y-4 p-4">
+                <div className="space-y-4 p-4 xl:space-y-3 xl:p-3">
           <p className="text-sm text-muted-foreground">
             Add a password to sign in with your email address.
           </p>
@@ -490,7 +490,7 @@ function SignInMethods({ user }: { user: User | null }) {
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Create a password (8+ characters)"
                   aria-label="Create a password"
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
                 />
                 <Button type="submit" variant="outline" size="sm" disabled={busy}>
                   Add password
@@ -529,11 +529,11 @@ function signInMethodError(error: unknown) {
 
 function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2.5">
-      <h3 className="px-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+    <section className="space-y-2.5 xl:space-y-1.5">
+      <h3 className="px-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground xl:px-1 xl:text-[10px] xl:tracking-[0.12em]">
         {title}
       </h3>
-      <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card/40 md:divide-border md:rounded-lg md:border md:border-border md:bg-card">
+      <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card/40 md:divide-border md:rounded-lg md:border md:border-border md:bg-card xl:rounded-[0.3rem] xl:border-border xl:bg-card/70">
         {children}
       </div>
     </section>
@@ -552,12 +552,12 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 p-4 md:p-4">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary/70 text-muted-foreground md:rounded-lg md:bg-secondary">
+    <div className="flex w-full min-w-0 items-center gap-3 p-4 md:p-4 xl:gap-2 xl:p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary/70 text-muted-foreground md:rounded-lg md:bg-secondary xl:size-8 xl:rounded-[0.3rem]">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{title}</p>
+        <p className="text-sm font-medium xl:text-xs">{title}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
       </div>
       {children}
@@ -582,7 +582,7 @@ function ToggleRow({
     <button
       type="button"
       className={cn(
-        "flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-secondary/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent",
+        "flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-secondary/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent xl:rounded-[0.3rem] xl:p-0",
       )}
       disabled={disabled}
       aria-pressed={checked}

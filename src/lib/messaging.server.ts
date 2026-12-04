@@ -1717,13 +1717,7 @@ export async function readPublicProfile(username: string, viewerId: string | nul
   const storyDocs = stories?.docs ?? [];
   const storySize = stories?.size ?? 0;
   const newestStoryDocsById = new Map(storyDocs.map((doc) => [doc.id, doc] as const));
-  const profileStories = await Promise.all(
-    storyDocs
-      .filter((doc) => doc.get("is_anonymous") !== true)
-      .slice(0, 30)
-      .map((doc) => publicProfileStory(doc.id, doc.data() as StoryRecord, doc.updateTime)),
-  );
-  const profileStoriesById = new Map(profileStories.map((story) => [story.id, story] as const));
+  const profileStoryDocs = storyDocs.filter((doc) => doc.get("is_anonymous") !== true).slice(0, 30);
   const pinnedStoryDocs = isSelf
     ? await Promise.all(
         requestedPinIds.map(
@@ -1732,6 +1726,16 @@ export async function readPublicProfile(username: string, viewerId: string | nul
         ),
       )
     : [];
+  const currentCompanyVerification = await readStoryCompanyVerification(
+    [...profileStoryDocs, ...pinnedStoryDocs.filter((doc) => doc.exists)].map((doc) => doc.data() as StoryRecord),
+  );
+  const profileStories = await Promise.all(
+    profileStoryDocs.map((doc) => {
+      const story = doc.data() as StoryRecord;
+      return publicProfileStory(doc.id, story, doc.updateTime, false, Boolean(currentCompanyVerification.get(story.company_id)));
+    }),
+  );
+  const profileStoriesById = new Map(profileStories.map((story) => [story.id, story] as const));
   const pinnedStories = await Promise.all(
     pinnedStoryDocs
       .filter((doc) => doc.exists)
@@ -1741,7 +1745,7 @@ export async function readPublicProfile(username: string, viewerId: string | nul
           return null;
         const alreadyLoaded = profileStoriesById.get(doc.id);
         if (alreadyLoaded) return { ...alreadyLoaded, is_pinned: true };
-        return publicProfileStory(doc.id, story, doc.updateTime, true);
+        return publicProfileStory(doc.id, story, doc.updateTime, true, Boolean(currentCompanyVerification.get(story.company_id)));
       }),
   );
   const visiblePinnedStories = pinnedStories.filter((story): story is NonNullable<typeof story> =>
@@ -1797,6 +1801,7 @@ async function publicProfileStory(
   story: StoryRecord,
   updateTime?: string,
   isPinned = false,
+  companyVerified = false,
 ) {
   const commentCount = await getTopLevelCommentCount(story, updateTime);
   return {
@@ -1804,6 +1809,7 @@ async function publicProfileStory(
     title: story.title,
     body: story.body,
     company_name: story.company_name,
+    company_verified: companyVerified,
     county: story.county,
     area: story.area ?? null,
     created_at: story.created_at,
@@ -1851,12 +1857,17 @@ export async function readPublicProfileStories(
   }
   const snapshot = await query.limit(31).get();
   const docs = snapshot.docs.slice(0, 30);
+  const visibleDocs = docs.filter((doc) => doc.get("is_anonymous") !== true);
+  const currentCompanyVerification = await readStoryCompanyVerification(
+    visibleDocs.map((doc) => doc.data() as StoryRecord),
+  );
   const last = docs.at(-1);
   return {
     stories: await Promise.all(
-      docs
-        .filter((doc) => doc.get("is_anonymous") !== true)
-        .map((doc) => publicProfileStory(doc.id, doc.data() as StoryRecord, doc.updateTime)),
+      visibleDocs.map((doc) => {
+        const story = doc.data() as StoryRecord;
+        return publicProfileStory(doc.id, story, doc.updateTime, false, Boolean(currentCompanyVerification.get(story.company_id)));
+      }),
     ),
     hasMore: snapshot.size > 30,
     nextCursor:
@@ -1864,6 +1875,14 @@ export async function readPublicProfileStories(
         ? { createdAt: String(last.get("created_at") ?? ""), id: last.id }
         : null,
   };
+}
+
+async function readStoryCompanyVerification(stories: StoryRecord[]) {
+  const companyIds = [...new Set(stories.map((story) => story.company_id).filter(Boolean))];
+  const docs = await Promise.all(
+    companyIds.map((companyId) => getFirestoreDb().collection("companies").doc(companyId).get()),
+  );
+  return new Map(docs.map((doc) => [doc.id, doc.get("verified") === true] as const));
 }
 
 /** Cursor-paged public follower/following directory. Each request reads one bounded page. */

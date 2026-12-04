@@ -52,6 +52,20 @@ export type CompanyMatchCandidate = {
   aliases?: string[] | null;
 };
 
+/** Safer matching for account claims: only canonical or known-alias matches are claim suggestions. */
+export function findCompanyClaimMatches<T extends CompanyMatchCandidate>(
+  typed: string,
+  companies: T[],
+  limit = 5,
+): T[] {
+  const needle = normalizeCompanyName(typed);
+  if (!needle) return [];
+  return companies
+    .filter((company) => [company.name, ...(company.aliases ?? [])].some((name) => normalizeCompanyName(name) === needle))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
 /** Finds existing companies that match a typed name, best match first. */
 export function findCompanyMatches<T extends CompanyMatchCandidate>(
   typed: string,

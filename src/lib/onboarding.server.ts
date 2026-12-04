@@ -279,7 +279,11 @@ export async function claimUsername(
           county: previous?.county ?? null,
           role_label: previous?.role_label ?? null,
           banned: previous?.banned ?? false,
-          account_type: options.accountType ?? previous?.account_type ?? "unknown",
+          // A company account must never be demoted by an onboarding request
+          // that still carries the individual account form's default value.
+          account_type: previous?.account_type === "company"
+            ? "company"
+            : options.accountType ?? previous?.account_type ?? "unknown",
           subscription_tier: previous?.subscription_tier ?? DEFAULT_MEMBERSHIP.subscription_tier,
           subscription_status:
             previous?.subscription_status ?? DEFAULT_MEMBERSHIP.subscription_status,

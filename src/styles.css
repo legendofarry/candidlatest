@@ -2,6 +2,94 @@
 @source "../src";
 @import "tw-animate-css";
 
+.split-page-root {
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.split-page-grid {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.split-page-content {
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .split-page-root.settings-page {
+    height: calc(100dvh - 70px);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .settings-page .split-page-grid {
+    display: grid;
+    height: calc(100dvh - 70px);
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .settings-page .split-page-content {
+    height: calc(100dvh - 70px);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .settings-page .settings-visual-panel {
+    display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .split-page-root {
+    height: calc(100dvh - 4rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .split-page-grid {
+    display: grid;
+    height: calc(100dvh - 4rem);
+    min-height: 0;
+    grid-template-columns: minmax(18rem, 0.44fr) minmax(0, 0.56fr);
+  }
+
+  .split-page-content {
+    height: calc(100dvh - 4rem);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .settings-page .split-page-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .split-page-root {
+    height: calc(100dvh - 70px);
+  }
+
+  .split-page-grid,
+  .split-page-content {
+    height: calc(100dvh - 70px);
+  }
+}
+
+@media (max-width: 767px) {
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Keep browser autofill aligned with the dark authentication surface. */
 .auth-screen input:-webkit-autofill,
 .auth-screen input:-webkit-autofill:hover,
@@ -269,6 +357,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  a[href]:hover,
+  button:not(:disabled):hover,
+  [role="button"]:not([aria-disabled="true"]):hover {
+    filter: brightness(1.06);
+  }
+
   h1,
   h2,
   h3,
@@ -287,6 +392,10 @@
 
 @utility mesh-hero {
   background-image: var(--gradient-hero);
+}
+
+@utility home-surface {
+  background: linear-gradient(135deg, oklch(0.19 0.014 285 / 0.96), oklch(0.145 0.012 285 / 0.98) 78%, oklch(0.17 0.022 250 / 0.96));
 }
 
 @utility app-shell {

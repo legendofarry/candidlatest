@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Headset, Mail, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { Headset, Mail, MessageCircle, Send } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -15,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createSupportTicket } from "@/lib/support.functions";
+import { SplitVisualPanel } from "@/components/site/split-visual-panel";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -60,6 +60,7 @@ const faqs = [
 ];
 
 function SupportPage() {
+  const navigate = useNavigate();
   const submitTicket = useServerFn(createSupportTicket);
   const [form, setForm] = useState({ full_name: "", contact: "", category: "story", message: "" });
   const mutation = useMutation({
@@ -69,54 +70,18 @@ function SupportPage() {
   const update = (key: keyof typeof form, value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
   return (
-    <div className="min-h-dvh w-full bg-background md:h-dvh md:overflow-hidden">
-      <div className="relative min-h-dvh w-full overflow-hidden bg-background md:h-dvh md:min-h-0 md:bg-card/85 md:shadow-2xl md:backdrop-blur-xl">
-        <div className="grid min-h-dvh md:h-dvh md:min-h-0 md:grid-cols-[1.05fr_1.2fr]">
-          <div className="relative hidden overflow-hidden border-r border-border/80 bg-[linear-gradient(140deg,#182c31_0%,#20272d_55%,#29251f_100%)] md:flex md:h-dvh md:items-center md:justify-center md:p-12">
-            <motion.div
-              initial={{ opacity: 0, x: -18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="relative w-full max-w-xl space-y-6"
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-sky-200">
-                <Headset className="size-3.5" />
-                Help desk
-              </div>
-              <h2 className="max-w-md text-4xl font-semibold tracking-tight text-white">
-                Questions, concerns, and support — all in one place.
-              </h2>
-              <p className="max-w-md text-base text-slate-200/80">
-                We can help with your account, a story, privacy, or an employer reply.
-              </p>
-              <div className="relative mt-12 h-56">
-                <motion.div
-                  className="absolute left-3 top-3 flex w-64 items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] p-4 text-sky-200 shadow-xl backdrop-blur"
-                  animate={{ x: [0, 12, 0], y: [0, -3, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <span className="flex size-10 items-center justify-center rounded-lg bg-sky-300/15">
-                    <MessageCircle className="size-5" />
-                  </span>
-                  <span className="space-y-2">
-                    <i className="block h-2 w-24 rounded-full bg-white/70" />
-                    <i className="block h-1.5 w-16 rounded-full bg-white/30" />
-                  </span>
-                </motion.div>
-                <motion.div
-                  className="absolute bottom-2 right-2 flex w-56 items-center gap-3 rounded-xl border border-white/15 bg-[#232b2d] p-4 text-emerald-200 shadow-xl"
-                  animate={{ x: [0, -9, 0], y: [0, 4, 0] }}
-                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
-                >
-                  <ShieldCheck className="size-5" />
-                </motion.div>
-              </div>
-            </motion.div>
-          </div>
+    <div className="split-page-root">
+      <div className="split-page-grid">
+        <SplitVisualPanel
+          eyebrow="Help desk"
+          title="Questions, concerns, and support — all in one place."
+          description="We can help with your account, a story, privacy, or an employer reply."
+          titleLevel={1}
+        />
 
-          <div className="overflow-y-auto px-4 py-4 md:h-dvh md:min-h-0 md:p-8">
-            <div className="mx-auto max-w-3xl py-1 md:py-4">
-              <header className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-4 sm:p-5 md:rounded-3xl md:p-10">
+          <div className="split-page-content px-4 py-4 md:px-8 md:pb-8 md:pt-6 lg:px-12">
+            <div className="mx-auto w-full max-w-4xl py-1 md:py-0">
+              <header className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-4 sm:p-5 md:rounded-[0.3rem] md:p-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                   <Headset className="size-5 text-primary" />
                 </span>
@@ -244,7 +209,6 @@ function SupportPage() {
               <p className="mt-4 pb-2 text-center text-xs text-muted-foreground md:mt-6 md:text-sm">
                 Prefer a conversation? Open the chat bubble — we usually reply within a day.
               </p>
-            </div>
           </div>
         </div>
       </div>

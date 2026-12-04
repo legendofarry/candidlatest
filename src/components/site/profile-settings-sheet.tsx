@@ -40,7 +40,7 @@ function ProfileSettingsContent({
 
   return (
     <div className="space-y-6 p-4 sm:p-6">
-      <section className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
+      <section className="flex items-center gap-4 rounded-[0.3rem] border border-border bg-card p-4">
         <ProfilePhotoPicker
           compact
           avatarOnly
@@ -59,7 +59,7 @@ function ProfileSettingsContent({
           type="button"
           variant="outline"
           size="sm"
-          className="shrink-0 rounded-xl"
+          className="shrink-0 rounded-[0.3rem]"
           onClick={onEditUsername}
         >
           <Pencil className="size-4" />
@@ -74,12 +74,12 @@ function ProfileSettingsContent({
             Choose the image people see at the top of your profile.
           </p>
         </div>
-        <div className="relative h-40 overflow-hidden rounded-2xl border border-border bg-muted">
+        <div className="relative h-40 overflow-hidden rounded-[0.3rem] border border-border bg-muted">
           <ProfileCoverPicker coverUrl={coverUrl} onSaved={onCoverSaved} />
         </div>
       </section>
 
-      <p className="rounded-2xl bg-primary/5 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+      <p className="rounded-[0.3rem] bg-primary/5 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
         Your username, profile photo and cover are visible to other people. Your sign-in email is
         not shown on your profile.
       </p>
@@ -130,7 +130,7 @@ export function ProfileSettingsSheet(props: ProfileSettingsSheetProps) {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent
         hideCloseButton
-        className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-xl flex-col gap-0 overflow-hidden rounded-3xl p-0"
+        className="!left-auto !right-0 !top-0 flex !h-dvh !max-h-dvh !w-[min(34rem,100vw)] !max-w-none !translate-x-0 !translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-y-0 border-r-0 p-0 shadow-2xl data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right sm:rounded-l-[0.3rem] sm:rounded-r-none"
       >
         <DialogHeader className="shrink-0 border-b border-border px-6 py-5 text-left">
           <div className="flex items-start justify-between gap-4">
@@ -145,7 +145,7 @@ export function ProfileSettingsSheet(props: ProfileSettingsSheetProps) {
               variant="ghost"
               size="icon"
               aria-label="Close profile settings"
-              className="-mr-2 -mt-2 size-9 shrink-0 rounded-full"
+              className="-mr-2 -mt-2 size-10 shrink-0 rounded-[0.3rem] bg-secondary/70 text-foreground hover:bg-secondary"
               onClick={() => props.onOpenChange(false)}
             >
               <X className="size-4" />

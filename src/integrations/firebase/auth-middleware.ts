@@ -5,6 +5,37 @@ import { DEFAULT_MEMBERSHIP, getEffectiveMembershipTier } from "@/lib/membership
 
 const welcomedUsers = new Set<string>();
 
+/** Authentication for account setup and profile reads before email verification. */
+export const requireOnboardingFirebaseAuth = createMiddleware({ type: "function" }).server(
+  async ({ next }) => {
+    const authHeader = getRequest()?.headers.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) throw new Error("Unauthorized: No Firebase bearer token provided");
+    const token = authHeader.slice("Bearer ".length).trim();
+    if (!token) throw new Error("Unauthorized: Empty Firebase bearer token");
+
+    const decoded = await getFirebaseAuth().verifyIdToken(token);
+    if (!decoded.uid || !decoded.email) throw new Error("Unauthorized: Firebase account is missing an email address");
+
+    const db = getFirestoreDb();
+    const profileSnap = await db.collection("profiles").doc(decoded.uid).get();
+    const profile = profileSnap.data() as {
+      banned?: boolean;
+      account_status?: string;
+      investigation_hold?: boolean | { active?: boolean } | null;
+    } | undefined;
+    if (profile?.banned) throw new Error("This account has been restricted.");
+    if (["deletion_pending", "deactivated", "deletion_in_progress"].includes(profile?.account_status ?? "")) {
+      throw new Error("ACCOUNT_UNAVAILABLE");
+    }
+    const hold = profile?.investigation_hold;
+    if (hold === true || (typeof hold === "object" && hold?.active)) {
+      throw new Error("ACCOUNT_INVESTIGATION_HOLD");
+    }
+
+    return next({ context: { db, userId: decoded.uid, claims: decoded } });
+  },
+);
+
 export const requireFirebaseAuth = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
     const request = getRequest();
@@ -134,11 +165,37 @@ export const requireCommunityContributionAuth = createMiddleware({ type: "functi
     const snapshot = await context.db.collection("profiles").doc(context.userId).get();
     const profile = snapshot.data() as {
       account_type?: string;
+      company_account_id?: string | null;
+      company_account_status?: string | null;
       subscription_tier?: string;
       subscription_status?: string;
       subscription_source?: string;
       subscription_period_ends_at?: string | null;
     } | undefined;
+    if (profile?.account_type === "company") {
+      const verificationSnap = await context.db.collection("account_verifications").doc(context.userId).get();
+      const verification = verificationSnap.data() as {
+        account_type?: string;
+        company_id?: string | null;
+        owner_verified?: boolean;
+        approval_status?: string;
+      } | undefined;
+      const companyId = profile.company_account_id;
+      const companySnap = companyId
+        ? await context.db.collection("companies").doc(companyId).get()
+        : null;
+      if (
+        profile.company_account_status !== "verified" ||
+        verification?.account_type !== "company" ||
+        verification.company_id !== companyId ||
+        verification.owner_verified !== true ||
+        verification.approval_status !== "approved" ||
+        !companySnap?.exists ||
+        companySnap.get("claimed_by") !== context.userId
+      ) {
+        throw new Error("Company accounts need an approved company directory claim before they can contribute. Visit /company/setup to claim a page.");
+      }
+    }
     if (
       profile?.account_type === "company" &&
       getEffectiveMembershipTier(profile as Parameters<typeof getEffectiveMembershipTier>[0]) === "basic"
