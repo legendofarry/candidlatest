@@ -119,7 +119,7 @@ function CompaniesPage() {
           <div className="mt-5 grid grid-cols-2 gap-2">
             <Button
               asChild
-              className="h-12 rounded-full bg-lime-300 text-slate-950 shadow-none hover:bg-lime-200"
+              className="h-12 rounded-[0.3rem] bg-lime-300 text-slate-950 shadow-none hover:bg-lime-200"
             >
               <Link to="/compare">
                 <Scale className="size-4" /> Compare
@@ -128,7 +128,7 @@ function CompaniesPage() {
             <Button
               asChild
               variant="outline"
-              className="h-12 rounded-full border-white/30 bg-white/10 text-white hover:bg-white/15 hover:text-white"
+              className="h-12 rounded-[0.3rem] border-white/30 bg-white/10 text-white hover:bg-white/15 hover:text-white"
             >
               <Link to="/companies/watched">
                 <Bell className="size-4" /> Watched
@@ -156,7 +156,7 @@ function CompaniesPage() {
               aria-haspopup="dialog"
               aria-expanded={sortDrawerOpen}
               onClick={() => setSortDrawerOpen(true)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-lime-200 px-4 py-2 text-sm font-semibold text-slate-900 transition-transform active:scale-95"
+              className="inline-flex shrink-0 items-center gap-2 rounded-[0.3rem] bg-lime-200 px-4 py-2 text-sm font-semibold text-slate-900 transition-transform active:scale-95"
             >
               <selectedSort.icon className="size-4" />
               {selectedSort.label}
@@ -167,7 +167,7 @@ function CompaniesPage() {
               aria-expanded={industryDrawerOpen}
               onClick={() => setIndustryDrawerOpen(true)}
               className={cn(
-                "inline-flex max-w-[70vw] shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                "inline-flex max-w-[70vw] shrink-0 items-center gap-2 rounded-[0.3rem] border px-4 py-2 text-sm font-medium transition-colors",
                 industry
                   ? "border-lime-200 bg-lime-200 text-slate-900"
                   : "border-border bg-transparent text-muted-foreground",

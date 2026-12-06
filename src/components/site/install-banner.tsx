@@ -249,7 +249,7 @@ export function InstallBanner() {
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : dismiss())}>
         <DialogContent
           aria-describedby="install-candid-description"
-          className="fixed inset-x-0 bottom-0 top-auto left-0 z-[100] grid max-h-[calc(100dvh-0.5rem)] w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-x-hidden overflow-y-auto rounded-t-[1.25rem] border-border/70 bg-background p-0 shadow-[0_-24px_80px_-24px_rgba(0,0,0,0.45)] duration-300 data-[state=closed]:slide-out-to-bottom-5 data-[state=open]:slide-in-from-bottom-5 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:max-h-[min(40rem,90vh)] sm:w-[min(54rem,calc(100vw-2rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:grid-cols-[0.9fr_1.1fr] sm:overflow-hidden sm:rounded-[0.3rem] sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95"
+          className="fixed inset-x-0 bottom-0 top-auto left-0 z-[100] grid max-h-[calc(100dvh-0.5rem)] w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-x-hidden overflow-y-auto rounded-t-[1.25rem] border-border/70 bg-background p-0 shadow-[0_-24px_80px_-24px_rgba(0,0,0,0.45)] duration-300 data-[state=closed]:slide-out-to-bottom-5 data-[state=open]:slide-in-from-bottom-5 sm:inset-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:max-h-[min(40rem,90vh)] sm:w-[min(54rem,calc(100vw_-_2rem))] sm:max-w-none sm:-translate-x-1/2 sm:-translate-y-1/2 sm:overflow-hidden sm:rounded-[0.3rem] sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95"
           hideCloseButton
         >
           <motion.div
