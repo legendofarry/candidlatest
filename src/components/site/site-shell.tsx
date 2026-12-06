@@ -31,6 +31,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BiometricGate } from "@/components/site/biometric-gate";
+import { AccountCheckScreen } from "@/components/site/account-check-screen";
 import { BackButton } from "@/components/site/back-button";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/site/theme-toggle";
@@ -116,7 +117,9 @@ const exploreNav = [
 const dockRoots = ["/", "/companies", "/salaries", "/profile"];
 
 function isNestedRoute(pathname: string) {
-  return !["/", "/companies", "/profile", "/salaries", "/compare", "/leaderboards"].includes(pathname);
+  return !["/", "/companies", "/profile", "/salaries", "/compare", "/leaderboards"].includes(
+    pathname,
+  );
 }
 
 function nestedTitle(pathname: string) {
@@ -157,7 +160,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const companySetupRoute = pathname === "/company/setup";
-  const companyProfileRoute = /^\/companies\/[^/]+\/?$/.test(pathname) && pathname !== "/companies/watched";
+  const companyProfileRoute =
+    /^\/companies\/[^/]+\/?$/.test(pathname) && pathname !== "/companies/watched";
   const needsEmailVerification = requiresEmailVerification(user);
   const routeConversationId = pathname.match(/^\/messages\/([^/]+)\/?$/)?.[1];
   const selectedConversationId = useSelectedConversationId();
@@ -181,9 +185,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const brandTapTimer = useRef<number | null>(null);
   const prefs = usePreferences();
   const getFeedSearchInput = useCallback(
-    () => document.getElementById(
-      window.matchMedia("(min-width: 1280px)").matches ? "top-feed-search" : "feed-search",
-    ),
+    () =>
+      document.getElementById(
+        window.matchMedia("(min-width: 1280px)").matches ? "top-feed-search" : "feed-search",
+      ),
     [],
   );
 
@@ -223,12 +228,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   });
   const pendingCompanySignup = (() => {
     if (!user || typeof window === "undefined") return false;
-    try { return window.sessionStorage.getItem("candid:signup-account-type") === "company"; }
-    catch { return false; }
+    try {
+      return window.sessionStorage.getItem("candid:signup-account-type") === "company";
+    } catch {
+      return false;
+    }
   })();
-  const companySetupRequired = pendingCompanySignup || (accountProfile?.accountType === "company" && (
-    !accountProfile.companyOnboardingComplete || accountProfile.companyReviewStatus !== "approved"
-  ));
+  const companySetupRequired =
+    pendingCompanySignup ||
+    (accountProfile?.accountType === "company" &&
+      (!accountProfile.companyOnboardingComplete ||
+        accountProfile.companyReviewStatus !== "approved"));
   const fetchUnreadMessages = useServerFn(getUnreadMessages);
   const { data: messageState } = useQuery({
     queryKey: ["unread-messages", user?.uid ?? null],
@@ -246,10 +256,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     enabled: Boolean(companyGroupSlug || companyWatchRoute),
     staleTime: 5 * 60_000,
   });
-  const currentWorkspace = companyWorkspaces.find((workspace) => workspace.slug === companyGroupSlug);
+  const currentWorkspace = companyWorkspaces.find(
+    (workspace) => workspace.slug === companyGroupSlug,
+  );
   const joinedCompanyIds = new Set(companyWorkspaces.map((workspace) => workspace.company_id));
   const suggestedGroups = (companyDirectory?.companies ?? [])
-    .filter((company) => company.company_id && company.slug && company.slug !== companyGroupSlug && company.company_id !== currentWorkspace?.company_id && !joinedCompanyIds.has(company.company_id))
+    .filter(
+      (company) =>
+        company.company_id &&
+        company.slug &&
+        company.slug !== companyGroupSlug &&
+        company.company_id !== currentWorkspace?.company_id &&
+        !joinedCompanyIds.has(company.company_id),
+    )
     .sort((a, b) => Number(b.story_count ?? 0) - Number(a.story_count ?? 0))
     .slice(0, 6);
   const popularEmployers = (companyDirectory?.companies ?? [])
@@ -269,6 +288,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     "/verify-email",
     "/forgot-password",
   ].includes(pathname);
+  const splitChromeRoute = [
+    "/billing",
+    "/profile",
+    "/my-contributions",
+    "/settings",
+    "/support",
+  ].includes(pathname);
+  const authRoute = ["/auth", "/verify-email", "/forgot-password"].includes(pathname);
   const fullscreenRoute = [
     "/auth",
     "/onboarding",
@@ -284,11 +311,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     pathname === "/profile" ||
     pathname === "/my-contributions" ||
     pathname === "/post";
-  const headerBackFallback = pathname === "/billing" || pathname === "/my-contributions"
-    ? "/profile"
-    : pathname.startsWith("/companies/")
-      ? "/companies"
-      : "/";
+  const headerBackFallback =
+    pathname === "/billing" || pathname === "/my-contributions"
+      ? "/profile"
+      : pathname.startsWith("/companies/")
+        ? "/companies"
+        : "/";
 
   useEffect(() => {
     if (!needsEmailVerification || pathname === "/verify-email" || pathname === "/auth") return;
@@ -296,11 +324,28 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [needsEmailVerification, pathname, navigate]);
 
   useEffect(() => {
-    if (!user || needsEmailVerification || accountProfileLoading || (!accountProfileFetchedAfterMount && !pendingCompanySignup) || pathname === "/company/setup" || pathname === "/auth") return;
+    if (
+      !user ||
+      needsEmailVerification ||
+      accountProfileLoading ||
+      (!accountProfileFetchedAfterMount && !pendingCompanySignup) ||
+      pathname === "/company/setup" ||
+      pathname === "/auth"
+    )
+      return;
     if (companySetupRequired) {
       void navigate({ to: "/company/setup", replace: true });
     }
-  }, [user, needsEmailVerification, accountProfileLoading, accountProfileFetchedAfterMount, pendingCompanySignup, companySetupRequired, pathname, navigate]);
+  }, [
+    user,
+    needsEmailVerification,
+    accountProfileLoading,
+    accountProfileFetchedAfterMount,
+    pendingCompanySignup,
+    companySetupRequired,
+    pathname,
+    navigate,
+  ]);
 
   useEffect(() => {
     if (previousPathname.current === pathname) return;
@@ -468,16 +513,40 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (user && (accountProfileLoading || (!accountProfileFetchedAfterMount && !accountProfileError)) && pathname !== "/company/setup" && pathname !== "/auth") {
-    return <main className="flex min-h-dvh w-full items-center justify-center bg-background text-foreground"><Loader2 className="mr-3 size-5 animate-spin text-primary" /><span className="text-sm text-muted-foreground">Checking your account setup…</span></main>;
+  if (
+    user &&
+    (accountProfileLoading || (!accountProfileFetchedAfterMount && !accountProfileError)) &&
+    pathname !== "/company/setup" &&
+    pathname !== "/auth"
+  ) {
+    return <AccountCheckScreen state="checking" />;
   }
 
-  if (user && !needsEmailVerification && companySetupRequired && pathname !== "/company/setup" && pathname !== "/auth") {
-    return <main className="flex min-h-dvh w-full items-center justify-center bg-background text-foreground"><Loader2 className="mr-3 size-5 animate-spin text-primary" /><span className="text-sm text-muted-foreground">Opening your company setup…</span></main>;
+  if (
+    user &&
+    !needsEmailVerification &&
+    companySetupRequired &&
+    pathname !== "/company/setup" &&
+    pathname !== "/auth"
+  ) {
+    return (
+      <AccountCheckScreen
+        state="opening"
+        title="Your company space is almost ready."
+        description="Your account is confirmed. We’re preparing the company workspace so you can finish setting it up."
+      />
+    );
   }
 
   if (user && accountProfileError && pathname !== "/company/setup" && pathname !== "/auth") {
-    return <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-3 bg-background px-6 text-center text-foreground"><p className="text-sm text-muted-foreground">We couldn’t verify your account setup.</p><Button variant="outline" onClick={() => void refetchAccountProfile()}>Try again</Button></main>;
+    return (
+      <AccountCheckScreen
+        state="error"
+        title="We couldn’t verify your account."
+        description="Your account details are safe. Try the secure check again to continue."
+        onRetry={() => void refetchAccountProfile()}
+      />
+    );
   }
 
   if (needsEmailVerification && pathname !== "/verify-email" && pathname !== "/auth") {
@@ -491,19 +560,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-background md:pb-6">
-
       <SplashScreen />
       <MechanicEasterEgg open={mechanicEggOpen} onClose={closeMechanicEgg} />
       <RouteProgress />
       <NotificationBanners />
       <NotificationsOverlay />
       <BadgeClaimModal />
-      {
-        fullscreenRoute ||
-        messagesInboxRoute ||
-        notificationsOpen ||
-        messagePanelOpen ||
-        (pathname === "/billing" && !isMobile) ? null : (
+      {fullscreenRoute ||
+      messagesInboxRoute ||
+      notificationsOpen ||
+      messagePanelOpen ||
+      (pathname === "/billing" && !isMobile) ? null : (
         <SupportChat
           raised={dockRoots.includes(pathname)}
           mobileVisible={
@@ -513,14 +580,21 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         />
       )}
       <header
+        data-split-chrome={splitChromeRoute ? "true" : undefined}
         className={cn(
           "sticky top-0 z-[80] border-b border-border bg-background",
+          authRoute && "hidden",
           fullscreenRoute && "max-md:hidden",
           messagesInboxRoute && "max-md:hidden",
           directConversationRoute && "max-md:hidden",
         )}
       >
-        <div className={cn("app-shell relative flex h-16 items-center gap-3 xl:h-[70px]", companySetupRoute && "max-md:hidden")}>
+        <div
+          className={cn(
+            "app-shell relative flex h-16 items-center gap-3 xl:h-[70px]",
+            companySetupRoute && "max-md:hidden",
+          )}
+        >
           <button
             type="button"
             onClick={handleBrandTap}
@@ -532,12 +606,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {companyProfileRoute ? (
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <BackButton compact label="All companies" />
-              <span className="truncate font-display text-base font-semibold tracking-tight">Company</span>
+              <span className="truncate font-display text-base font-semibold tracking-tight">
+                Company
+              </span>
             </div>
           ) : headerBack ? (
             <div className="flex min-w-0 items-center gap-2 md:hidden">
               <BackButton compact label={nestedTitle(pathname)} fallback={headerBackFallback} />
-              <span className="truncate font-display text-base font-semibold tracking-tight">{nestedTitle(pathname)}</span>
+              <span className="truncate font-display text-base font-semibold tracking-tight">
+                {nestedTitle(pathname)}
+              </span>
             </div>
           ) : (
             <button
@@ -552,7 +630,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {headerBack ? (
             <div className="ml-2 hidden min-w-0 items-center gap-2 border-l border-border pl-3 md:flex">
               <BackButton compact label={nestedTitle(pathname)} fallback={headerBackFallback} />
-              <span className="truncate text-xs font-medium text-muted-foreground">{nestedTitle(pathname)}</span>
+              <span className="truncate text-xs font-medium text-muted-foreground">
+                {nestedTitle(pathname)}
+              </span>
             </div>
           ) : null}
 
@@ -561,28 +641,48 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {companyWorkspaces.length ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button type="button" aria-label="Switch workspace" className="ml-6 hidden h-9 w-[200px] shrink-0 items-center gap-2 rounded-[0.3rem] border border-border bg-card px-3 text-xs text-muted-foreground transition hover:border-primary/40 hover:text-foreground xl:flex">
-                      {currentWorkspace ? <Building2 className="size-4 shrink-0 text-primary" /> : <Globe2 className="size-4 shrink-0 text-primary" />}
-                      <span className="min-w-0 flex-1 truncate text-left">{currentWorkspace?.name ?? "Community"}</span>
+                    <button
+                      type="button"
+                      aria-label="Switch workspace"
+                      className="ml-6 hidden h-9 w-[200px] shrink-0 items-center gap-2 rounded-[0.3rem] border border-border bg-card px-3 text-xs text-muted-foreground transition hover:border-primary/40 hover:text-foreground xl:flex"
+                    >
+                      {currentWorkspace ? (
+                        <Building2 className="size-4 shrink-0 text-primary" />
+                      ) : (
+                        <Globe2 className="size-4 shrink-0 text-primary" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate text-left">
+                        {currentWorkspace?.name ?? "Community"}
+                      </span>
                       <ChevronDown className="size-4 shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-64 rounded-[0.3rem] p-1.5">
-                    <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">Switch workspace</DropdownMenuLabel>
+                    <DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">
+                      Switch workspace
+                    </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
                       <Link to="/" className="min-h-10 cursor-pointer rounded-[0.3rem]">
                         <Globe2 className="size-4 text-primary" />
                         <span className="flex-1">Community</span>
-                        {!currentWorkspace ? <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" /> : null}
+                        {!currentWorkspace ? (
+                          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                        ) : null}
                       </Link>
                     </DropdownMenuItem>
                     {companyWorkspaces.map((workspace) => (
                       <DropdownMenuItem key={workspace.company_id} asChild>
-                        <Link to="/company-groups/$slug" params={{ slug: workspace.slug }} className="min-h-10 cursor-pointer rounded-[0.3rem]">
+                        <Link
+                          to="/company-groups/$slug"
+                          params={{ slug: workspace.slug }}
+                          className="min-h-10 cursor-pointer rounded-[0.3rem]"
+                        >
                           <Building2 className="size-4 text-primary" />
                           <span className="flex-1 truncate">{workspace.name}</span>
-                          {currentWorkspace?.company_id === workspace.company_id ? <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" /> : null}
+                          {currentWorkspace?.company_id === workspace.company_id ? (
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
+                          ) : null}
                         </Link>
                       </DropdownMenuItem>
                     ))}
@@ -656,24 +756,80 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {unread > 0 ? <Count value={unread} /> : null}
             </button>
             <ThemeToggle />
-            <Button asChild size="sm" className="glow-primary hidden sm:inline-flex xl:h-9 xl:rounded-[0.3rem] xl:px-4 xl:text-xs">
+            <Button
+              asChild
+              size="sm"
+              className="glow-primary hidden sm:inline-flex xl:h-9 xl:rounded-[0.3rem] xl:px-4 xl:text-xs"
+            >
               <Link to="/post">
                 <PenLine className="size-4" /> Post a story
               </Link>
             </Button>
             {user ? (
-              <div className="relative hidden xl:block">
-                <button type="button" onClick={() => setUserMenuOpen((current) => !current)} aria-label="Open account menu" aria-expanded={userMenuOpen} className="rounded-[0.3rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <ProfileAvatar photoUrl={accountProfile?.photoUrl} initials={userInitials} className="size-9 rounded-[0.3rem] border border-border" />
-                </button>
-                {userMenuOpen ? <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-[0.3rem] border border-border bg-popover p-1.5 text-xs shadow-2xl">
-                  <Link to="/profile" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><UserRound className="size-4" /> Profile</Link>
-                  <Link to="/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Settings className="size-4" /> Settings</Link>
-                  <Link to="/billing" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Wallet className="size-4" /> Billing &amp; packages</Link>
-                  <a href="/downloads/candid.apk" download="candid.apk" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-foreground hover:bg-secondary"><Smartphone className="size-4" /> Download Candid for Android</a>
-                  <button type="button" onClick={() => { setUserMenuOpen(false); handleLeave(); }} className="flex w-full items-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-left text-foreground hover:bg-secondary"><LogOut className="size-4" /> Log out</button>
-                </div> : null}
-              </div>
+              <DropdownMenu open={userMenuOpen} onOpenChange={setUserMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Open account menu"
+                    aria-expanded={userMenuOpen}
+                    className="hidden rounded-[0.3rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:block"
+                  >
+                    <ProfileAvatar
+                      photoUrl={accountProfile?.photoUrl}
+                      initials={userInitials}
+                      className="size-9 rounded-[0.3rem] border border-border"
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className={cn(
+                    "z-[120] w-56 rounded-[0.3rem] p-1.5 text-xs shadow-2xl",
+                    splitChromeRoute && "dark",
+                  )}
+                >
+                  <DropdownMenuItem
+                    asChild
+                    className="min-h-9 cursor-pointer rounded-[0.3rem] px-3"
+                  >
+                    <Link to="/profile">
+                      <UserRound className="size-4" /> Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    asChild
+                    className="min-h-9 cursor-pointer rounded-[0.3rem] px-3"
+                  >
+                    <Link to="/settings">
+                      <Settings className="size-4" /> Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    asChild
+                    className="min-h-9 cursor-pointer rounded-[0.3rem] px-3"
+                  >
+                    <Link to="/billing">
+                      <Wallet className="size-4" /> Billing &amp; packages
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    asChild
+                    className="min-h-9 cursor-pointer rounded-[0.3rem] px-3"
+                  >
+                    <a href="/downloads/candid.apk" download="candid.apk">
+                      <Smartphone className="size-4" /> Download Candid for Android
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={handleLeave}
+                    className="min-h-9 cursor-pointer rounded-[0.3rem] px-3 text-destructive focus:text-destructive"
+                  >
+                    <LogOut className="size-4" /> Log out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
             {!user ? (
               <Button asChild variant="ghost" size="sm">
@@ -713,7 +869,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               ? "w-full md:app-shell"
               : pathname === "/my-contributions"
                 ? "w-full"
-                : pathname === "/" ? "w-full" : "app-shell"),
+                : pathname === "/"
+                  ? "w-full"
+                  : "app-shell"),
         )}
       >
         <aside
@@ -725,88 +883,154 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           )}
         >
           {companyWatchRoute ? (
-            <nav className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Company radar navigation">
+            <nav
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Company radar navigation"
+            >
               <div className="px-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your workspace</p>
-                <p className="mt-2 font-display text-sm font-semibold text-foreground">Company radar</p>
-                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Private employer updates, all in one place.</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Your workspace
+                </p>
+                <p className="mt-2 font-display text-sm font-semibold text-foreground">
+                  Company radar
+                </p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                  Private employer updates, all in one place.
+                </p>
               </div>
               <div className="space-y-1">
-                <Link to="/companies/watched" aria-current="page" className="flex min-h-9 items-center gap-2 rounded-[0.3rem] bg-primary/10 px-2 text-xs font-medium text-primary">
-                  <Radar className="size-4" /> Your radar <span className="ml-auto size-1.5 rounded-full bg-primary" />
+                <Link
+                  to="/companies/watched"
+                  aria-current="page"
+                  className="flex min-h-9 items-center gap-2 rounded-[0.3rem] bg-primary/10 px-2 text-xs font-medium text-primary"
+                >
+                  <Radar className="size-4" /> Your radar{" "}
+                  <span className="ml-auto size-1.5 rounded-full bg-primary" />
                 </Link>
-                <Link to="/companies" className="flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                <Link
+                  to="/companies"
+                  className="flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
                   <Building2 className="size-4" /> Company directory
                 </Link>
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between px-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Popular employers</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Popular employers
+                  </p>
                   <BarChart3 className="size-3.5 text-primary" />
                 </div>
                 <div className="space-y-1">
                   {popularEmployers.map((company) => (
-                    <Link key={company.company_id} to="/companies/$slug" params={{ slug: company.slug! }} className="group flex min-h-11 items-center gap-2 rounded-[0.3rem] px-2 py-1 transition-colors hover:bg-secondary">
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-secondary text-[10px] font-semibold text-primary">{company.name?.slice(0, 1) ?? "C"}</span>
+                    <Link
+                      key={company.company_id}
+                      to="/companies/$slug"
+                      params={{ slug: company.slug! }}
+                      className="group flex min-h-11 items-center gap-2 rounded-[0.3rem] px-2 py-1 transition-colors hover:bg-secondary"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-secondary text-[10px] font-semibold text-primary">
+                        {company.name?.slice(0, 1) ?? "C"}
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">{company.name}</span>
-                        <span className="block truncate text-[10px] text-muted-foreground">{company.industry || "Employer"} · {Number(company.story_count ?? 0).toLocaleString()} stories</span>
+                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">
+                          {company.name}
+                        </span>
+                        <span className="block truncate text-[10px] text-muted-foreground">
+                          {company.industry || "Employer"} ·{" "}
+                          {Number(company.story_count ?? 0).toLocaleString()} stories
+                        </span>
                       </span>
                     </Link>
                   ))}
                 </div>
               </div>
               <div>
-                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your communities</p>
+                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Your communities
+                </p>
                 <div className="space-y-1">
-                  {companyWorkspaces.length ? companyWorkspaces.slice(0, 4).map((workspace) => (
-                    <Link key={workspace.company_id} to="/company-groups/$slug" params={{ slug: workspace.slug }} className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
-                      <Hash className="size-3.5 text-primary" /><span className="truncate">#{workspace.slug}</span>
-                    </Link>
-                  )) : (
-                    <Link to="/companies" className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+                  {companyWorkspaces.length ? (
+                    companyWorkspaces.slice(0, 4).map((workspace) => (
+                      <Link
+                        key={workspace.company_id}
+                        to="/company-groups/$slug"
+                        params={{ slug: workspace.slug }}
+                        className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                      >
+                        <Hash className="size-3.5 text-primary" />
+                        <span className="truncate">#{workspace.slug}</span>
+                      </Link>
+                    ))
+                  ) : (
+                    <Link
+                      to="/companies"
+                      className="flex min-h-8 items-center gap-2 rounded-[0.3rem] px-2 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
                       <Compass className="size-3.5 text-primary" /> Find a company community
                     </Link>
                   )}
                 </div>
               </div>
               <div className="rounded-[0.3rem] border border-border/70 bg-secondary/30 p-3">
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-foreground"><EyeOff className="size-3.5 text-primary" /> Radar is private</div>
-                <p className="mt-1.5 text-[10px] leading-4 text-muted-foreground">Employers cannot see who tracks them. Alerts come only to you.</p>
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-foreground">
+                  <EyeOff className="size-3.5 text-primary" /> Radar is private
+                </div>
+                <p className="mt-1.5 text-[10px] leading-4 text-muted-foreground">
+                  Employers cannot see who tracks them. Alerts come only to you.
+                </p>
               </div>
             </nav>
           ) : companyGroupSlug ? (
-            <nav className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Company communities">
+            <nav
+              className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Company communities"
+            >
               <div className="px-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Community space</p>
-                <p className="mt-2 truncate font-display text-sm font-semibold text-foreground">#{companyGroupSlug}</p>
-                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Workplace stories and conversations</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Community space
+                </p>
+                <p className="mt-2 truncate font-display text-sm font-semibold text-foreground">
+                  #{companyGroupSlug}
+                </p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                  Workplace stories and conversations
+                </p>
               </div>
               <div>
-                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Your groups</p>
+                <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  Your groups
+                </p>
                 <div className="space-y-1">
-                  {companyWorkspaces.length ? companyWorkspaces.slice(0, 5).map((workspace) => (
-                    <Link
-                      key={workspace.company_id}
-                      to="/company-groups/$slug"
-                      params={{ slug: workspace.slug }}
-                      aria-current={workspace.slug === companyGroupSlug ? "page" : undefined}
-                      className={cn(
-                        "group flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-                        workspace.slug === companyGroupSlug && "bg-primary/10 font-medium text-primary",
-                      )}
-                    >
-                      <Hash className="size-3.5 shrink-0" />
-                      <span className="truncate">{workspace.name}</span>
-                    </Link>
-                  )) : (
-                    <div className="rounded-[0.3rem] bg-secondary/40 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">Join a company group to keep it here.</div>
+                  {companyWorkspaces.length ? (
+                    companyWorkspaces.slice(0, 5).map((workspace) => (
+                      <Link
+                        key={workspace.company_id}
+                        to="/company-groups/$slug"
+                        params={{ slug: workspace.slug }}
+                        aria-current={workspace.slug === companyGroupSlug ? "page" : undefined}
+                        className={cn(
+                          "group flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                          workspace.slug === companyGroupSlug &&
+                            "bg-primary/10 font-medium text-primary",
+                        )}
+                      >
+                        <Hash className="size-3.5 shrink-0" />
+                        <span className="truncate">{workspace.name}</span>
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="rounded-[0.3rem] bg-secondary/40 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">
+                      Join a company group to keep it here.
+                    </div>
                   )}
                 </div>
               </div>
               <div>
                 <div className="mb-2 flex items-center justify-between px-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Explore groups</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Explore groups
+                  </p>
                   <Compass className="size-3.5 text-primary" />
                 </div>
                 <div className="space-y-1">
@@ -817,50 +1041,60 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       params={{ slug: company.slug! }}
                       className="group flex min-h-12 items-center gap-2 rounded-[0.3rem] px-2 py-1.5 transition-colors hover:bg-secondary"
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-primary/10 text-[10px] font-semibold text-primary">{company.name?.slice(0, 1) ?? "#"}</span>
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] bg-primary/10 text-[10px] font-semibold text-primary">
+                        {company.name?.slice(0, 1) ?? "#"}
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">#{company.slug}</span>
-                        <span className="block truncate text-[10px] text-muted-foreground">{company.industry || "Company group"} · {Number(company.story_count ?? 0).toLocaleString()} stories</span>
+                        <span className="block truncate text-xs font-medium text-foreground group-hover:text-primary">
+                          #{company.slug}
+                        </span>
+                        <span className="block truncate text-[10px] text-muted-foreground">
+                          {company.industry || "Company group"} ·{" "}
+                          {Number(company.story_count ?? 0).toLocaleString()} stories
+                        </span>
                       </span>
                     </Link>
                   ))}
                 </div>
-                <Link to="/companies" className="mt-2 flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10">
+                <Link
+                  to="/companies"
+                  className="mt-2 flex min-h-9 items-center gap-2 rounded-[0.3rem] px-2 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                >
                   <Building2 className="size-3.5" /> Browse company directory
                 </Link>
               </div>
             </nav>
           ) : (
-          <nav className="space-y-7" aria-label="Main navigation">
-            <div>
-              <p className="mb-2 px-3 text-sm font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
-                Workspace
-              </p>
-              <div className="space-y-1">
-                {primaryNav.map((item) => (
-                  <SidebarLink
-                    key={item.to}
-                    item={item}
-                    active={
-                      item.to === "/companies"
-                        ? pathname.startsWith(item.to)
-                        : pathname === item.to
-                    }
-                  />
-                ))}
+            <nav className="space-y-7" aria-label="Main navigation">
+              <div>
+                <p className="mb-2 px-3 text-sm font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
+                  Workspace
+                </p>
+                <div className="space-y-1">
+                  {primaryNav.map((item) => (
+                    <SidebarLink
+                      key={item.to}
+                      item={item}
+                      active={
+                        item.to === "/companies"
+                          ? pathname.startsWith(item.to)
+                          : pathname === item.to
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-            <div>
-              <p className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
-                Explore
-              </p>
-              <div className="space-y-1">
-                {exploreNav.map((item) => (
-                  <SidebarLink key={item.to} item={item} active={pathname === item.to} />
-                ))}
+              <div>
+                <p className="mb-2 px-3 text-xs font-semibold uppercase text-muted-foreground xl:mb-2 xl:px-3 xl:text-[10px] xl:tracking-[0.12em]">
+                  Explore
+                </p>
+                <div className="space-y-1">
+                  {exploreNav.map((item) => (
+                    <SidebarLink key={item.to} item={item} active={pathname === item.to} />
+                  ))}
+                </div>
               </div>
-            </div>
-          </nav>
+            </nav>
           )}
           <div className="my-5 border-t border-border xl:my-7" />
           <div className="mt-auto space-y-3">
@@ -880,7 +1114,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setUserMenuOpen((current) => !current)}
                   aria-expanded={userMenuOpen}
-              className="flex w-full items-center gap-3 rounded-2xl border border-border bg-secondary/45 p-2.5 text-left transition-colors hover:bg-secondary xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t xl:bg-transparent xl:px-0 xl:pt-5 xl:hover:bg-transparent"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-border bg-secondary/45 p-2.5 text-left transition-colors hover:bg-secondary xl:rounded-none xl:border-x-0 xl:border-b-0 xl:border-t xl:bg-transparent xl:px-0 xl:pt-5 xl:hover:bg-transparent"
                 >
                   <ProfileAvatar
                     photoUrl={accountProfile?.photoUrl}
@@ -954,7 +1188,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <main
           className={cn(
             "min-w-0",
-            !standaloneDesktopRoute && "md:pb-10 md:pl-80 xl:pl-[220px]",
+            !standaloneDesktopRoute && "md:pb-10 md:pl-80 xl:pl-[250px]",
             companyProfileRoute && "md:pl-72",
             fullscreenRoute ||
               messagesInboxRoute ||
@@ -967,7 +1201,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               ? "p-0 md:pb-0"
               : /^\/(companies|stories|u)\/[^/]+/.test(pathname)
                 ? "pt-0 md:pt-6"
-              : pathname === "/" ? "pt-6 xl:pt-8" : "pt-6",
+                : pathname === "/"
+                  ? "pt-6 xl:pt-8"
+                  : "pt-6",
             !fullscreenRoute &&
               pathname !== "/support" &&
               !messagesInboxRoute &&
@@ -976,7 +1212,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             directConversationRoute &&
               "h-dvh overflow-hidden md:h-[calc(100dvh-4rem)] xl:h-auto xl:overflow-visible",
             standaloneDesktopRoute &&
-              "md:fixed md:inset-x-0 md:bottom-0 md:top-16 md:z-[90] md:overflow-y-auto md:bg-background md:p-0 xl:top-[70px]",
+              cn(
+                "md:fixed md:inset-x-0 md:bottom-0 md:z-[90] md:overflow-y-auto md:bg-background md:p-0",
+                authRoute ? "md:top-0 xl:top-0" : "md:top-16 xl:top-[70px]",
+              ),
             pathname === "/profile" && "md:overflow-hidden",
             pathname === "/my-contributions" && "md:overflow-hidden",
           )}

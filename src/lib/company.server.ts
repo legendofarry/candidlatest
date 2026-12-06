@@ -1,6 +1,6 @@
 import { getFirestoreDb } from "./firebase.server";
 import { readDocument, type CompanyRatingRecord } from "./firebase-data.server";
-import { cacheServerRead } from "./server-cache";
+import { cacheServerRead, invalidateServerRead } from "./server-cache";
 
 export type CompanyRatingAnswerRecord = {
   id: string;
@@ -117,32 +117,46 @@ export async function saveCompanyRating(input: {
   const db = getFirestoreDb();
   const id = `${input.companyId}:${input.userId}`;
   const now = new Date().toISOString();
+  const ratingRef = db.collection("company_ratings").doc(id);
+  const answerRef = db.collection("company_rating_answers").doc(id);
+  const existing = await ratingRef.get();
+  if (existing.exists) {
+    throw new Error(
+      "You already rated this company. Delete your rating before submitting another.",
+    );
+  }
 
-  await Promise.all([
-    db
-      .collection("company_ratings")
-      .doc(id)
-      .set({
-        id,
-        company_id: input.companyId,
-        ...input.metrics,
-        would_work_again: input.wouldWorkHere,
-        user_id: input.userId,
-        created_at: now,
-      }),
-    db
-      .collection("company_rating_answers")
-      .doc(id)
-      .set({
-        id,
-        company_id: input.companyId,
-        user_id: input.userId,
-        reasons: input.reasons,
-        would_work_here: input.wouldWorkHere,
-        created_at: now,
-      } satisfies CompanyRatingAnswerRecord),
-  ]);
+  const batch = db.batch();
+  batch.create(ratingRef, {
+    id,
+    company_id: input.companyId,
+    ...input.metrics,
+    would_work_again: input.wouldWorkHere,
+    user_id: input.userId,
+    created_at: now,
+  });
+  batch.create(answerRef, {
+    id,
+    company_id: input.companyId,
+    user_id: input.userId,
+    reasons: input.reasons,
+    would_work_here: input.wouldWorkHere,
+    created_at: now,
+  } satisfies CompanyRatingAnswerRecord);
+  await batch.commit();
+  invalidateServerRead(`public:company-intel:${input.companyId}`);
 
+  return { ok: true as const };
+}
+
+export async function deleteMyCompanyRating(companyId: string, userId: string) {
+  const db = getFirestoreDb();
+  const id = `${companyId}:${userId}`;
+  const batch = db.batch();
+  batch.delete(db.collection("company_ratings").doc(id));
+  batch.delete(db.collection("company_rating_answers").doc(id));
+  await batch.commit();
+  invalidateServerRead(`public:company-intel:${companyId}`);
   return { ok: true as const };
 }
 

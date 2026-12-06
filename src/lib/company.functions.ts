@@ -6,6 +6,7 @@ import {
 } from "@/integrations/firebase/auth-middleware";
 import {
   buildCompanyIntel,
+  deleteMyCompanyRating,
   readMyCompanyRating,
   saveCompanyLocation,
   saveCompanyRating,
@@ -67,6 +68,11 @@ export const getMyCompanyRating = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
   .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => readMyCompanyRating(data.company_id, context.userId));
+
+export const deleteMyCompanyRatingFn = createServerFn({ method: "POST" })
+  .middleware([requireFirebaseAuth])
+  .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
+  .handler(async ({ data, context }) => deleteMyCompanyRating(data.company_id, context.userId));
 
 export const getMyCompanyRatingEligibility = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])

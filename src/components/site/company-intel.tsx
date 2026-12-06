@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, MapPin, Star, Users } from "lucide-react";
+import { Loader2, MapPin, Star, Trash2, Users } from "lucide-react";
 import {
   getCompanyIntel,
+  getMyCompanyRating,
   getMyCompanyRatingEligibility,
+  deleteMyCompanyRatingFn,
   setCompanyLocation,
 } from "@/lib/company.functions";
 import { getOnboardingState } from "@/lib/onboarding.functions";
@@ -78,7 +80,14 @@ export function CompanyIntelPanel({
 }) {
   const { user } = useAuth();
   const intel = useCompanyIntel(companyId);
+  const getMyRating = useServerFn(getMyCompanyRating);
+  const removeRating = useServerFn(deleteMyCompanyRatingFn);
   const checkRatingEligibility = useServerFn(getMyCompanyRatingEligibility);
+  const myRating = useQuery({
+    queryKey: ["my-company-rating", user?.uid ?? null, companyId],
+    queryFn: () => getMyRating({ data: { company_id: companyId } }),
+    enabled: Boolean(user),
+  });
   const ratingEligibility = useQuery({
     queryKey: ["company-rating-eligibility", user?.uid ?? null, companyId],
     queryFn: () => checkRatingEligibility({ data: { company_id: companyId } }),
@@ -86,9 +95,33 @@ export function CompanyIntelPanel({
   });
   const [rateOpen, setRateOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [deletingRating, setDeletingRating] = useState(false);
 
   const data = intel.data;
   const location = data?.location ?? null;
+
+  async function deleteRating() {
+    if (!user || !myRating.data) return;
+    const confirmed = window.confirm(
+      `Delete your rating for ${companyName}? It will be removed from the company totals, and you can rate again afterward.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingRating(true);
+    try {
+      await removeRating({ data: { company_id: companyId } });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["my-company-rating", user.uid, companyId] }),
+        queryClient.invalidateQueries({ queryKey: ["company-intel", companyId] }),
+        queryClient.invalidateQueries({ queryKey: ["company"] }),
+      ]);
+      toast.success("Your rating was deleted. You can rate this company again.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete your rating");
+    } finally {
+      setDeletingRating(false);
+    }
+  }
 
   return (
     <div className="space-y-4 xl:space-y-2">
@@ -100,8 +133,27 @@ export function CompanyIntelPanel({
               {data?.respondents ?? 0} people answered the questionnaire
             </p>
           </div>
-          {ratingEligibility.data ? (
-            <Button size="sm" className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs" onClick={() => setRateOpen(true)}>
+          {myRating.data ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs"
+              disabled={deletingRating}
+              onClick={() => void deleteRating()}
+            >
+              {deletingRating ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Trash2 className="size-4" />
+              )}
+              Delete rating
+            </Button>
+          ) : myRating.isSuccess && myRating.data === null && ratingEligibility.data ? (
+            <Button
+              size="sm"
+              className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs"
+              onClick={() => setRateOpen(true)}
+            >
               <Star className="size-4" /> Rate
             </Button>
           ) : null}
@@ -109,6 +161,11 @@ export function CompanyIntelPanel({
         {ratingEligibility.isError ? (
           <p className="mt-2 text-xs text-destructive">
             Rating eligibility could not be checked. Try again later.
+          </p>
+        ) : null}
+        {myRating.isError ? (
+          <p className="mt-2 text-xs text-destructive">
+            Your existing rating could not be checked, so rating actions are temporarily unavailable.
           </p>
         ) : null}
 
@@ -258,7 +315,9 @@ function CompanyLocationPrompt({
       </p>
       <div className="mt-3 space-y-2">
         <div className="space-y-1.5">
-          <Label htmlFor="loc-label" className="xl:text-xs">Label</Label>
+          <Label htmlFor="loc-label" className="xl:text-xs">
+            Label
+          </Label>
           <Input
             id="loc-label"
             className="xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
@@ -268,7 +327,9 @@ function CompanyLocationPrompt({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="loc-url" className="xl:text-xs">Map link</Label>
+          <Label htmlFor="loc-url" className="xl:text-xs">
+            Map link
+          </Label>
           <Input
             id="loc-url"
             className="xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
@@ -278,7 +339,12 @@ function CompanyLocationPrompt({
           />
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="flex-1 xl:h-8 xl:rounded-[0.3rem] xl:text-xs" disabled={pinning || busy} onClick={pin}>
+          <Button
+            variant="outline"
+            className="flex-1 xl:h-8 xl:rounded-[0.3rem] xl:text-xs"
+            disabled={pinning || busy}
+            onClick={pin}
+          >
             {pinning ? <Loader2 className="size-4 animate-spin" /> : <MapPin className="size-4" />}
             Auto-pin
           </Button>

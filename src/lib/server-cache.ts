@@ -2,6 +2,10 @@ type CacheEntry = { expiresAt: number; value: Promise<unknown> };
 
 const entries = new Map<string, CacheEntry>();
 
+export function invalidateServerRead(key: string) {
+  entries.delete(key);
+}
+
 /** Small process-local cache for repeat public reads; failed loads are never cached. */
 export function cacheServerRead<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const now = Date.now();

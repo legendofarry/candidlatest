@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { CompanyLogo } from "@/components/site/company-logo";
 import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { useAutoCollapsingCount } from "@/hooks/use-auto-collapsing-count";
-import { getCompanyAccent, getCompanyBrand } from "@/lib/company-branding";
+import { getCompanyBrand } from "@/lib/company-branding";
 import {
   Drawer,
   DrawerContent,
@@ -101,6 +101,84 @@ function CompaniesPage() {
     setSort("discussed");
     resetVisibleCount();
   }
+
+  const renderCompanyCard = (company: (typeof rows)[number], index: number, mobile: boolean) => {
+    const card = getDirectoryCardTheme(company.name);
+    const score = company.overall === null ? null : Number(company.overall);
+    const mutedText = `color-mix(in srgb, ${card.foreground} 72%, transparent)`;
+    return (
+      <Link
+        key={company.company_id}
+        to="/companies/$slug"
+        params={{ slug: company.slug ?? "" }}
+        className={cn(
+          "company-directory-card group relative isolate flex min-h-[132px] flex-col overflow-hidden rounded-[0.3rem] border p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          mobile ? "min-h-[118px]" : "animate-rise",
+        )}
+        style={{
+          ...card.style,
+          ...(mobile ? {} : { animationDelay: `${Math.min(index, 8) * 50}ms` }),
+        }}
+      >
+        {card.patternColor ? <CompanyCardPattern color={card.patternColor} /> : null}
+        <div className="relative z-10 flex min-w-0 items-center gap-2.5">
+          <CompanyLogo
+            name={company.name}
+            sizeClassName={cn("size-10 rounded-[0.3rem]", mobile && "size-11")}
+            directoryFallback={!getCompanyBrand(company.name)?.logoPath}
+          />
+          <div className="min-w-0 flex-1">
+            <h2
+              title={company.name}
+              className="flex min-w-0 items-center gap-1 font-display text-sm font-semibold leading-tight tracking-tight group-hover:underline group-hover:decoration-primary group-hover:underline-offset-4"
+            >
+              <span className="line-clamp-2">{company.name}</span>
+              {company.verified ? <CompanyVerifiedBadge /> : null}
+            </h2>
+            <p className="mt-1 truncate text-[11px]" style={{ color: mutedText }}>
+              {company.industry || "Industry not listed"} Â· {company.county || "Kenya"}
+            </p>
+          </div>
+          <span
+            className="shrink-0 rounded-[0.3rem] border px-2 py-1 text-[10px] font-semibold"
+            style={{
+              color: card.foreground,
+              borderColor: `color-mix(in srgb, ${card.foreground} 24%, transparent)`,
+              backgroundColor: `color-mix(in srgb, ${card.foreground} 8%, transparent)`,
+            }}
+          >
+            {score === null ? "No score" : `${score.toFixed(1)}/5`}
+          </span>
+        </div>
+        <div
+          className="relative z-10 mt-auto flex items-center justify-between gap-3 border-t pt-2.5"
+          style={{ borderColor: `color-mix(in srgb, ${card.foreground} 18%, transparent)` }}
+        >
+          <p className="truncate text-[11px]" style={{ color: mutedText }}>
+            <span className="font-semibold" style={{ color: card.foreground }}>
+              {formatCount(company.story_count)}
+            </span>{" "}
+            stories
+            <span className="mx-1.5 opacity-50">Â·</span>
+            <span className="font-semibold" style={{ color: card.foreground }}>
+              {formatCount(company.rating_count)}
+            </span>{" "}
+            ratings
+          </p>
+          <span
+            aria-hidden="true"
+            className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] border transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            style={{
+              color: card.foreground,
+              borderColor: `color-mix(in srgb, ${card.foreground} 24%, transparent)`,
+            }}
+          >
+            <ArrowUpRight className="size-3.5" />
+          </span>
+        </div>
+      </Link>
+    );
+  };
 
   return (
     <div className="space-y-4 md:space-y-6 xl:space-y-4">
@@ -409,160 +487,19 @@ function CompaniesPage() {
               </h2>
             </div>
             <p className="pb-1 text-sm text-muted-foreground xl:text-xs">
-              <span className="font-semibold text-foreground">{formatCount(visibleRows.length)}</span>
+              <span className="font-semibold text-foreground">
+                {formatCount(visibleRows.length)}
+              </span>
               {" employers shown · "}
               {formatCount(rows.length)} matching
             </p>
           </div>
-          <div className="space-y-3 md:hidden">
-            {visibleRows.map((company) => {
-              const score = company.overall === null ? null : Number(company.overall);
-              const brand = getCompanyBrand(company.name);
-              const companyAccent = getCompanyAccent(company.name);
-              const scoreTone =
-                score === null
-                  ? "bg-[#f0f0ee] text-slate-700"
-                  : score >= 4.5
-                    ? "bg-lime-300 text-slate-900"
-                    : score >= 3.5
-                      ? "bg-lime-200 text-slate-900"
-                      : "bg-[#f1f1ee] text-slate-700";
-              return (
-                <article
-                  key={company.company_id}
-                  className="rounded-[0.3rem] border border-border px-3 py-3 text-[#11140f]"
-                  style={
-                    {
-                      ...getBrightCompanyCardStyle(companyAccent),
-                      ...(brand ? { borderLeftWidth: 3, borderLeftColor: brand.color } : {}),
-                    }
-                  }
-                >
-                  <div className="flex items-start gap-3">
-                    <CompanyLogo name={company.name} sizeClassName="size-11 rounded-[0.3rem]" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="flex min-w-0 items-center gap-1 truncate text-sm font-semibold leading-tight">
-                            <span className="truncate">{company.name}</span>
-                            {company.verified ? <CompanyVerifiedBadge /> : null}
-                          </h2>
-                          <p className="mt-1 truncate text-xs text-black/70">
-                            {company.industry || "Industry not listed"} ·{" "}
-                            {company.county || "Location not listed"}
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            "inline-flex min-h-6 shrink-0 items-center gap-1 rounded-[0.3rem] px-2 py-1 text-[10px] font-semibold",
-                            scoreTone,
-                          )}
-                        >
-                          {score === null ? "" : `★ ${score.toFixed(1)}/5`}
-                        </span>
-                      </div>
-                      <p className="mt-2 text-[11px] text-black/70">
-                        {company.story_count
-                          ? `${formatCount(company.story_count)} story`
-                          : "1 story"}{" "}
-                        ·{" "}
-                        {company.would_work_again_pct !== null
-                          ? `${Math.round(Number(company.would_work_again_pct))}% would work here again`
-                          : "Awaiting member ratings"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="h-9 flex-1 rounded-[0.3rem] bg-[#f2f3ee] text-xs text-slate-900 hover:bg-[#e7e8e2]"
-                    >
-                      <Link to="/companies/$slug" params={{ slug: company.slug ?? "" }}>
-                        View profile
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      className="h-9 flex-1 rounded-[0.3rem] bg-[#09170e] text-xs text-white hover:bg-[#14251a]"
-                    >
-                      <Link to="/compare">
-                        Compare <ArrowUpRight className="size-4" />
-                      </Link>
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {visibleRows.map((company, index) => renderCompanyCard(company, index, true))}
           </div>
 
           <div className="hidden gap-3 md:grid md:grid-cols-2 xl:grid-cols-4 xl:gap-2.5">
-            {visibleRows.map((company, index) => {
-              const brand = getCompanyBrand(company.name);
-              const companyAccent = getCompanyAccent(company.name);
-              return (
-                <Link
-                  key={company.company_id}
-                  to="/companies/$slug"
-                  params={{ slug: company.slug ?? "" }}
-                  className="home-surface group relative flex min-h-0 flex-col overflow-hidden rounded-[0.3rem] border border-border/80 border-t-2 border-t-transparent bg-card/70 p-3 text-[#11140f] transition duration-200 hover:brightness-105 hover:saturate-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 animate-rise"
-                  style={{
-                    animationDelay: `${Math.min(index, 8) * 50}ms`,
-                    ...getBrightCompanyCardStyle(companyAccent),
-                    ...(brand
-                      ? {
-                          borderTopColor: brand.color,
-                        }
-                      : {}),
-                  }}
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <CompanyLogo name={company.name} sizeClassName="size-10 rounded-[0.3rem]" />
-                    <div className="min-w-0 flex-1">
-                      <h2
-                        title={company.name}
-                        className="flex min-w-0 items-center gap-1 font-display text-sm font-semibold leading-tight tracking-tight group-hover:text-primary"
-                      >
-                        <span className="truncate">{company.name}</span>
-                        {company.verified ? <CompanyVerifiedBadge /> : null}
-                      </h2>
-                      <p className="mt-1 truncate text-[10px] text-black/70">
-                        {company.industry || "Industry not listed"} · {company.county || "Kenya"}
-                      </p>
-                    </div>
-                    <ScoreBadge value={company.overall} className="rounded-[0.3rem] border-black/20 bg-black/5 px-1.5 py-1 text-[10px] text-[#11140f]" />
-                  </div>
-                  <div className="mt-3 flex min-h-7 items-center justify-between gap-2 text-[10px] text-black/70">
-                    {company.would_work_again_pct !== null ? (
-                      <span>
-                        <span className="font-semibold text-foreground">
-                          {Math.round(Number(company.would_work_again_pct))}%
-                        </span>{" "}
-                        would work here again
-                      </span>
-                    ) : (
-                      <span>No member ratings yet</span>
-                    )}
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
-                    <p className="text-[10px] text-black/70">
-                      <span className="font-semibold text-foreground">
-                        {formatCount(company.story_count)}
-                      </span>{" "}
-                      stories
-                      <span className="mx-1.5 text-border">·</span>
-                      <span className="font-semibold text-foreground">
-                        {formatCount(company.rating_count)}
-                      </span>{" "}
-                      ratings
-                    </p>
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] border border-black/15 text-black/70 transition-colors group-hover:border-black/20 group-hover:bg-black/10 group-hover:text-black">
-                      <ArrowUpRight className="size-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+            {visibleRows.map((company, index) => renderCompanyCard(company, index, false))}
           </div>
         </>
       )}
@@ -572,7 +509,11 @@ function CompaniesPage() {
             Showing {formatCount(visibleRows.length)} of {formatCount(rows.length)} employers
           </p>
           {rows.length > visibleRows.length ? (
-            <Button variant="outline" className="rounded-[0.3rem] text-xs" onClick={(event) => expandBy(24, event.currentTarget)}>
+            <Button
+              variant="outline"
+              className="rounded-[0.3rem] text-xs"
+              onClick={(event) => expandBy(24, event.currentTarget)}
+            >
               Show 24 more employers
             </Button>
           ) : null}
@@ -582,101 +523,75 @@ function CompaniesPage() {
   );
 }
 
-export function ScoreBadge({ value, className }: { value: number | string | null; className?: string }) {
+export function ScoreBadge({
+  value,
+  className,
+}: {
+  value: number | string | null;
+  className?: string;
+}) {
   if (value === null) {
-    return <span className={cn("shrink-0 rounded-full border border-border px-2 py-1 text-xs", className)}>No score</span>;
+    return (
+      <span
+        className={cn("shrink-0 rounded-full border border-border px-2 py-1 text-xs", className)}
+      >
+        No score
+      </span>
+    );
   }
   const score = Number(value);
   const tone = score >= 3.5 ? "text-verified" : score >= 2.5 ? "text-primary" : "text-danger";
   return (
     <span
-      className={cn("shrink-0 rounded-full border border-border px-2.5 py-1 text-sm font-semibold", tone, className)}
+      className={cn(
+        "shrink-0 rounded-full border border-border px-2.5 py-1 text-sm font-semibold",
+        tone,
+        className,
+      )}
     >
       {score.toFixed(1)}/5
     </span>
   );
 }
 
-function getBrightCompanyCardStyle(accent: string): React.CSSProperties {
-  const rgb = parseAccentRgb(accent);
-  const foreground = [17, 20, 15] as const;
-  let whiteMix = 0;
-  if (rgb) {
-    while (whiteMix < 0.9 && contrastAgainstInk(mixWithWhite(rgb, whiteMix), foreground) < 5) {
-      whiteMix += 0.02;
-    }
-  } else {
-    whiteMix = 0.48;
+function getDirectoryCardTheme(name: string) {
+  const brand = getCompanyBrand(name);
+  if (brand?.logoPath && brand.cardBackground) {
+    const lightText = brand.cardForeground === "light";
+    return {
+      foreground: lightText ? "#f8fafc" : "#171717",
+      patternColor: null,
+      style: {
+        backgroundColor: brand.cardBackground,
+        borderColor: `color-mix(in srgb, ${brand.cardBackground} 78%, ${lightText ? "white" : "black"})`,
+      } satisfies React.CSSProperties,
+    };
   }
-  whiteMix = Math.max(0.22, whiteMix);
-  const lighterMix = Math.min(0.94, whiteMix + 0.06);
-  const toColorMix = (white: number) =>
-    `color-mix(in srgb, ${accent} ${Math.round((1 - white) * 100)}%, white ${Math.round(white * 100)}%)`;
 
+  // Logos on white, plus employers without a real logo, use a restrained light card.
+  // The no-logo fallback intentionally matches the supplied pale-blue initials example.
+  const patternColor = brand?.logoPath ? brand.color : "#8ecaf2";
   return {
-    color: "#11140f",
-    borderColor: `color-mix(in srgb, ${accent} 62%, #11140f)`,
-    backgroundImage: `linear-gradient(140deg, ${toColorMix(whiteMix)} 0%, ${toColorMix(lighterMix)} 100%)`,
+    foreground: "#17212b",
+    patternColor,
+    style: {
+      backgroundColor: "#f8fafc",
+      borderColor: `color-mix(in srgb, ${patternColor} 34%, #dbe2e8)`,
+    } satisfies React.CSSProperties,
   };
 }
 
-function parseAccentRgb(color: string): [number, number, number] | null {
-  const hex = color.match(/^#([\da-f]{3}|[\da-f]{6})$/i)?.[1];
-  if (hex) {
-    const fullHex = hex.length === 3 ? [...hex].map((part) => part + part).join("") : hex;
-    return [0, 2, 4].map((index) => Number.parseInt(fullHex.slice(index, index + 2), 16)) as [
-      number,
-      number,
-      number,
-    ];
-  }
-
-  const hsl = color.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/i);
-  if (!hsl) return null;
-  const hue = (Number(hsl[1]) % 360) / 60;
-  const saturation = Number(hsl[2]) / 100;
-  const lightness = Number(hsl[3]) / 100;
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
-  const secondary = chroma * (1 - Math.abs((hue % 2) - 1));
-  const offset = lightness - chroma / 2;
-  const channels =
-    hue < 1
-      ? [chroma, secondary, 0]
-      : hue < 2
-        ? [secondary, chroma, 0]
-        : hue < 3
-          ? [0, chroma, secondary]
-          : hue < 4
-            ? [0, secondary, chroma]
-            : hue < 5
-              ? [secondary, 0, chroma]
-              : [chroma, 0, secondary];
-  return channels.map((channel) => Math.round((channel + offset) * 255)) as [
-    number,
-    number,
-    number,
-  ];
-}
-
-function mixWithWhite(rgb: [number, number, number], amount: number): [number, number, number] {
-  return rgb.map((channel) => Math.round(channel * (1 - amount) + 255 * amount)) as [
-    number,
-    number,
-    number,
-  ];
-}
-
-function contrastAgainstInk(rgb: [number, number, number], ink: readonly number[]) {
-  const luminance = rgb.reduce((sum, channel, index) => {
-    const normalized = channel / 255;
-    const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-    const coefficient = [0.2126, 0.7152, 0.0722][index] ?? 0;
-    return sum + linear * coefficient;
-  }, 0);
-  const inkLuminance = ink.reduce((sum, channel, index) => {
-    const normalized = channel / 255;
-    const linear = normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-    return sum + linear * ([0.2126, 0.7152, 0.0722][index] ?? 0);
-  }, 0);
-  return (luminance + 0.05) / (inkLuminance + 0.05);
+function CompanyCardPattern({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[46%]"
+      style={{
+        backgroundImage: `radial-gradient(circle, color-mix(in srgb, ${color} 58%, transparent) 1px, transparent 1.5px)`,
+        backgroundSize: "9px 9px",
+        maskImage: "linear-gradient(to right, transparent 0%, black 82%)",
+        opacity: 0.38,
+      }}
+    />
+  );
 }

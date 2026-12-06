@@ -28,6 +28,7 @@ import { notify as toast } from "@/lib/notifications-store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
+import { AccountCheckScreen } from "@/components/site/account-check-screen";
 import { ProfileCoverPicker, ProfilePhotoPicker } from "@/components/site/profile-photo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -113,13 +114,15 @@ function OnboardingPage() {
   const [accountCheckFailed, setAccountCheckFailed] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [accountType, setAccountType] = useState<"individual" | "company">("individual");
-  const [companyOptions, setCompanyOptions] = useState<Array<{
-    id: string;
-    name: string;
-    slug: string;
-    industry: string | null;
-    verified: boolean;
-  }>>([]);
+  const [companyOptions, setCompanyOptions] = useState<
+    Array<{
+      id: string;
+      name: string;
+      slug: string;
+      industry: string | null;
+      verified: boolean;
+    }>
+  >([]);
   const [selectedCompanyIds, setSelectedCompanyIds] = useState<string[]>([]);
   const [companySearch, setCompanySearch] = useState("");
   const requestId = useRef(0);
@@ -145,7 +148,11 @@ function OnboardingPage() {
         setPhotoUrl(result.photoUrl);
         setCoverUrl(result.coverUrl);
         const storedAccountType = window.sessionStorage.getItem("candid:signup-account-type");
-        setAccountType(storedAccountType === "company" || result.accountType === "company" ? "company" : "individual");
+        setAccountType(
+          storedAccountType === "company" || result.accountType === "company"
+            ? "company"
+            : "individual",
+        );
         setSelectedCompanyIds(result.companyIds.map((company) => company.company_id));
         setMediaStage(result.photoUrl ? "cover" : "profile");
         if (storedAccountType === "company" || result.accountType === "company") {
@@ -298,8 +305,10 @@ function OnboardingPage() {
         return;
       }
       try {
-        if (accountType === "company") window.sessionStorage.setItem("candid:company-account-created", "1");
-        if (accountType !== "company") window.sessionStorage.removeItem("candid:signup-account-type");
+        if (accountType === "company")
+          window.sessionStorage.setItem("candid:company-account-created", "1");
+        if (accountType !== "company")
+          window.sessionStorage.removeItem("candid:signup-account-type");
       } catch {
         // Keep onboarding usable if browser storage is unavailable.
       }
@@ -318,16 +327,18 @@ function OnboardingPage() {
   }
 
   if (loading || !user || !accountCheckComplete) {
-    return (
-      <div className="flex min-h-[75dvh] items-center justify-center text-sm text-muted-foreground">
-        <Loader2 className="mr-2 size-4 animate-spin" />
-        Checking your account setup…
-      </div>
-    );
+    return <AccountCheckScreen state="checking" />;
   }
 
   if (accountCheckFailed) {
-    return <main className="flex min-h-[75dvh] items-center justify-center px-5 text-center"><div className="max-w-md"><h1 className="font-display text-2xl font-semibold">Couldn’t check your account setup</h1><p className="mt-2 text-sm text-muted-foreground">Try again to continue. We need to confirm your account type before showing onboarding.</p><Button className="mt-5 rounded-full px-6" onClick={() => window.location.reload()}>Try again</Button></div></main>;
+    return (
+      <AccountCheckScreen
+        state="error"
+        title="We couldn’t check your account setup."
+        description="We need to confirm your account type before showing onboarding. Your progress is safe; retry the secure check to continue."
+        onRetry={() => window.location.reload()}
+      />
+    );
   }
 
   return (
@@ -358,70 +369,75 @@ function OnboardingPage() {
         </header>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start lg:gap-10 xl:gap-16">
           <div>
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-7"
-          >
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-primary sm:text-xs">
-              {editUsername ? "Update your public username" : `Account setup · ${step + 1} of 4`}
-            </p>
-            <h1 className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08] xl:text-5xl">
-              {step === 0
-                ? !usernameAcknowledged
-                  ? "Your username is public"
-                  : !usernameChoice
-                    ? "How would you like to choose it?"
-                    : usernameChoice === "own"
-                      ? "Choose your username"
-                      : "Pick a suggested username"
-                : step === 1
-                  ? mediaStage === "profile"
-                    ? "Add a profile photo"
-                    : "Add a cover photo"
-                : step === 2
-                  ? "Add your links"
-                  : "Where have you worked?"}
-            </h1>
-            <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground sm:text-base">
-              {step === 0
-                ? !usernameAcknowledged
-                  ? "The username you choose can identify you to other members when you post a story or comment. Your email and legal name are not displayed, but avoid using your real name or details that could identify you."
-                  : !usernameChoice
-                    ? "You can choose a unique username yourself, or let Candid suggest available options. You can change your mind before continuing."
-                    : usernameChoice === "own"
-                      ? "Choose a name you’re comfortable having shown on your stories and comments. We’ll check that it’s available."
-                      : "Choose one of these available names, or ask Candid for another set."
-                : step === 1
-                  ? mediaStage === "profile"
-                    ? "Choose a profile photo or character avatar. This is optional, and you can add one later."
-                    : "Choose a cover photo for the top of your public profile. This is optional, and you can change it anytime."
-                : step === 2
-                  ? "Social links are optional. Add any you want people to find on your profile."
-                  : "Choose employers you have worked for. This list stays private on your account; you can search every company in Candid."}
-            </p>
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="mb-7"
+            >
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-primary sm:text-xs">
+                {editUsername ? "Update your public username" : `Account setup · ${step + 1} of 4`}
+              </p>
+              <h1 className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08] xl:text-5xl">
+                {step === 0
+                  ? !usernameAcknowledged
+                    ? "Your username is public"
+                    : !usernameChoice
+                      ? "How would you like to choose it?"
+                      : usernameChoice === "own"
+                        ? "Choose your username"
+                        : "Pick a suggested username"
+                  : step === 1
+                    ? mediaStage === "profile"
+                      ? "Add a profile photo"
+                      : "Add a cover photo"
+                    : step === 2
+                      ? "Add your links"
+                      : "Where have you worked?"}
+              </h1>
+              <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground sm:text-base">
+                {step === 0
+                  ? !usernameAcknowledged
+                    ? "The username you choose can identify you to other members when you post a story or comment. Your email and legal name are not displayed, but avoid using your real name or details that could identify you."
+                    : !usernameChoice
+                      ? "You can choose a unique username yourself, or let Candid suggest available options. You can change your mind before continuing."
+                      : usernameChoice === "own"
+                        ? "Choose a name you’re comfortable having shown on your stories and comments. We’ll check that it’s available."
+                        : "Choose one of these available names, or ask Candid for another set."
+                  : step === 1
+                    ? mediaStage === "profile"
+                      ? "Choose a profile photo or character avatar. This is optional, and you can add one later."
+                      : "Choose a cover photo for the top of your public profile. This is optional, and you can change it anytime."
+                    : step === 2
+                      ? "Social links are optional. Add any you want people to find on your profile."
+                      : "Choose employers you have worked for. This list stays private on your account; you can search every company in Candid."}
+              </p>
+            </motion.div>
 
-          {!editUsername ? (
-            <div className="mb-6 grid grid-cols-4 gap-3 lg:mt-8 lg:mb-0" aria-label={`Profile setup step ${step + 1} of 4`}>
-              {["Username", "Profile", "Links", "Companies"].map((label, index) => (
-                <div key={label} className="min-w-0">
-                  <div className="h-1 overflow-hidden rounded-full bg-secondary">
-                    <motion.div
-                      className="h-full rounded-full bg-primary"
-                      initial={false}
-                      animate={{ width: step >= index ? "100%" : "0%" }}
-                      transition={{ duration: 0.45, ease: "easeOut" }}
-                    />
+            {!editUsername ? (
+              <div
+                className="mb-6 grid grid-cols-4 gap-3 lg:mt-8 lg:mb-0"
+                aria-label={`Profile setup step ${step + 1} of 4`}
+              >
+                {["Username", "Profile", "Links", "Companies"].map((label, index) => (
+                  <div key={label} className="min-w-0">
+                    <div className="h-1 overflow-hidden rounded-full bg-secondary">
+                      <motion.div
+                        className="h-full rounded-full bg-primary"
+                        initial={false}
+                        animate={{ width: step >= index ? "100%" : "0%" }}
+                        transition={{ duration: 0.45, ease: "easeOut" }}
+                      />
+                    </div>
+                    <span
+                      className={`mt-2 block truncate text-sm font-medium sm:text-[11px] ${step === index ? "text-foreground" : "text-muted-foreground/70"}`}
+                    >
+                      0{index + 1} <span className="hidden sm:inline">· {label}</span>
+                    </span>
                   </div>
-                  <span className={`mt-2 block truncate text-sm font-medium sm:text-[11px] ${step === index ? "text-foreground" : "text-muted-foreground/70"}`}>
-                    0{index + 1} <span className="hidden sm:inline">· {label}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : null}
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
@@ -535,7 +551,9 @@ function OnboardingPage() {
                     </button>
                     {usernameChoice === "own" ? (
                       <div className="space-y-3">
-                        <Label htmlFor="username" className="text-base sm:text-sm">Your unique username</Label>
+                        <Label htmlFor="username" className="text-base sm:text-sm">
+                          Your unique username
+                        </Label>
                         <div className="flex items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:border-primary">
                           <AtSign className="size-4 shrink-0 text-muted-foreground" />
                           <Input
@@ -626,7 +644,7 @@ function OnboardingPage() {
                     ) : null}
                     {editUsername ? (
                       <Button
-                      className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
+                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
                         disabled={status !== "available" || saving}
                         onClick={() => void saveAliasChange()}
                       >
@@ -635,7 +653,7 @@ function OnboardingPage() {
                       </Button>
                     ) : (
                       <Button
-                      className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
+                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
                         disabled={status !== "available" || saving}
                         onClick={() => setStep(1)}
                       >
@@ -720,7 +738,10 @@ function OnboardingPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Button className="h-12 flex-1 text-base glow-primary sm:h-10 sm:text-sm" onClick={() => setStep(2)}>
+                      <Button
+                        className="h-12 flex-1 text-base glow-primary sm:h-10 sm:text-sm"
+                        onClick={() => setStep(2)}
+                      >
                         {coverUrl ? "Continue" : "Continue without cover photo"}{" "}
                         <ArrowRight className="size-4" />
                       </Button>
@@ -815,24 +836,39 @@ function OnboardingPage() {
                         <Building2 className="size-6" />
                       </span>
                       <div>
-                        <h2 className="text-lg font-semibold">Company accounts skip work history</h2>
+                        <h2 className="text-lg font-semibold">
+                          Company accounts skip work history
+                        </h2>
                         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                          You can request access to an existing company page next. It stays read-only until Candid verifies the request.
+                          You can request access to an existing company page next. It stays
+                          read-only until Candid verifies the request.
                         </p>
                       </div>
                     </div>
-                    <Button className="h-12 w-full text-base glow-primary sm:h-11 sm:text-sm" disabled={saving} onClick={() => void submit()}>
+                    <Button
+                      className="h-12 w-full text-base glow-primary sm:h-11 sm:text-sm"
+                      disabled={saving}
+                      onClick={() => void submit()}
+                    >
                       {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                       {saving ? "Setting up your account…" : "Finish company account setup"}
                       {!saving ? <ArrowRight className="size-4" /> : null}
                     </Button>
-                    <button type="button" onClick={() => setStep(2)} className="min-h-11 w-full text-sm text-muted-foreground hover:text-foreground">Back</button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="min-h-11 w-full text-sm text-muted-foreground hover:text-foreground"
+                    >
+                      Back
+                    </button>
                   </div>
                 ) : (
                   <>
                     <div>
                       <p className="text-sm font-semibold">Select your employers</p>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">Optional · only you can see this work-history list.</p>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        Optional · only you can see this work-history list.
+                      </p>
                     </div>
                     <label className="relative block">
                       <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -843,9 +879,18 @@ function OnboardingPage() {
                         className="h-12 rounded-full pl-11"
                       />
                     </label>
-                    <div className="max-h-[min(45dvh,26rem)] overflow-y-auto border-y border-border" role="listbox" aria-label="Companies you have worked for" aria-multiselectable="true">
+                    <div
+                      className="max-h-[min(45dvh,26rem)] overflow-y-auto border-y border-border"
+                      role="listbox"
+                      aria-label="Companies you have worked for"
+                      aria-multiselectable="true"
+                    >
                       {companyOptions
-                        .filter((company) => company.name.toLocaleLowerCase().includes(companySearch.trim().toLocaleLowerCase()))
+                        .filter((company) =>
+                          company.name
+                            .toLocaleLowerCase()
+                            .includes(companySearch.trim().toLocaleLowerCase()),
+                        )
                         .slice(0, 100)
                         .map((company) => {
                           const selected = selectedCompanyIds.includes(company.id);
@@ -855,40 +900,89 @@ function OnboardingPage() {
                               type="button"
                               role="option"
                               aria-selected={selected}
-                              onClick={() => setSelectedCompanyIds((current) => selected
-                                ? current.filter((id) => id !== company.id)
-                                : current.length >= 20 ? current : [...current, company.id])}
+                              onClick={() =>
+                                setSelectedCompanyIds((current) =>
+                                  selected
+                                    ? current.filter((id) => id !== company.id)
+                                    : current.length >= 20
+                                      ? current
+                                      : [...current, company.id],
+                                )
+                              }
                               className="flex min-h-16 w-full items-center gap-3 border-b border-border/70 px-2 text-left transition-colors hover:bg-secondary/50"
                             >
-                              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", selected ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>
-                                {selected ? <Check className="size-5" /> : <Building2 className="size-5" />}
+                              <span
+                                className={cn(
+                                  "flex size-10 shrink-0 items-center justify-center rounded-xl",
+                                  selected
+                                    ? "bg-primary text-primary-foreground"
+                                    : "bg-secondary text-muted-foreground",
+                                )}
+                              >
+                                {selected ? (
+                                  <Check className="size-5" />
+                                ) : (
+                                  <Building2 className="size-5" />
+                                )}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="flex min-w-0 items-center gap-1 truncate text-sm font-medium">
                                   <span className="truncate">{company.name}</span>
                                   {company.verified ? <CompanyVerifiedBadge /> : null}
                                 </span>
-                                <span className="block truncate text-xs text-muted-foreground">{company.industry ?? "Company"} · #{company.slug}</span>
+                                <span className="block truncate text-xs text-muted-foreground">
+                                  {company.industry ?? "Company"} · #{company.slug}
+                                </span>
                               </span>
-                              {selected ? <span className="text-xs text-primary">Selected</span> : null}
+                              {selected ? (
+                                <span className="text-xs text-primary">Selected</span>
+                              ) : null}
                             </button>
                           );
                         })}
-                      {!companyOptions.length ? <p className="px-2 py-6 text-sm text-muted-foreground">Company list is loading or temporarily unavailable.</p> : null}
+                      {!companyOptions.length ? (
+                        <p className="px-2 py-6 text-sm text-muted-foreground">
+                          Company list is loading or temporarily unavailable.
+                        </p>
+                      ) : null}
                     </div>
-                    <p className="text-xs text-muted-foreground">{selectedCompanyIds.length} selected · categories come from the company directory.</p>
+                    <p className="text-xs text-muted-foreground">
+                      {selectedCompanyIds.length} selected · categories come from the company
+                      directory.
+                    </p>
                     {selectedCompanyIds.length ? (
                       <p className="border-y border-border py-4 text-xs leading-5 text-muted-foreground">
-                        You’ll join each selected company group. Other group members can see your membership, but your private work-history list stays hidden. You can leave any group later.
+                        You’ll join each selected company group. Other group members can see your
+                        membership, but your private work-history list stays hidden. You can leave
+                        any group later.
                       </p>
                     ) : null}
-                    {submitError ? <p role="alert" className="text-sm text-danger">{submitError}</p> : null}
-                    <Button className="h-12 w-full text-base glow-primary sm:h-11 sm:text-sm" disabled={saving} onClick={() => void submit()}>
+                    {submitError ? (
+                      <p role="alert" className="text-sm text-danger">
+                        {submitError}
+                      </p>
+                    ) : null}
+                    <Button
+                      className="h-12 w-full text-base glow-primary sm:h-11 sm:text-sm"
+                      disabled={saving}
+                      onClick={() => void submit()}
+                    >
                       {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-                      {saving ? "Finishing setup…" : selectedCompanyIds.length ? `Finish as @${username}` : "Skip and finish setup"}
+                      {saving
+                        ? "Finishing setup…"
+                        : selectedCompanyIds.length
+                          ? `Finish as @${username}`
+                          : "Skip and finish setup"}
                       {!saving ? <ArrowRight className="size-4" /> : null}
                     </Button>
-                    <button type="button" disabled={saving} onClick={() => setStep(2)} className="min-h-11 w-full text-sm text-muted-foreground hover:text-foreground">Back to links</button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => setStep(2)}
+                      className="min-h-11 w-full text-sm text-muted-foreground hover:text-foreground"
+                    >
+                      Back to links
+                    </button>
                   </>
                 )}
               </motion.section>

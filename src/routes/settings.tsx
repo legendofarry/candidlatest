@@ -5,14 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { motion } from "motion/react";
 import type { User } from "firebase/auth";
 import { EmailAuthProvider, linkWithCredential } from "firebase/auth";
-import {
-  ChevronRight,
-  Fingerprint,
-  EyeOff,
-  Gem,
-  RotateCcw,
-  UserRound,
-} from "lucide-react";
+import { ChevronRight, Fingerprint, EyeOff, Gem, RotateCcw, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { PrivacySettings } from "@/components/site/privacy-settings";
@@ -179,9 +172,13 @@ function SettingsPage() {
             className="settings-content relative mx-auto w-full max-w-4xl space-y-5 md:space-y-5 xl:max-w-[1120px] xl:space-y-5 xl:[&_p]:text-xs xl:[&_p]:leading-5 xl:[&_span]:text-xs xl:[&_button]:text-xs xl:[&_label]:text-xs xl:[&_h2]:text-sm xl:[&_h3]:text-xs xl:[&_.rounded-xl]:rounded-[0.3rem] xl:[&_.rounded-2xl]:rounded-[0.3rem] xl:[&_.rounded-3xl]:rounded-[0.3rem] xl:[&_.rounded-lg]:rounded-[0.3rem] xl:[&_.p-4]:p-3 xl:[&_.px-4]:px-3 xl:[&_.py-4]:py-3 xl:[&_.py-12]:py-6"
           >
             <header className="hidden border-b border-border pb-4 xl:block">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Account</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+                Account
+              </p>
               <h1 className="mt-1 font-display text-xl font-semibold tracking-tight">Settings</h1>
-              <p className="mt-1 text-xs text-muted-foreground">Manage your account, privacy, and preferences.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Manage your account, privacy, and preferences.
+              </p>
             </header>
             {user ? (
               <Link
@@ -314,24 +311,24 @@ function SettingsPage() {
               </SettingsGroup>
             ) : null}
 
-            <div className="grid gap-8 lg:grid-cols-[10rem_minmax(0,1fr)] xl:grid-cols-[180px_minmax(0,1fr)] xl:gap-6">
-              <nav aria-label="Settings sections" className="hidden lg:block">
-                <div className="sticky top-8 space-y-1 border-l border-border pl-3 xl:top-4 xl:pl-2">
+            <div className="space-y-5">
+              <nav aria-label="Settings sections" className="hidden md:block">
+                <div className="flex flex-wrap gap-2 border-b border-border pb-2">
                   <a
                     href="#security"
-                    className="block rounded-[0.3rem] px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground xl:text-xs"
+                    className="inline-flex min-h-9 items-center rounded-[0.3rem] border border-border/70 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground"
                   >
                     Security
                   </a>
                   <a
                     href="#privacy"
-                    className="block rounded-[0.3rem] px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground xl:text-xs"
+                    className="inline-flex min-h-9 items-center rounded-[0.3rem] border border-border/70 px-3 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground"
                   >
                     Privacy
                   </a>
                 </div>
               </nav>
-              <div className="space-y-8 xl:space-y-5">
+              <div className="w-full space-y-8 xl:space-y-5">
                 <div id="security">
                   <div className="mt-4 xl:mt-0">
                     <SettingsGroup title="Security & access">
@@ -471,7 +468,7 @@ function SignInMethods({ user }: { user: User | null }) {
           Sign in to manage email and password access.
         </p>
       ) : (
-                <div className="space-y-4 p-4 xl:space-y-3 xl:p-3">
+        <div className="space-y-4 p-4 xl:space-y-3 xl:p-3">
           <p className="text-sm text-muted-foreground">
             Add a password to sign in with your email address.
           </p>

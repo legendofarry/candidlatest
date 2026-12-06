@@ -33,11 +33,9 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-function isPreviewOrLocal() {
+function isLovablePreview() {
   const host = window.location.hostname;
   return (
-    host === "localhost" ||
-    host === "127.0.0.1" ||
     host.startsWith("id-preview--") ||
     host.startsWith("preview--") ||
     host === "lovableproject.com" ||
@@ -127,7 +125,7 @@ export function InstallBanner() {
       setOpen(false);
       return;
     }
-    if (isPreviewOrLocal() || isPwaInstalled()) return;
+    if (isLovablePreview() || isPwaInstalled()) return;
     try {
       const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
       const elapsed = Date.now() - dismissedAt;

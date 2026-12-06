@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2, Star } from "lucide-react";
+import { ArrowRight, Check, FileText, Loader2, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   Dialog,
   DialogContent,
@@ -64,6 +65,7 @@ export function CompanyRatingDialog({
   const queryClient = useQueryClient();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [eligibilityRequired, setEligibilityRequired] = useState(false);
   const [metrics, setMetrics] = useState<Partial<Record<MetricKey, number>>>(
     initial?.metrics ?? {},
   );
@@ -104,21 +106,38 @@ export function CompanyRatingDialog({
       });
       await queryClient.invalidateQueries({ queryKey: ["company"] });
       await queryClient.invalidateQueries({ queryKey: ["company-intel", companyId] });
+      await queryClient.invalidateQueries({ queryKey: ["my-company-rating"] });
+      toast.success("Your rating was submitted.");
       onOpenChange(false);
       setStep(0);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save your rating");
+      if (error instanceof Error && error.message.includes("Share a story about this employer")) {
+        setEligibilityRequired(true);
+      } else {
+        toast.error(error instanceof Error ? error.message : "Could not save your rating");
+      }
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        if (!value) setEligibilityRequired(false);
+        onOpenChange(value);
+      }}
+    >
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Star className="size-4 text-primary" /> Rate {companyName}
+            {eligibilityRequired ? (
+              <FileText className="size-4 text-primary" />
+            ) : (
+              <Star className="size-4 text-primary" />
+            )}
+            {eligibilityRequired ? "Share your experience first" : `Rate ${companyName}`}
           </DialogTitle>
           <DialogDescription>
             Tap your answers — nothing to type. Step {Math.min(step + 1, totalSteps)} of{" "}
@@ -126,14 +145,38 @@ export function CompanyRatingDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+        {!eligibilityRequired ? <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
           <div
             className="h-full bg-primary transition-all"
             style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
           />
-        </div>
+        </div> : null}
 
-        {metric ? (
+        {eligibilityRequired ? (
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-[0.3rem] border border-primary/20 bg-primary/5 p-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[0.3rem] bg-primary/10 text-primary">
+                <FileText className="size-4" />
+              </span>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold">A first-hand story keeps ratings grounded.</p>
+                <p className="text-xs leading-5 text-muted-foreground">
+                  Share a story or a comment that describes your own experience at {companyName}. Once it is shared, you can come back and rate the company.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Maybe later
+              </Button>
+              <Button asChild>
+                <Link to="/post" onClick={() => onOpenChange(false)}>
+                  Share a story <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : metric ? (
           <div className="space-y-3">
             <p className="font-medium">{metric.label}</p>
             <div className="grid gap-2">

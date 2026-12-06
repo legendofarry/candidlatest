@@ -4,6 +4,8 @@ type CompanyBrand = {
   color: string;
   domain: string | null;
   logoPath?: string;
+  cardBackground?: string;
+  cardForeground?: "light" | "dark";
   names: string[];
 };
 
@@ -18,6 +20,8 @@ const companyBrands: CompanyBrand[] = [
     color: "#E40000",
     domain: "airtel.co.ke",
     logoPath: "/company-logos/airtel.webp",
+    cardBackground: "#E40000",
+    cardForeground: "light",
     names: ["Airtel Kenya", "Airtel"],
   },
   { color: "#0099CC", domain: "telkom.co.ke", names: ["Telkom Kenya", "Telkom"] },
@@ -51,6 +55,8 @@ const companyBrands: CompanyBrand[] = [
     color: "#F7941D",
     domain: "twiga.com",
     logoPath: "/company-logos/twiga.webp",
+    cardBackground: "#F5B900",
+    cardForeground: "dark",
     names: ["Twiga Foods", "Twiga"],
   },
   { color: "#F36C21", domain: "cellulant.io", names: ["Cellulant"] },
@@ -65,12 +71,16 @@ const companyBrands: CompanyBrand[] = [
     color: "#D62828",
     domain: "copiaglobal.com",
     logoPath: "/company-logos/copia.webp",
+    cardBackground: "#F4CE25",
+    cardForeground: "dark",
     names: ["Copia", "Copia Kenya"],
   },
   {
     color: "#172142",
     domain: "vpgroup.co.ke",
     logoPath: "/company-logos/vp-group.webp",
+    cardBackground: "#172142",
+    cardForeground: "light",
     names: ["VP Group"],
   },
   {
@@ -131,6 +141,8 @@ const companyBrands: CompanyBrand[] = [
     color: "#007143",
     domain: "konza.go.ke",
     logoPath: "/company-logos/konza-technopolis.webp",
+    cardBackground: "#07150D",
+    cardForeground: "light",
     names: ["Konza Technopolis", "Konza"],
   },
   {

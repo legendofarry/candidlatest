@@ -463,7 +463,7 @@ function FeedPage() {
         className={`grid min-w-0 gap-6 ${activeDiscussion ? "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : "grid-cols-1"}`}
       >
         <div id="feed" className="min-w-0 scroll-mt-20 space-y-0">
-          <Link to="/post" className="home-surface mb-5 hidden min-h-20 items-center gap-4 rounded-xl border border-border bg-card px-5 transition-colors hover:bg-secondary/50 lg:flex xl:min-h-16 xl:gap-3 xl:rounded-[0.3rem] xl:px-4">
+          <Link to="/post" className="home-surface mb-5 hidden min-h-20 items-center gap-4 rounded-xl border border-border bg-card px-5 transition-colors lg:flex xl:min-h-16 xl:gap-3 xl:rounded-[0.3rem] xl:px-4">
             <span className="flex size-12 items-center justify-center rounded-full bg-primary/15 text-primary xl:size-9"><Sparkles className="size-5 xl:size-4" /></span>
             <span className="flex-1 text-base font-medium xl:text-sm">What’s the real story at work?</span>
             <span className="text-sm font-semibold">Write anonymously</span>
