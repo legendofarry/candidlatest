@@ -112,7 +112,7 @@ function CompaniesPage() {
         to="/companies/$slug"
         params={{ slug: company.slug ?? "" }}
         className={cn(
-          "company-directory-card group relative isolate flex min-h-[132px] flex-col overflow-hidden rounded-[0.3rem] border p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          "company-directory-card group relative isolate flex min-h-[132px] flex-col overflow-hidden rounded-[0.3rem] p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           mobile ? "min-h-[118px]" : "animate-rise",
         )}
         style={{
@@ -563,7 +563,6 @@ function getDirectoryCardTheme(name: string) {
       patternColor: null,
       style: {
         backgroundColor: brand.cardBackground,
-        borderColor: `color-mix(in srgb, ${brand.cardBackground} 78%, ${lightText ? "white" : "black"})`,
       } satisfies React.CSSProperties,
     };
   }
@@ -576,7 +575,6 @@ function getDirectoryCardTheme(name: string) {
     patternColor,
     style: {
       backgroundColor: "#f8fafc",
-      borderColor: `color-mix(in srgb, ${patternColor} 34%, #dbe2e8)`,
     } satisfies React.CSSProperties,
   };
 }

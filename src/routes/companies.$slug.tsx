@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -7,10 +8,12 @@ import {
   Briefcase,
   ChevronRight,
   FileText,
+  Loader2,
   Scale,
   ShieldCheck,
   Sparkles,
   Star,
+  Trash2,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -26,6 +29,12 @@ import { Badge } from "@/components/ui/badge";
 import { CompanyIntelPanel } from "@/components/site/company-intel";
 import { useAuth } from "@/hooks/useAuth";
 import { formatCount } from "@/lib/utils";
+import {
+  deleteMyCompanyRatingFn,
+  getMyCompanyRating,
+  getMyCompanyRatingEligibility,
+} from "@/lib/company.functions";
+import { notify as toast } from "@/lib/notifications-store";
 
 const companyQuery = (slug: string) =>
   queryOptions({
@@ -135,7 +144,23 @@ function CompanyPage() {
   const { data } = useSuspenseQuery(companyQuery(slug));
   const { data: directoryData } = useQuery(companyDirectoryQuery);
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const readMyRating = useServerFn(getMyCompanyRating);
+  const checkEligibility = useServerFn(getMyCompanyRatingEligibility);
+  const removeRating = useServerFn(deleteMyCompanyRatingFn);
   const [ratingOpen, setRatingOpen] = useState(false);
+  const [deletingRating, setDeletingRating] = useState(false);
+  const companyId = data?.company.id ?? "";
+  const myRating = useQuery({
+    queryKey: ["my-company-rating", user?.uid ?? null, companyId],
+    queryFn: () => readMyRating({ data: { company_id: companyId } }),
+    enabled: Boolean(user && companyId),
+  });
+  const ratingEligibility = useQuery({
+    queryKey: ["company-rating-eligibility", user?.uid ?? null, companyId],
+    queryFn: () => checkEligibility({ data: { company_id: companyId } }),
+    enabled: Boolean(user?.emailVerified && companyId),
+  });
   if (!data) return null;
   const { company, score, profile, stories } = data;
   const overall = toScore(score?.overall);
@@ -143,6 +168,29 @@ function CompanyPage() {
   const ratingCount = Number(score?.rating_count ?? 0);
   const canRate = Boolean(user?.emailVerified);
   const rateDestination = !user ? "/auth" : "/verify-email";
+  async function deleteRating() {
+    if (!user || !myRating.data) return;
+    if (!window.confirm(`Delete your rating for ${company.name}? You can rate it again afterward.`))
+      return;
+
+    setDeletingRating(true);
+    try {
+      await removeRating({ data: { company_id: company.id } });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["my-company-rating", user.uid, company.id] }),
+        queryClient.invalidateQueries({
+          queryKey: ["company-rating-eligibility", user.uid, company.id],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["company-intel", company.id] }),
+        queryClient.invalidateQueries({ queryKey: ["company"] }),
+      ]);
+      toast.success("Your rating was deleted. You can rate this company again.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete your rating");
+    } finally {
+      setDeletingRating(false);
+    }
+  }
   const comparableCompanies = (directoryData?.companies ?? [])
     .filter(
       (
@@ -187,8 +235,12 @@ function CompanyPage() {
             <Users className="size-5 xl:size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold xl:text-xs">Open #{company.slug} community</span>
-            <span className="mt-0.5 block text-xs text-muted-foreground xl:text-[11px]">Join members, read discussions, and follow workplace stories</span>
+            <span className="block text-sm font-semibold xl:text-xs">
+              Open #{company.slug} community
+            </span>
+            <span className="mt-0.5 block text-xs text-muted-foreground xl:text-[11px]">
+              Join members, read discussions, and follow workplace stories
+            </span>
           </span>
           <ArrowUpRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
@@ -215,22 +267,21 @@ function CompanyPage() {
         </nav>
 
         <div className="hidden grid-cols-2 gap-2 md:grid lg:hidden">
-          {!canRate ? (
-            <Link
-              to={rateDestination}
-              className="flex h-11 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"
-            >
-              <Star className="size-4" /> Rate
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setRatingOpen(true)}
-              className="flex h-11 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"
-            >
-              <Star className="size-4" /> Rate
-            </button>
-          )}
+          <CompanyRatingAction
+            canRate={canRate}
+            rateHref={rateDestination}
+            rated={Boolean(myRating.data)}
+            eligible={ratingEligibility.data === true}
+            checking={
+              myRating.isLoading ||
+              myRating.isError ||
+              (canRate && (ratingEligibility.isLoading || ratingEligibility.isError))
+            }
+            deleting={deletingRating}
+            onRate={() => setRatingOpen(true)}
+            onDelete={() => void deleteRating()}
+            compact
+          />
           <Link
             to="/post"
             className="flex h-11 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"
@@ -247,7 +298,9 @@ function CompanyPage() {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                     Candid community
                   </p>
-                  <h2 className="mt-1 font-display text-2xl font-semibold xl:text-base">Exit stories</h2>
+                  <h2 className="mt-1 font-display text-2xl font-semibold xl:text-base">
+                    Exit stories
+                  </h2>
                 </div>
                 <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground xl:rounded-[0.3rem] xl:px-2 xl:py-0.5 xl:text-xs">
                   {formatCount(storyCount)} {storyCount === 1 ? "story" : "stories"}
@@ -278,7 +331,9 @@ function CompanyPage() {
             <div className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
               <section id="company-ratings" className="scroll-mt-28">
                 <div className="mb-4 flex items-center justify-between gap-4 xl:mb-2 xl:gap-2">
-                  <h2 className="font-display text-xl font-semibold xl:text-sm">Ratings &amp; insights</h2>
+                  <h2 className="font-display text-xl font-semibold xl:text-sm">
+                    Ratings &amp; insights
+                  </h2>
                   <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground xl:rounded-[0.3rem] xl:px-2 xl:py-0.5 xl:text-xs">
                     {formatCount(ratingCount)}
                   </span>
@@ -291,7 +346,6 @@ function CompanyPage() {
                 ) : (
                   <CompanyIntelPanel
                     companyId={company.id}
-                    companyName={company.name}
                     metooTotal={stories.reduce(
                       (total, story) => total + Number(story.metoo ?? 0),
                       0,
@@ -307,7 +361,9 @@ function CompanyPage() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
                   Workplace metrics
                 </p>
-                <h2 className="mt-1 font-display text-xl font-semibold xl:text-sm">Pay &amp; compliance</h2>
+                <h2 className="mt-1 font-display text-xl font-semibold xl:text-sm">
+                  Pay &amp; compliance
+                </h2>
                 <div className="mt-5 space-y-4 xl:mt-3 xl:space-y-3">
                   {METRICS.map(([key, label]) => {
                     const value = score ? Number(score[key] ?? 0) : 0;
@@ -329,7 +385,9 @@ function CompanyPage() {
                 className="scroll-mt-28 rounded-3xl border border-border bg-card/40 p-6 xl:home-surface xl:rounded-[0.3rem] xl:p-4"
               >
                 <Banknote className="size-5 text-primary" />
-                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">Salary insights</h2>
+                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">
+                  Salary insights
+                </h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground xl:text-xs xl:leading-5">
                   See worker-reported pay ranges for roles at {company.name}.
                 </p>
@@ -356,7 +414,9 @@ function CompanyPage() {
                 className="scroll-mt-28 rounded-3xl border border-border bg-card/40 p-6 xl:home-surface xl:rounded-[0.3rem] xl:p-4"
               >
                 <Briefcase className="size-5 text-primary" />
-                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">Open roles</h2>
+                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">
+                  Open roles
+                </h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground xl:text-xs xl:leading-5">
                   Openings shared for this employer will appear here.
                 </p>
@@ -366,11 +426,13 @@ function CompanyPage() {
               </section>
 
               {profile ? (
-              <section className="rounded-3xl border border-verified/30 bg-verified/5 p-6 xl:rounded-[0.3rem] xl:p-4">
+                <section className="rounded-3xl border border-verified/30 bg-verified/5 p-6 xl:rounded-[0.3rem] xl:p-4">
                   <h2 className="flex items-center gap-2 font-display text-xl font-semibold xl:text-sm">
                     <Sparkles className="size-4 text-verified" /> About this employer
                   </h2>
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground xl:mt-2 xl:text-xs xl:leading-5">{profile.summary}</p>
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground xl:mt-2 xl:text-xs xl:leading-5">
+                    {profile.summary}
+                  </p>
                   <dl className="mt-4 space-y-1.5 text-xs text-muted-foreground">
                     {profile.headquarters ? (
                       <div>
@@ -414,11 +476,16 @@ function CompanyPage() {
 
               <section className="rounded-3xl border border-border bg-card/40 p-6 text-sm xl:home-surface xl:rounded-[0.3rem] xl:p-4 xl:text-xs">
                 <ShieldCheck className="size-5 text-primary" />
-                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">Right of reply</h2>
+                <h2 className="mt-3 font-display text-xl font-semibold xl:mt-2 xl:text-sm">
+                  Right of reply
+                </h2>
                 <p className="mt-2 leading-6 text-muted-foreground xl:text-xs xl:leading-5">
                   Employers can request a verified response to any story on this page.
                 </p>
-                <Link to="/about" className="mt-4 inline-block font-medium text-primary xl:mt-3 xl:text-xs">
+                <Link
+                  to="/about"
+                  className="mt-4 inline-block font-medium text-primary xl:mt-3 xl:text-xs"
+                >
                   How to reply →
                 </Link>
               </section>
@@ -430,15 +497,25 @@ function CompanyPage() {
               company={company}
               overall={overall}
               ratingCount={ratingCount}
-              rateHref={!canRate ? rateDestination : null}
+              canRate={canRate}
+              rateHref={rateDestination}
+              rated={Boolean(myRating.data)}
+              eligible={ratingEligibility.data === true}
+              checking={
+                myRating.isLoading ||
+                myRating.isError ||
+                (canRate && (ratingEligibility.isLoading || ratingEligibility.isError))
+              }
+              deleting={deletingRating}
               onRate={() => setRatingOpen(true)}
+              onDelete={() => void deleteRating()}
             />
             <CompanyCompareCard companies={comparableCompanies} currentCompanyId={company.id} />
           </aside>
         </div>
       </div>
 
-      {canRate ? (
+      {canRate && myRating.isSuccess && !myRating.data ? (
         <CompanyRatingDialog
           open={ratingOpen}
           onOpenChange={setRatingOpen}
@@ -456,18 +533,91 @@ function toScore(value: number | string | null | undefined) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function CompanyRatingAction({
+  canRate,
+  rateHref,
+  rated,
+  eligible,
+  checking,
+  deleting,
+  onRate,
+  onDelete,
+  compact = false,
+}: {
+  canRate: boolean;
+  rateHref: "/auth" | "/verify-email";
+  rated: boolean;
+  eligible: boolean;
+  checking: boolean;
+  deleting: boolean;
+  onRate: () => void;
+  onDelete: () => void;
+  compact?: boolean;
+}) {
+  const className = compact
+    ? "flex h-11 w-full items-center justify-center gap-2 rounded-[0.3rem] border border-border text-sm font-semibold transition-colors hover:border-primary/40 hover:text-primary"
+    : "flex h-12 w-full items-center justify-center gap-2 rounded-[0.3rem] border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary xl:h-9 xl:text-xs";
+
+  if (rated) {
+    return (
+      <button type="button" disabled={deleting} onClick={onDelete} className={className}>
+        {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+        Delete rating
+      </button>
+    );
+  }
+  if (!canRate) {
+    return (
+      <Link to={rateHref} className={className}>
+        <Star className="size-4" /> Rate
+      </Link>
+    );
+  }
+  if (checking) {
+    return (
+      <button type="button" disabled className={className}>
+        <Loader2 className="size-4 animate-spin" /> Checking eligibility
+      </button>
+    );
+  }
+  if (eligible) {
+    return (
+      <button type="button" onClick={onRate} className={className}>
+        <Star className="size-4" /> Rate
+      </button>
+    );
+  }
+  return (
+    <Link to="/post" className={className}>
+      <ArrowUpRight className="size-4" /> Share your experience
+    </Link>
+  );
+}
+
 function CompanyActionCard({
   company,
   overall,
   ratingCount,
+  canRate,
   rateHref,
+  rated,
+  eligible,
+  checking,
+  deleting,
   onRate,
+  onDelete,
 }: {
   company: { id: string; name: string; slug: string };
   overall: number | null;
   ratingCount: number;
-  rateHref: "/auth" | "/verify-email" | null;
+  canRate: boolean;
+  rateHref: "/auth" | "/verify-email";
+  rated: boolean;
+  eligible: boolean;
+  checking: boolean;
+  deleting: boolean;
   onRate: () => void;
+  onDelete: () => void;
 }) {
   const ratingsNeeded = Math.max(0, 5 - ratingCount);
   const scoreMessage =
@@ -488,22 +638,16 @@ function CompanyActionCard({
           companyName={company.name}
           variant="sidebar"
         />
-        {rateHref ? (
-          <Link
-            to={rateHref}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary xl:h-9 xl:rounded-[0.3rem] xl:text-xs"
-          >
-            <Star className="size-4" /> Rate
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={onRate}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary xl:h-9 xl:rounded-[0.3rem] xl:text-xs"
-          >
-            <Star className="size-4" /> Rate
-          </button>
-        )}
+        <CompanyRatingAction
+          canRate={canRate}
+          rateHref={rateHref}
+          rated={rated}
+          eligible={eligible}
+          checking={checking}
+          deleting={deleting}
+          onRate={onRate}
+          onDelete={onDelete}
+        />
         <Link
           to="/post"
           className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary xl:h-9 xl:rounded-[0.3rem] xl:text-xs"
@@ -543,7 +687,10 @@ function CompanyCompareCard({
               search={{ companyId: company.company_id, compareWith: currentCompanyId }}
               className="group flex items-center gap-3 rounded-2xl px-2 py-2.5 transition-colors hover:bg-secondary/70 xl:gap-2 xl:rounded-[0.3rem] xl:py-1.5"
             >
-              <CompanyLogo name={company.name} sizeClassName="size-10 rounded-full xl:size-8 xl:rounded-[0.3rem]" />
+              <CompanyLogo
+                name={company.name}
+                sizeClassName="size-10 rounded-full xl:size-8 xl:rounded-[0.3rem]"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold group-hover:text-primary xl:text-xs">
                   {company.name}
@@ -628,7 +775,10 @@ function CompanyContextSidebar({
     <aside className="fixed bottom-0 left-0 top-16 z-40 hidden w-72 flex-col border-r border-border bg-background/95 px-4 pb-4 pt-5 backdrop-blur-xl md:flex xl:top-[70px] xl:w-[260px] xl:px-3 xl:pb-3 xl:pt-4 xl:backdrop-blur-none">
       <div className="rounded-3xl border border-border bg-card/70 p-4 xl:home-surface xl:rounded-[0.3rem] xl:p-3">
         <div className="flex min-w-0 items-center gap-3 xl:gap-2">
-          <CompanyLogo name={company.name} sizeClassName="size-12 rounded-full xl:size-10 xl:rounded-[0.3rem]" />
+          <CompanyLogo
+            name={company.name}
+            sizeClassName="size-12 rounded-full xl:size-10 xl:rounded-[0.3rem]"
+          />
           <div className="min-w-0">
             <h2 className="flex min-w-0 items-center gap-1 truncate font-display text-base font-semibold xl:text-sm">
               <span className="truncate">{company.name}</span>

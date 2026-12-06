@@ -52,24 +52,6 @@ export function AccountCheckScreen({
         <div className="absolute -bottom-72 -left-48 size-[40rem] rounded-full bg-verified/[0.06] blur-[110px]" />
       </div>
 
-      <header className="relative mx-auto flex min-h-16 w-full max-w-[1600px] items-center justify-between border-b border-border/70 px-5 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-3">
-          <span className="relative flex size-8 items-center justify-center rounded-[0.3rem] bg-primary text-primary-foreground">
-            <span className="absolute inset-[-5px] animate-ping rounded-full border border-primary/35 motion-reduce:animate-none" />
-            <ShieldCheck className="size-4" />
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">
-            Account setup
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-xs">
-          <span
-            className={`size-2 rounded-full ${isError ? "bg-destructive" : "bg-verified animate-pulse motion-reduce:animate-none"}`}
-          />
-          {isError ? "Action needed" : "Secure check in progress"}
-        </div>
-      </header>
-
       <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] w-full max-w-[1600px] items-center gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(26rem,1.1fr)] lg:gap-12 lg:px-12 lg:py-12">
         <section className="mx-auto w-full max-w-2xl lg:mx-0">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">

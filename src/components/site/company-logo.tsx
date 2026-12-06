@@ -33,7 +33,7 @@ export function CompanyLogo({
         <img
           src={logoUrl}
           alt=""
-          className="size-full scale-[1.15] object-contain"
+          className="size-full object-contain"
           onError={() => setImageFailed(true)}
         />
       </span>

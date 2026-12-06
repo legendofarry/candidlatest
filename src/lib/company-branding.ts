@@ -11,9 +11,17 @@ type CompanyBrand = {
 
 const companyBrands: CompanyBrand[] = [
   {
-    color: "#00A651",
+    color: "#08A64A",
+    domain: null,
+    logoPath: "/company-logos/tradco.svg",
+    names: ["Tradco"],
+  },
+  {
+    color: "#14984F",
     domain: "safaricom.co.ke",
-    logoPath: "/company-logos/safaricom.webp",
+    logoPath: "/company-logos/safaricom.svg",
+    cardBackground: "#14984F",
+    cardForeground: "light",
     names: ["Safaricom"],
   },
   {

@@ -140,17 +140,20 @@ export function CompanyRatingDialog({
             {eligibilityRequired ? "Share your experience first" : `Rate ${companyName}`}
           </DialogTitle>
           <DialogDescription>
-            Tap your answers — nothing to type. Step {Math.min(step + 1, totalSteps)} of{" "}
-            {totalSteps}.
+            {eligibilityRequired
+              ? "Ratings are available after you share a first-hand work experience with this employer."
+              : `Tap your answers — nothing to type. Step ${Math.min(step + 1, totalSteps)} of ${totalSteps}.`}
           </DialogDescription>
         </DialogHeader>
 
-        {!eligibilityRequired ? <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full bg-primary transition-all"
-            style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-          />
-        </div> : null}
+        {!eligibilityRequired ? (
+          <div className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className="h-full bg-primary transition-all"
+              style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+            />
+          </div>
+        ) : null}
 
         {eligibilityRequired ? (
           <div className="space-y-4">
@@ -161,7 +164,8 @@ export function CompanyRatingDialog({
               <div className="space-y-1">
                 <p className="text-sm font-semibold">A first-hand story keeps ratings grounded.</p>
                 <p className="text-xs leading-5 text-muted-foreground">
-                  Share a story or a comment that describes your own experience at {companyName}. Once it is shared, you can come back and rate the company.
+                  Share a story or a comment that describes your own experience at {companyName}.
+                  Once it is shared, you can come back and rate the company.
                 </p>
               </div>
             </div>

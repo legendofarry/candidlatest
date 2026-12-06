@@ -115,10 +115,6 @@ export function CompanyHero({ company, score, descriptor, stories, actionsInSide
               </h1>
               <p className="mt-1.5 text-sm text-muted-foreground xl:mt-1 xl:text-xs">
                 {[company.industry, company.county].filter(Boolean).join(" · ")}
-                <span className="ml-2 inline-flex items-center gap-1.5 align-middle text-xs">
-                  <StatusDot status={status} />
-                  {status === "verified" ? "Official account" : status === "active" ? `${recent} new this month` : "Quiet lately"}
-                </span>
               </p>
             </div>
           </div>

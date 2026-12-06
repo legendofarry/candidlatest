@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, MapPin, Star, Trash2, Users } from "lucide-react";
-import {
-  getCompanyIntel,
-  getMyCompanyRating,
-  getMyCompanyRatingEligibility,
-  deleteMyCompanyRatingFn,
-  setCompanyLocation,
-} from "@/lib/company.functions";
+import { Loader2, MapPin, Users } from "lucide-react";
+import { getCompanyIntel, setCompanyLocation } from "@/lib/company.functions";
 import { getOnboardingState } from "@/lib/onboarding.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -16,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { notify as toast } from "@/lib/notifications-store";
-import { CompanyRatingDialog } from "@/components/site/company-rating-dialog";
 import { MapModal } from "@/components/site/map-modal";
 
 export function companyIntelQueryKey(companyId: string) {
@@ -71,57 +64,16 @@ export function StoryLocationTag({
 
 export function CompanyIntelPanel({
   companyId,
-  companyName,
   metooTotal,
 }: {
   companyId: string;
-  companyName: string;
   metooTotal: number;
 }) {
-  const { user } = useAuth();
   const intel = useCompanyIntel(companyId);
-  const getMyRating = useServerFn(getMyCompanyRating);
-  const removeRating = useServerFn(deleteMyCompanyRatingFn);
-  const checkRatingEligibility = useServerFn(getMyCompanyRatingEligibility);
-  const myRating = useQuery({
-    queryKey: ["my-company-rating", user?.uid ?? null, companyId],
-    queryFn: () => getMyRating({ data: { company_id: companyId } }),
-    enabled: Boolean(user),
-  });
-  const ratingEligibility = useQuery({
-    queryKey: ["company-rating-eligibility", user?.uid ?? null, companyId],
-    queryFn: () => checkRatingEligibility({ data: { company_id: companyId } }),
-    enabled: Boolean(user),
-  });
-  const [rateOpen, setRateOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
-  const [deletingRating, setDeletingRating] = useState(false);
 
   const data = intel.data;
   const location = data?.location ?? null;
-
-  async function deleteRating() {
-    if (!user || !myRating.data) return;
-    const confirmed = window.confirm(
-      `Delete your rating for ${companyName}? It will be removed from the company totals, and you can rate again afterward.`,
-    );
-    if (!confirmed) return;
-
-    setDeletingRating(true);
-    try {
-      await removeRating({ data: { company_id: companyId } });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["my-company-rating", user.uid, companyId] }),
-        queryClient.invalidateQueries({ queryKey: ["company-intel", companyId] }),
-        queryClient.invalidateQueries({ queryKey: ["company"] }),
-      ]);
-      toast.success("Your rating was deleted. You can rate this company again.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete your rating");
-    } finally {
-      setDeletingRating(false);
-    }
-  }
 
   return (
     <div className="space-y-4 xl:space-y-2">
@@ -133,41 +85,7 @@ export function CompanyIntelPanel({
               {data?.respondents ?? 0} people answered the questionnaire
             </p>
           </div>
-          {myRating.data ? (
-            <Button
-              size="sm"
-              variant="outline"
-              className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs"
-              disabled={deletingRating}
-              onClick={() => void deleteRating()}
-            >
-              {deletingRating ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Trash2 className="size-4" />
-              )}
-              Delete rating
-            </Button>
-          ) : myRating.isSuccess && myRating.data === null && ratingEligibility.data ? (
-            <Button
-              size="sm"
-              className="xl:h-8 xl:rounded-[0.3rem] xl:px-2 xl:text-xs"
-              onClick={() => setRateOpen(true)}
-            >
-              <Star className="size-4" /> Rate
-            </Button>
-          ) : null}
         </div>
-        {ratingEligibility.isError ? (
-          <p className="mt-2 text-xs text-destructive">
-            Rating eligibility could not be checked. Try again later.
-          </p>
-        ) : null}
-        {myRating.isError ? (
-          <p className="mt-2 text-xs text-destructive">
-            Your existing rating could not be checked, so rating actions are temporarily unavailable.
-          </p>
-        ) : null}
 
         <div className="mt-4 grid grid-cols-2 gap-3 text-center xl:mt-3 xl:gap-2">
           <div className="rounded-xl border border-border/60 p-3 xl:rounded-[0.3rem] xl:p-2">
@@ -233,13 +151,6 @@ export function CompanyIntelPanel({
           }}
         />
       ) : null}
-
-      <CompanyRatingDialog
-        open={rateOpen}
-        onOpenChange={setRateOpen}
-        companyId={companyId}
-        companyName={companyName}
-      />
     </div>
   );
 }
