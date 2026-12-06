@@ -48,18 +48,18 @@ export function FeedDiscussionPanel({
       exit={{ opacity: 0, x: 16 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
       aria-label="Post discussion"
-      className="sticky top-20 flex h-[calc(100dvh-6rem)] min-h-[30rem] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl shadow-black/10"
+      className="sticky top-20 flex h-[min(72dvh,52rem)] min-h-[34rem] w-full min-w-0 flex-col overflow-hidden rounded-[0.3rem] border border-border bg-card/95 shadow-[0_24px_80px_-32px_rgba(0,0,0,0.55)]"
     >
-      <header className="shrink-0 border-b border-border bg-card/95 p-4 backdrop-blur">
+      <header className="shrink-0 border-b border-border bg-card/90 p-5 backdrop-blur-xl">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               <MessageCircle className="size-3.5" /> Discussion · {formatCount(total)}
             </p>
-            <h2 className="mt-2 line-clamp-2 text-base font-semibold leading-snug">
+            <h2 className="mt-2 line-clamp-2 text-lg font-semibold leading-snug">
               {story.title || "Post discussion"}
             </h2>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
+            <p className="mt-1 truncate text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 {story.company_name || "Employer not listed"}
                 {story.company_verified ? <CompanyVerifiedBadge /> : null}
@@ -67,15 +67,15 @@ export function FeedDiscussionPanel({
               · Member story
             </p>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close discussion">
-            <X className="size-4" />
+          <Button variant="ghost" size="icon" className="size-9 shrink-0 rounded-[0.3rem]" onClick={onClose} aria-label="Close discussion">
+            <X className="size-5" />
           </Button>
         </div>
 
         <div
           role="group"
           aria-label="Sort comments"
-          className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-secondary/60 p-1"
+          className="mt-5 grid grid-cols-3 gap-1 rounded-[0.3rem] border border-border/70 bg-background/70 p-1"
         >
           {sortOptions.map(({ value, label, icon: Icon }) => (
             <button
@@ -84,18 +84,18 @@ export function FeedDiscussionPanel({
               aria-pressed={sortMode === value}
               onClick={() => setSortMode(value)}
               className={cn(
-                "flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
-                sortMode === value && "bg-background text-foreground shadow-sm",
+                "flex min-w-0 items-center justify-center gap-2 rounded-[0.3rem] px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground",
+                sortMode === value && "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground",
               )}
             >
-              <Icon className="size-3.5 shrink-0" />
+              <Icon className="size-4 shrink-0" />
               <span className="truncate">{label}</span>
             </button>
           ))}
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col px-2 py-1">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-3 py-2">
         {thread.isPending ? (
           <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
             <span className="size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />

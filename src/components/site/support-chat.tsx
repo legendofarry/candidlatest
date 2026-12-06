@@ -147,10 +147,6 @@ export function SupportChat({
               <strong className="block truncate font-display text-base font-semibold tracking-tight">
                 Support assistant
               </strong>
-              <small className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
-                Team follows up when needed
-              </small>
             </div>
             <Button
               variant="ghost"

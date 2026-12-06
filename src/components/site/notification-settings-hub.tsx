@@ -45,7 +45,7 @@ export function NotificationSettingsHub({ className }: { className?: string }) {
             shown again anytime.
           </p>
         </div>
-        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="divide-y divide-border overflow-hidden rounded-[0.3rem] border border-border bg-card">
           {NOTIFICATION_ACTIVITY_OPTIONS.map(({ id, label }) => (
             <label
               key={id}
@@ -77,7 +77,7 @@ export function NotificationSettingsHub({ className }: { className?: string }) {
         <Button
           type="button"
           variant="outline"
-          className="w-full justify-start rounded-xl"
+          className="w-full justify-start rounded-[0.3rem] px-3.5 py-2.5 text-sm font-medium"
           disabled={unreadIds.length === 0}
           onClick={markInboxRead}
         >

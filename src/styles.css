@@ -1426,3 +1426,108 @@
     display: none;
   }
 }
+
+/* Mobile uses the same compact Candid geometry and type scale as desktop. */
+@media (max-width: 767px) {
+  :root {
+    --radius: 0.3rem;
+  }
+
+  [class~="rounded"],
+  [class~="rounded-sm"],
+  [class~="rounded-md"],
+  [class~="rounded-lg"],
+  [class~="rounded-xl"],
+  [class~="rounded-2xl"],
+  [class~="rounded-3xl"],
+  [class~="rounded-4xl"],
+  [class*="rounded-t-"],
+  [class*="rounded-b-"],
+  [class*="rounded-l-"],
+  [class*="rounded-r-"],
+  [class*="rounded-tl-"],
+  [class*="rounded-tr-"],
+  [class*="rounded-bl-"],
+  [class*="rounded-br-"],
+  [class*="rounded-"]:not([class*="rounded-full"]):not([class*="rounded-[inherit]"]),
+  [class*="rounded-["]:not([class*="rounded-[0.3rem]"]):not([class*="rounded-[inherit]"]) {
+    border-radius: 0.3rem !important;
+  }
+
+  .text-xl,
+  [class~="sm:text-xl"] {
+    font-size: 1.125rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .text-2xl,
+  [class~="sm:text-2xl"] {
+    font-size: 1.25rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .text-3xl,
+  [class~="sm:text-3xl"] {
+    font-size: 1.5rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .text-4xl,
+  [class~="sm:text-4xl"] {
+    font-size: 1.75rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .text-5xl,
+  [class~="sm:text-5xl"] {
+    font-size: 2rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .text-6xl,
+  [class~="sm:text-6xl"] {
+    font-size: 2.25rem !important;
+    line-height: 1.08 !important;
+  }
+
+  .text-7xl,
+  [class~="sm:text-7xl"] {
+    font-size: 2.5rem !important;
+    line-height: 1.05 !important;
+  }
+
+  .text-8xl,
+  .text-9xl,
+  [class~="sm:text-8xl"],
+  [class~="sm:text-9xl"] {
+    font-size: 2.75rem !important;
+    line-height: 1.05 !important;
+  }
+
+  [class*="text-[8px]"],
+  [class*="text-[9px]"],
+  [class*="text-[10px]"],
+  [class*="text-[11px]"] {
+    font-size: 0.75rem !important;
+    line-height: 1.35 !important;
+  }
+
+  [class*="text-[1.65rem]"] {
+    font-size: 1.375rem !important;
+    line-height: 1.2 !important;
+  }
+
+  [class*="text-[2.35rem]"],
+  [class*="text-[2.4rem]"],
+  [class*="text-[2.75rem]"],
+  [class*="text-[2.8rem]"],
+  [class*="text-[32px]"] {
+    font-size: 2rem !important;
+    line-height: 1.1 !important;
+  }
+
+  [class*="text-[clamp("] {
+    font-size: clamp(1.75rem, 8vw, 2.25rem) !important;
+    line-height: 1.08 !important;
+  }
+}

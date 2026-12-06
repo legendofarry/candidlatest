@@ -287,7 +287,7 @@ function FeedPage() {
     );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px] xl:gap-[27px] xl:pr-12">
+      <div className={`grid gap-8 ${activeDiscussion ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px]"} xl:gap-[17px] xl:pr-8`}>
       <div className="min-w-0 space-y-5 md:space-y-8 xl:text-sm">
       <div className="grid gap-4">
         <section className="mesh-hero animate-fade relative overflow-hidden rounded-3xl border border-border p-4 sm:p-6 md:p-12 lg:min-h-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none">
@@ -460,7 +460,7 @@ function FeedPage() {
       </Drawer>
 
       <div
-        className={`grid gap-6 ${activeDiscussion ? "lg:grid-cols-[minmax(0,1fr)_22rem]" : "grid-cols-1"}`}
+        className={`grid min-w-0 gap-6 ${activeDiscussion ? "lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" : "grid-cols-1"}`}
       >
         <div id="feed" className="min-w-0 scroll-mt-20 space-y-0">
           <Link to="/post" className="home-surface mb-5 hidden min-h-20 items-center gap-4 rounded-xl border border-border bg-card px-5 transition-colors hover:bg-secondary/50 lg:flex xl:min-h-16 xl:gap-3 xl:rounded-[0.3rem] xl:px-4">
@@ -634,7 +634,7 @@ function FeedPage() {
       </div>
       {!activeDiscussion ? renderMostDiscussed(false) : null}
       </div>
-      <aside className="hidden space-y-5 lg:block">
+      <aside className={activeDiscussion ? "hidden" : "hidden space-y-5 lg:block"}>
         {renderMostDiscussed(true)}
         <section className="home-surface rounded-2xl border border-border bg-card/80 p-5 xl:rounded-[0.3rem] xl:p-4">
           <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400 xl:size-9 xl:rounded-[0.3rem]"><Activity className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Salary insights</h2></div>

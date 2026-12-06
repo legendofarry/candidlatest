@@ -541,7 +541,7 @@ export function NotificationsOverlay() {
               resetVisibleCount();
             }}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-[0.3rem] border px-3.5 text-sm font-medium transition-colors",
               tab === item.key && "border-primary bg-primary text-primary-foreground",
               tab !== item.key &&
                 "border-border bg-transparent text-foreground hover:bg-secondary/60",
@@ -580,7 +580,7 @@ export function NotificationsOverlay() {
             }}
             placeholder="Search notifications"
             aria-label="Search notifications"
-            className="h-14 rounded-full border-2 bg-card pl-12 text-base shadow-sm placeholder:text-muted-foreground/80"
+            className="h-14 rounded-[0.3rem] border-2 bg-card pl-12 text-base shadow-sm placeholder:text-muted-foreground/80"
           />
         </label>
         {isMobile ? (

@@ -954,7 +954,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <main
           className={cn(
             "min-w-0",
-            !standaloneDesktopRoute && "md:pb-10 md:pl-80 xl:pl-[250px]",
+            !standaloneDesktopRoute && "md:pb-10 md:pl-80 xl:pl-[220px]",
             companyProfileRoute && "md:pl-72",
             fullscreenRoute ||
               messagesInboxRoute ||

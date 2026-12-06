@@ -60,42 +60,42 @@ function WatchedCompaniesPage() {
 
   return (
     <main className="mx-0 w-full max-w-none xl:pl-0 xl:pb-8 xl:pt-4">
-      <div className="hidden xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start xl:gap-5">
-        <div className="min-w-0 space-y-4">
-          <header className="relative isolate overflow-hidden rounded-[0.3rem] border border-border bg-[linear-gradient(115deg,#17221b_0%,#111217_62%,#111218_100%)] px-6 py-6 xl:px-8 xl:py-7">
+      <div className="hidden xl:grid xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.9fr)] xl:items-start xl:gap-6">
+        <div className="min-w-0 space-y-5">
+          <header className="relative isolate overflow-hidden rounded-[0.3rem] border border-border bg-[linear-gradient(115deg,#17221b_0%,#111217_62%,#111218_100%)] px-7 py-7 xl:px-9 xl:py-8">
             <Crosshair aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 size-48 rotate-12 text-primary opacity-[0.11]" strokeWidth={1.2} />
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">
               <span className="relative inline-flex size-2"><span className="sonar-ping absolute inset-0 rounded-full bg-primary" /><span className="relative size-2 rounded-full bg-primary" /></span>
               My radar
             </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">Tracked companies</h1>
-            <p className="mt-1 max-w-4xl text-sm leading-6 text-muted-foreground">
+            <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">Tracked companies</h1>
+            <p className="mt-2 max-w-5xl text-base leading-7 text-muted-foreground">
               Get an alert when a new story about an employer goes live. Companies never see who tracks them.
             </p>
           </header>
 
-          <dl className="grid grid-cols-4 gap-3">
+          <dl className="grid grid-cols-4 gap-4">
             <DesktopStat icon={Crosshair} label="Tracked" value={String(watchedRows.length)} detail="on your radar" />
-            <DesktopStat icon={MessageSquareText} label="Stories" value={formatCount(totalStories)} detail="across tracked companies" />
+            <DesktopStat icon={MessageSquareText} label="Stories" value={formatCount(totalStories)} detail="tracked companies" />
             <DesktopStat icon={Star} label="Avg score" value={avg} detail={rated.length ? "member ratings" : "needs more ratings"} />
             <DesktopStat icon={Bell} label="Alerts" value={String(freshAlertCount)} detail="new stories this week" />
           </dl>
 
           <section className="overflow-hidden rounded-[0.3rem] border border-border bg-card/55">
-            <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">
+            <header className="flex items-center justify-between gap-5 border-b border-border px-6 py-5">
               <div>
-                <h2 className="text-base font-semibold">Your companies</h2>
+                <h2 className="text-lg font-semibold">Your companies</h2>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">Private to you · {watchedRows.length} tracked</p>
               </div>
-              <label className="flex h-10 w-72 items-center gap-2 rounded-[0.3rem] border border-border bg-background/70 px-3 text-sm text-muted-foreground focus-within:border-primary/60">
+              <label className="flex h-11 w-80 items-center gap-2 rounded-[0.3rem] border border-border bg-background/70 px-3.5 text-sm text-muted-foreground focus-within:border-primary/60">
                 <Search className="size-4 shrink-0" />
                 <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search your radar" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground" />
               </label>
             </header>
             {!user ? (
-              <div className="flex items-center justify-between gap-4 px-4 py-6">
-                <div><p className="text-sm font-semibold">Sign in to build your radar</p><p className="mt-1 text-xs text-muted-foreground">Track employers and get alerts when new stories are published.</p></div>
-                <Button asChild size="sm" className="h-8 rounded-[0.3rem] text-xs"><Link to="/auth">Sign in <ArrowUpRight className="size-3.5" /></Link></Button>
+              <div className="flex items-center justify-between gap-4 px-5 py-7">
+                <div><p className="text-base font-semibold">Sign in to build your radar</p><p className="mt-1 text-sm text-muted-foreground">Track employers and get alerts when new stories are published.</p></div>
+                <Button asChild size="sm" className="h-9 rounded-[0.3rem] text-sm"><Link to="/auth">Sign in <ArrowUpRight className="size-4" /></Link></Button>
               </div>
             ) : watches.isLoading ? (
               <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground"><Loader2 className="size-4 animate-spin" />Scanning your radar…</div>
@@ -110,18 +110,18 @@ function WatchedCompaniesPage() {
                   const storyCount = Number(score?.story_count ?? 0);
                   const activity = Math.min(100, (storyCount / maxWatchedStories) * 100);
                   return (
-                    <li key={watch.company_id} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/25">
+                    <li key={watch.company_id} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-secondary/25">
                       <Link to="/companies/$slug" params={{ slug: watch.company_slug }} className="flex min-w-0 flex-1 items-center gap-3 rounded-[0.3rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <CompanyLogo name={watch.company_name} sizeClassName="size-10 rounded-[0.3rem]" />
+                        <CompanyLogo name={watch.company_name} sizeClassName="size-12 rounded-[0.3rem]" />
                         <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-1 truncate text-xs font-semibold">{watch.company_name}{score?.verified ? <CompanyVerifiedBadge className="size-3.5" /> : null}<ArrowUpRight className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" /></span>
+                          <span className="flex items-center gap-1 truncate text-sm font-semibold">{watch.company_name}{score?.verified ? <CompanyVerifiedBadge className="size-4" /> : null}<ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" /></span>
                           <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">{score?.industry ?? "Company"} · {score?.county ?? "Kenya"}</span>
-                          <span className={`mt-1 block truncate text-[10px] ${signal.tone === "good" ? "text-verified" : signal.tone === "danger" ? "text-danger" : "text-muted-foreground"}`}>{signal.label}</span>
+                          <span className={`mt-1 block truncate text-xs ${signal.tone === "good" ? "text-verified" : signal.tone === "danger" ? "text-danger" : "text-muted-foreground"}`}>{signal.label}</span>
                         </span>
                       </Link>
-                      <div className="hidden w-32 shrink-0 sm:block">
+                      <div className="hidden w-44 shrink-0 sm:block">
                         <div className="h-1 overflow-hidden rounded-full bg-secondary"><span className="block h-full rounded-full bg-primary" style={{ width: `${activity}%` }} /></div>
-                        <p className="mt-1 text-[10px] text-muted-foreground">{formatCount(storyCount)} stories · since {new Date(watch.watched_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{formatCount(storyCount)} stories · since {new Date(watch.watched_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })}</p>
                       </div>
                       <span className={`w-10 text-right font-display text-sm font-semibold tabular-nums ${overall === null ? "text-muted-foreground" : overall >= 3.5 ? "text-verified" : overall >= 2.5 ? "text-primary" : "text-danger"}`}>{overall === null ? "—" : overall.toFixed(1)}</span>
                       <CompanyWatchButton companyId={watch.company_id} companySlug={watch.company_slug} companyName={watch.company_name} variant="radar" />
@@ -154,15 +154,15 @@ function WatchedCompaniesPage() {
         </div>
 
         <aside className="space-y-4">
-          <section className="rounded-[0.3rem] border border-border bg-card/60 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="size-4 text-primary" />Suggested to track</h2>
+          <section className="rounded-[0.3rem] border border-border bg-card/60 p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold"><Sparkles className="size-5 text-primary" />Suggested to track</h2>
             {!user ? <p className="mt-3 text-xs text-muted-foreground">Sign in to get employer suggestions for your radar.</p> : scores.isLoading ? <p className="mt-4 text-xs text-muted-foreground">Finding employers to follow…</p> : scores.isError || scores.data?.error ? <p className="mt-3 text-xs text-muted-foreground">Employer suggestions are temporarily unavailable.</p> : suggested.length ? (
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-4 space-y-3">
                 {suggested.map((company) => (
                   <li key={company.company_id} className="flex items-center gap-2">
                     <Link to="/companies/$slug" params={{ slug: company.slug! }} className="flex min-w-0 flex-1 items-center gap-2 rounded-[0.3rem]">
                       <CompanyLogo name={company.name!} sizeClassName="size-9 rounded-[0.3rem]" />
-                      <span className="min-w-0"><span className="block truncate text-xs font-medium">{company.name}</span><span className="block truncate text-[10px] text-muted-foreground">{company.industry ?? "Employer"} · {formatCount(company.story_count ?? 0)} stories</span></span>
+                      <span className="min-w-0"><span className="block truncate text-sm font-medium">{company.name}</span><span className="block truncate text-xs text-muted-foreground">{company.industry ?? "Employer"} · {formatCount(company.story_count ?? 0)} stories</span></span>
                     </Link>
                     <CompanyWatchButton companyId={company.company_id!} companySlug={company.slug!} companyName={company.name!} variant="radar" />
                   </li>
@@ -171,24 +171,24 @@ function WatchedCompaniesPage() {
             ) : <p className="mt-3 text-xs text-muted-foreground">You’re tracking every employer in the directory.</p>}
           </section>
 
-          <section className="rounded-[0.3rem] border border-border bg-card/60 p-4">
-            <h2 className="text-sm font-semibold">Recent alerts</h2>
+          <section className="rounded-[0.3rem] border border-border bg-card/60 p-5">
+            <h2 className="text-base font-semibold">Recent alerts</h2>
             {recentAlerts.length ? (
               <ul className="mt-3 space-y-3">
                 {recentAlerts.map((watch) => (
                   <li key={`${watch.company_id}:${watch.last_notified_event_id ?? watch.last_notified_at}`} className="flex items-center gap-2.5">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-[0.3rem] bg-primary/10 text-primary"><MessageSquareText className="size-4" /></span>
-                    <span className="min-w-0 flex-1"><span className="block truncate text-xs font-medium">New story about {watch.company_name}</span><time className="block text-[10px] text-muted-foreground">{relativeTime(watch.last_notified_at!)}</time></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">New story about {watch.company_name}</span><time className="block text-xs text-muted-foreground">{relativeTime(watch.last_notified_at!)}</time></span>
                   </li>
                 ))}
               </ul>
-            ) : <p className="mt-3 text-xs text-muted-foreground">New story alerts for your tracked companies will appear here.</p>}
+            ) : <p className="mt-3 text-sm leading-6 text-muted-foreground">New story alerts for your tracked companies will appear here.</p>}
           </section>
 
-          <section className="rounded-[0.3rem] border border-border bg-[linear-gradient(135deg,#151d17,#101116_78%)] p-4">
-            <EyeOff className="size-4 text-primary" />
-            <h2 className="mt-2 text-sm font-semibold">Your radar is private</h2>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">Employers can’t see who tracks them. Alerts arrive only in your notifications.</p>
+          <section className="rounded-[0.3rem] border border-border bg-[linear-gradient(135deg,#151d17,#101116_78%)] p-5">
+            <EyeOff className="size-5 text-primary" />
+            <h2 className="mt-2 text-base font-semibold">Your radar is private</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">Employers can’t see who tracks them. Alerts arrive only in your notifications.</p>
           </section>
 
           <Link to="/companies" className="flex items-center justify-between rounded-[0.3rem] border border-border px-3 py-2.5 text-xs text-muted-foreground transition-colors hover:bg-secondary/40 hover:text-foreground"><span className="flex items-center gap-2"><Building2 className="size-4" />Explore the company directory</span><ArrowUpRight className="size-3.5" /></Link>
@@ -327,10 +327,10 @@ function WatchedCompaniesPage() {
 
 function DesktopStat({ icon: Icon, label, value, detail }: { icon: typeof Crosshair; label: string; value: string; detail: string }) {
   return (
-    <div className="rounded-[0.3rem] border border-border bg-card/55 p-3.5">
-      <div className="flex items-center justify-between gap-2"><dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{label}</dt><span className="grid size-7 place-items-center rounded-[0.3rem] bg-primary/10 text-primary"><Icon className="size-3.5" /></span></div>
-      <dd className="mt-2 font-display text-2xl font-semibold tabular-nums">{value}</dd>
-      <p className="mt-0.5 text-[10px] text-muted-foreground">{detail}</p>
+    <div className="rounded-[0.3rem] border border-border bg-card/55 p-5">
+      <div className="flex items-center justify-between gap-2"><dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{label}</dt><span className="grid size-9 place-items-center rounded-[0.3rem] text-primary"><Icon className="size-4" /></span></div>
+      <dd className="mt-3 font-display text-3xl font-semibold tabular-nums">{value}</dd>
+      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
     </div>
   );
 }
