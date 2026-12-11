@@ -373,13 +373,6 @@ export function InstallBanner() {
                     Got it
                   </Button>
                 ) : null}
-                <Button
-                  variant="ghost"
-                  onClick={dismiss}
-                  className="h-10 rounded-[0.3rem] text-sm text-muted-foreground"
-                >
-                  Not now
-                </Button>
               </div>
             </div>
           </motion.div>

@@ -336,7 +336,7 @@ function AuthPage() {
 
           <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain lg:justify-center">
             <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] ${choosingAccount ? "lg:max-w-none lg:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] lg:my-auto lg:min-h-0"}`}>
-              <div className={`mb-7 flex items-center sm:mb-10 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+              <div className={`mb-7 flex items-center sm:mb-10 ml-4 mt-4 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
                 <Link
                   to="/"
                   className="inline-flex items-center gap-3 font-display text-[1.65rem] font-bold tracking-tight text-[#f5f5f0]"
@@ -346,7 +346,7 @@ function AuthPage() {
                 </Link>
               </div>
               <div className={`w-full ${choosingAccount ? "max-w-none" : "max-w-[700px]"}`}>
-                <h1 className={`mb-6 font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#f5f5f0] lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+                <h1 className={`mb-6 font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#f5f5f0] lg:hidden ml-4 ${choosingAccount ? "hidden" : ""}`}>
                   {mode === "signin" ? "Good to have you back" : signupStep === "account" ? "Join the conversation" : "Create your account"}
                 </h1>
 

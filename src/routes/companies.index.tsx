@@ -105,77 +105,51 @@ function CompaniesPage() {
   const renderCompanyCard = (company: (typeof rows)[number], index: number, mobile: boolean) => {
     const card = getDirectoryCardTheme(company.name);
     const score = company.overall === null ? null : Number(company.overall);
-    const mutedText = `color-mix(in srgb, ${card.foreground} 72%, transparent)`;
     return (
       <Link
         key={company.company_id}
         to="/companies/$slug"
         params={{ slug: company.slug ?? "" }}
         className={cn(
-          "company-directory-card group relative isolate flex min-h-[132px] flex-col overflow-hidden rounded-[0.3rem] p-3 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-          mobile ? "min-h-[118px]" : "animate-rise",
+          "group relative isolate flex min-h-[164px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-4 text-card-foreground shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--company-accent)]/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--company-accent)] focus-visible:ring-offset-2",
+          mobile ? "min-h-[148px]" : "animate-rise",
         )}
         style={{
           ...card.style,
           ...(mobile ? {} : { animationDelay: `${Math.min(index, 8) * 50}ms` }),
         }}
       >
-        {card.patternColor ? <CompanyCardPattern color={card.patternColor} /> : null}
-        <div className="relative z-10 flex min-w-0 items-center gap-2.5">
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${card.accent}, color-mix(in srgb, ${card.accent} 25%, transparent) 72%, transparent)` }} />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full opacity-10 blur-2xl" style={{ backgroundColor: card.accent }} />
+        <div className="relative z-10 flex min-w-0 items-center gap-3">
           <CompanyLogo
             name={company.name}
-            sizeClassName={cn("size-10 rounded-[0.3rem]", mobile && "size-11")}
+            sizeClassName="size-12 rounded-xl border border-border/60 bg-background shadow-sm"
             directoryFallback={!getCompanyBrand(company.name)?.logoPath}
           />
           <div className="min-w-0 flex-1">
             <h2
               title={company.name}
-              className="flex min-w-0 items-center gap-1 font-display text-sm font-semibold leading-tight tracking-tight group-hover:underline group-hover:decoration-primary group-hover:underline-offset-4"
+              className="flex min-w-0 items-center gap-1.5 font-display text-base font-semibold leading-tight tracking-tight"
             >
-              <span className="line-clamp-2">{company.name}</span>
+              <span className="line-clamp-2 group-hover:text-[var(--company-accent)]">{company.name}</span>
               {company.verified ? <CompanyVerifiedBadge /> : null}
             </h2>
-            <p className="mt-1 truncate text-[11px]" style={{ color: mutedText }}>
+            <p className="mt-1.5 truncate text-xs text-muted-foreground">
               {company.industry || "Industry not listed"} Â· {company.county || "Kenya"}
             </p>
           </div>
-          <span
-            className="shrink-0 rounded-[0.3rem] border px-2 py-1 text-[10px] font-semibold"
-            style={{
-              color: card.foreground,
-              borderColor: `color-mix(in srgb, ${card.foreground} 24%, transparent)`,
-              backgroundColor: `color-mix(in srgb, ${card.foreground} 8%, transparent)`,
-            }}
-          >
-            {score === null ? "No score" : `${score.toFixed(1)}/5`}
+        </div>
+        <div className="relative z-10 mt-auto flex items-end justify-between gap-3 border-t border-border/70 pt-3">
+          <div className="flex min-w-0 items-center gap-4 text-xs text-muted-foreground">
+            <span><strong className="font-semibold text-foreground">{formatCount(company.story_count)}</strong> stories</span>
+            <span><strong className="font-semibold text-foreground">{formatCount(company.rating_count)}</strong> ratings</span>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/80 bg-background/70 px-2.5 py-1 text-xs font-semibold">
+            <Star className="size-3.5" style={{ color: card.accent }} />{score === null ? "New" : score.toFixed(1)}{score !== null ? <span className="font-normal text-muted-foreground">/5</span> : null}
           </span>
         </div>
-        <div
-          className="relative z-10 mt-auto flex items-center justify-between gap-3 border-t pt-2.5"
-          style={{ borderColor: `color-mix(in srgb, ${card.foreground} 18%, transparent)` }}
-        >
-          <p className="truncate text-[11px]" style={{ color: mutedText }}>
-            <span className="font-semibold" style={{ color: card.foreground }}>
-              {formatCount(company.story_count)}
-            </span>{" "}
-            stories
-            <span className="mx-1.5 opacity-50">Â·</span>
-            <span className="font-semibold" style={{ color: card.foreground }}>
-              {formatCount(company.rating_count)}
-            </span>{" "}
-            ratings
-          </p>
-          <span
-            aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-[0.3rem] border transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            style={{
-              color: card.foreground,
-              borderColor: `color-mix(in srgb, ${card.foreground} 24%, transparent)`,
-            }}
-          >
-            <ArrowUpRight className="size-3.5" />
-          </span>
-        </div>
+        <ArrowUpRight aria-hidden="true" className="absolute right-3 top-3 size-4 -translate-y-1 text-muted-foreground opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100" />
       </Link>
     );
   };
@@ -556,40 +530,11 @@ export function ScoreBadge({
 
 function getDirectoryCardTheme(name: string) {
   const brand = getCompanyBrand(name);
-  if (brand?.logoPath && brand.cardBackground) {
-    const lightText = brand.cardForeground === "light";
-    return {
-      foreground: lightText ? "#f8fafc" : "#171717",
-      patternColor: null,
-      style: {
-        backgroundColor: brand.cardBackground,
-      } satisfies React.CSSProperties,
-    };
-  }
-
-  // Logos on white, plus employers without a real logo, use a restrained light card.
-  // The no-logo fallback intentionally matches the supplied pale-blue initials example.
-  const patternColor = brand?.logoPath ? brand.color : "#8ecaf2";
+  const accent = brand?.color ?? "#a3e635";
   return {
-    foreground: "#17212b",
-    patternColor,
     style: {
-      backgroundColor: "#f8fafc",
+      "--company-accent": accent,
     } satisfies React.CSSProperties,
+    accent,
   };
-}
-
-function CompanyCardPattern({ color }: { color: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[46%]"
-      style={{
-        backgroundImage: `radial-gradient(circle, color-mix(in srgb, ${color} 58%, transparent) 1px, transparent 1.5px)`,
-        backgroundSize: "9px 9px",
-        maskImage: "linear-gradient(to right, transparent 0%, black 82%)",
-        opacity: 0.38,
-      }}
-    />
-  );
 }
