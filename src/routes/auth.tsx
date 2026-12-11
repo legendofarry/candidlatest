@@ -48,40 +48,60 @@ export const Route = createFileRoute("/auth")({
 
 function MobileAuthVisual() {
   const reduceMotion = useReducedMotion();
-  const animate = !reduceMotion;
+  const channels = [
+    { title: "First-hand stories", detail: "from people who were there", Icon: MessageSquareText },
+    { title: "Employer signals", detail: "beyond the job description", Icon: Building2 },
+    { title: "Real pay ranges", detail: "grounded in contributions", Icon: ShieldCheck },
+  ] as const;
 
   return (
-    <div
-      aria-hidden="true"
-      className="relative isolate flex min-h-20 mt-10 flex-1 items-center justify-center overflow-hidden lg:hidden"
-    >
-      <div className="absolute inset-x-5 top-1/2 -z-10 h-px bg-gradient-to-r from-transparent via-[#c7ff00]/20 to-transparent" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_52%,_rgba(199,255,0,0.055),_transparent_58%)]" />
-
-      <div className="relative flex size-[clamp(9rem,46vw,16rem)] items-center justify-center">
+    <div aria-hidden="true" data-reduced-motion={reduceMotion ? "true" : "false"} className="auth-mobile-signal lg:hidden">
+      <div className="auth-mobile-signal__grid" />
+      <div className="auth-mobile-signal__track" />
+      <motion.div
+        className="auth-mobile-signal__beam"
+        {...(reduceMotion
+          ? { initial: false }
+          : {
+              animate: { opacity: [0.2, 0.85, 0.2], scaleY: [0.72, 1, 0.72] },
+              transition: { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const },
+            })}
+      />
+      <div className="auth-mobile-signal__reticle" />
+      {channels.map(({ title, detail, Icon }, index) => (
         <motion.div
-          {...(animate ? { animate: { rotate: 360 }, transition: { duration: 34, repeat: Infinity, ease: "linear" as const } } : {})}
-          className="absolute inset-0 rounded-full border border-dashed border-[#c7ff00]/20"
+          key={title}
+          className={`auth-mobile-signal__packet auth-mobile-signal__packet--${index + 1}`}
+          {...(reduceMotion
+            ? { initial: false }
+            : {
+                initial: { x: -560, opacity: 0, scale: 0.94 },
+                animate: {
+                  x: [-560, -300, 0, 300, 560],
+                  opacity: [0, 0.68, 1, 0.68, 0],
+                  scale: [0.94, 1, 1, 1, 0.94],
+                },
+                transition: {
+                  duration: 8.4,
+                  delay: index * 2.8,
+                  repeat: Infinity,
+                  ease: "linear" as const,
+                },
+              })}
         >
-          <span className="absolute left-[16%] top-[18%] size-2 rounded-full bg-[#c7ff00] shadow-[0_0_18px_5px_rgba(199,255,0,.24)]" />
-          <span className="absolute bottom-[13%] right-[12%] size-1.5 rounded-full bg-teal-300/80 shadow-[0_0_16px_4px_rgba(94,234,212,.22)]" />
-        </motion.div>
-        <div className="absolute inset-[12%] rounded-full border border-white/[0.07]" />
-        <motion.div
-          {...(animate ? { animate: { scale: [1, 1.045, 1] }, transition: { duration: 4.5, repeat: Infinity, ease: "easeInOut" as const } } : {})}
-          className="relative flex size-[4.25rem] items-center justify-center rounded-[1.4rem] border border-[#c7ff00]/25 bg-[#10140a] text-[#c7ff00] shadow-[0_0_65px_-22px_rgba(199,255,0,.42)]"
-        >
-          <MessageSquareText className="size-7 stroke-[1.5]" />
-          <span className="absolute -bottom-2 -right-2 flex size-7 items-center justify-center rounded-xl border border-teal-300/25 bg-[#0b1110] text-teal-200">
-            <ShieldCheck className="size-4" />
+          <span className="auth-mobile-signal__icon"><Icon className="size-4" /></span>
+          <span className="auth-mobile-signal__copy">
+            <span className="auth-mobile-signal__title">{title}</span>
+            <span className="auth-mobile-signal__detail">{detail}</span>
           </span>
+          <span className="auth-mobile-signal__indicator" />
         </motion.div>
-      </div>
+      ))}
 
-      <div className="absolute inset-x-1 bottom-3 flex items-center justify-center gap-2.5 text-[9px] font-medium uppercase tracking-[0.2em] text-white/35">
-        <span>Kenyan voices</span>
-        <span className="size-1 rounded-full bg-[#c7ff00]/70" />
-        <span>Private by design</span>
+      <div className="auth-mobile-signal__caption">
+        <span>KENYAN VOICES</span>
+        <span className="auth-mobile-signal__caption-dot" />
+        <span>PRIVATE BY DESIGN</span>
       </div>
     </div>
   );
@@ -301,7 +321,7 @@ function AuthPage() {
   const choosingAccount = mode === "signup" && signupStep === "account";
 
   return (
-    <div className="auth-screen h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
+    <div className="auth-screen dark h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
       <div className="relative h-dvh w-full overflow-hidden bg-[#050505]">
         <div className="grid h-dvh min-h-0 w-full lg:grid-cols-2">
           <section className="relative hidden h-dvh min-h-0 overflow-hidden border-r border-white/10 bg-[#0b0d0b] lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-20">
@@ -336,24 +356,36 @@ function AuthPage() {
 
           <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain lg:justify-center">
             <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] ${choosingAccount ? "lg:max-w-none lg:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] lg:my-auto lg:min-h-0"}`}>
-              <div className={`mb-7 flex items-center sm:mb-10 ml-4 mt-4 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+              <header className={`auth-mobile-heading mb-7 sm:mb-10 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+                <div className="auth-mobile-heading__top flex items-center justify-between px-6">
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-3 font-display text-[1.65rem] font-bold tracking-tight text-[#f5f5f0]"
+                    className="inline-flex items-center gap-2.5 font-display text-[1.65rem] font-bold tracking-tight text-foreground"
                 >
-                  <Flame className="size-9 stroke-[2.2] text-[#c7ff00]" />
-                  <span>Candid<span className="text-[#c7ff00]">.</span></span>
+                    <span className="auth-mobile-heading__mark"><Flame className="size-5 stroke-[2.2] text-primary" /></span>
+                    <span>Candid<span className="text-primary">.</span></span>
                 </Link>
-              </div>
+                  <span className="auth-mobile-heading__privacy"><span />PRIVATE BY DESIGN</span>
+                </div>
+                <div className="auth-mobile-heading__copy mt-7 px-6">
+                  <p className="auth-mobile-heading__eyebrow">
+                    <span />WORKPLACE INTELLIGENCE
+                  </p>
+                  <h1 className="auth-mobile-heading__title mt-2 max-w-[18ch] font-display text-[2.35rem] font-semibold leading-[1.02] tracking-normal text-foreground">
+                    Work, seen from the inside<span className="text-primary">.</span>
+                  </h1>
+                  <p className="mt-2 max-w-[34ch] text-sm leading-5 text-muted-foreground">
+                    {mode === "signin"
+                      ? "Good to have you back. Find the stories behind the workplace."
+                      : "Join people sharing honest workplace stories and useful signals."}
+                  </p>
+                </div>
+              </header>
               <div className={`w-full ${choosingAccount ? "max-w-none" : "max-w-[700px]"}`}>
-                <h1 className={`mb-6 font-display text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#f5f5f0] lg:hidden ml-4 ${choosingAccount ? "hidden" : ""}`}>
-                  {mode === "signin" ? "Good to have you back" : signupStep === "account" ? "Join the conversation" : "Create your account"}
-                </h1>
-
                 <div
                   role="tablist"
                   aria-label="Choose sign in or account creation"
-                  className={`mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8 ${choosingAccount ? "hidden" : ""}`}
+                  className={`auth-mobile-mode mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8 ${choosingAccount ? "hidden" : ""}`}
                 >
                   {([
                     ["signin", "Sign in"],
@@ -367,7 +399,7 @@ function AuthPage() {
                       aria-selected={mode === tabMode}
                       aria-controls="auth-panel"
                       onClick={() => switchMode(tabMode)}
-                      className={`relative min-h-14 px-3 text-base font-medium transition-colors duration-200 ${mode === tabMode ? "text-[#c7ff00]" : "text-white/45 hover:text-white/80"}`}
+                      className={`auth-mobile-mode__tab relative min-h-14 px-3 text-base font-medium transition-colors duration-200 ${mode === tabMode ? "text-[#c7ff00]" : "text-white/45 hover:text-white/80"}`}
                     >
                       {mode === tabMode ? (
                         <motion.span
