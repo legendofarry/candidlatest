@@ -329,12 +329,12 @@ export function DeleteCountdownOverlay({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <motion.div
           className="absolute -left-24 top-1/4 size-80 rounded-full bg-red-600/25 blur-3xl"
-          animate={still ? undefined : { x: [0, 80, 0], y: [0, -30, 0], opacity: urgent ? 0.9 : 0.6 }}
+          {...(still ? {} : { animate: { x: [0, 80, 0], y: [0, -30, 0], opacity: urgent ? 0.9 : 0.6 } })}
           transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           className="absolute -right-24 bottom-1/4 size-96 rounded-full bg-rose-500/20 blur-3xl"
-          animate={still ? undefined : { x: [0, -70, 0], y: [0, 40, 0] }}
+          {...(still ? {} : { animate: { x: [0, -70, 0], y: [0, 40, 0] } })}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />
       </div>

@@ -44,7 +44,12 @@ export const setMyNearMePeople = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ context, data }) => writeMyNearMe(context.userId, data));
+  .handler(async ({ context, data }) => {
+    const input: { enabled: boolean; lat?: number; lng?: number } = { enabled: data.enabled };
+    if (data.lat !== undefined) input.lat = data.lat;
+    if (data.lng !== undefined) input.lng = data.lng;
+    return writeMyNearMe(context.userId, input);
+  });
 
 export const getNearbyPeople = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])

@@ -103,7 +103,8 @@ function CompaniesPage() {
   }
 
   const renderCompanyCard = (company: (typeof rows)[number], index: number, mobile: boolean) => {
-    const card = getDirectoryCardTheme(company.name);
+    const companyName = company.name ?? "Unknown company";
+    const card = getDirectoryCardTheme(companyName);
     const score = company.overall === null ? null : Number(company.overall);
     return (
       <Link
@@ -123,16 +124,16 @@ function CompaniesPage() {
         <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full opacity-10 blur-2xl" style={{ backgroundColor: card.accent }} />
         <div className="relative z-10 flex min-w-0 items-center gap-3">
           <CompanyLogo
-            name={company.name}
+            name={companyName}
             sizeClassName="size-12 rounded-xl border border-border/60 bg-background shadow-sm"
-            directoryFallback={!getCompanyBrand(company.name)?.logoPath}
+            directoryFallback={!getCompanyBrand(companyName)?.logoPath}
           />
           <div className="min-w-0 flex-1">
             <h2
-              title={company.name}
+              title={companyName}
               className="flex min-w-0 items-center gap-1.5 font-display text-base font-semibold leading-tight tracking-tight"
             >
-              <span className="line-clamp-2 group-hover:text-[var(--company-accent)]">{company.name}</span>
+              <span className="line-clamp-2 group-hover:text-[var(--company-accent)]">{companyName}</span>
               {company.verified ? <CompanyVerifiedBadge /> : null}
             </h2>
             <p className="mt-1.5 truncate text-xs text-muted-foreground">
@@ -173,7 +174,7 @@ function CompaniesPage() {
               asChild
               className="h-12 rounded-[0.3rem] bg-lime-300 text-slate-950 shadow-none hover:bg-lime-200"
             >
-              <Link to="/compare">
+              <Link to="/compare" search={{ companyId: undefined, compareWith: undefined }}>
                 <Scale className="size-4" /> Compare
               </Link>
             </Button>
@@ -367,7 +368,7 @@ function CompaniesPage() {
                 asChild
                 className="h-9 rounded-[0.3rem] bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-none hover:bg-primary/90"
               >
-                <Link to="/compare">
+              <Link to="/compare" search={{ companyId: undefined, compareWith: undefined }}>
                   <Scale className="size-4" /> Compare employers
                 </Link>
               </Button>
@@ -534,7 +535,7 @@ function getDirectoryCardTheme(name: string) {
   return {
     style: {
       "--company-accent": accent,
-    } satisfies React.CSSProperties,
+    } as React.CSSProperties,
     accent,
   };
 }

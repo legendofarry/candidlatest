@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
-export function SectionHeading({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+export function SectionHeading({ title, hint, action }: { title: string; hint?: string | undefined; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
@@ -35,9 +35,9 @@ export function Row({
 }: {
   icon?: ReactNode;
   label: string;
-  description?: string;
+  description?: string | undefined;
   control?: ReactNode;
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   danger?: boolean;
   disabled?: boolean;
 }) {
@@ -139,7 +139,7 @@ export function OptionTile({
   label: string;
   children: ReactNode;
   disabled?: boolean;
-  badge?: string;
+  badge?: string | undefined;
   className?: string;
 }) {
   return (

@@ -646,7 +646,7 @@ function FeedPage() {
           <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary xl:size-9 xl:rounded-[0.3rem]"><Lightbulb className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Compare employers</h2></div>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">Bring the details together before your next career move.</p>
           <p className="mt-4 text-xs text-muted-foreground">Culture · pay · growth</p>
-          <Link to="/compare" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Start comparing <ArrowRight className="size-4" /></Link>
+        <Link to="/compare" search={{ companyId: undefined, compareWith: undefined }} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">Start comparing <ArrowRight className="size-4" /></Link>
         </section>
         <section className="home-surface rounded-2xl border border-border bg-card/80 p-5 xl:rounded-[0.3rem] xl:p-4">
           <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-xl bg-rose-400/10 text-rose-400 xl:size-9 xl:rounded-[0.3rem]"><TrendingUp className="size-5 xl:size-4" /></span><h2 className="text-lg font-semibold xl:text-sm">Community voices</h2></div>

@@ -24,6 +24,7 @@ type CompanyApplication = {
   company_id: string;
   request_type?: "claim_existing" | "new_company";
   company_name: string;
+  proposed_company_name?: string;
   company_slug: string;
   company_verified: boolean;
   role_title: string;

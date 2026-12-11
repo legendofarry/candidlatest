@@ -3,7 +3,7 @@ import test from "node:test";
 import { getCompanyBrand, getCompanyBrandLogoUrl } from "./company-branding.ts";
 
 test("company brand recognition tolerates punctuation and legal-name noise", () => {
-  assert.equal(getCompanyBrand("Safaricom PLC")?.color, "#00A651");
+  assert.equal(getCompanyBrand("Safaricom PLC")?.color, "#14984F");
   assert.equal(getCompanyBrand("Co-operative Bank of Kenya")?.domain, "co-opbank.co.ke");
   assert.equal(
     getCompanyBrand("MP Shah Hospital")?.logoPath,
@@ -42,12 +42,15 @@ test("user-provided company logos are available through curated aliases", () => 
   ] as const;
 
   for (const [name, asset] of logos) {
-    assert.equal(getCompanyBrand(name)?.logoPath, `/company-logos/${asset}.webp`, name);
+    const extension = name === "Safaricom" ? "svg" : "webp";
+    assert.equal(getCompanyBrand(name)?.logoPath, `/company-logos/${asset}.${extension}`, name);
   }
 });
 
 test("company brand logos use the configured official domain", () => {
-  assert.match(getCompanyBrandLogoUrl("safaricom.co.ke"), /safaricom\.co\.ke/);
+  const logoUrl = getCompanyBrandLogoUrl("safaricom.co.ke");
+  assert.ok(logoUrl);
+  assert.match(logoUrl, /safaricom\.co\.ke/);
   assert.equal(
     getCompanyBrandLogoUrl("safaricom.co.ke", "/company-logos/safaricom.webp"),
     "/company-logos/safaricom.webp",

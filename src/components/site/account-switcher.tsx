@@ -68,7 +68,7 @@ type Props = {
   };
   username: string | null;
   profilePhotoUrl: string | null;
-  premiumAccess?: boolean;
+  premiumAccess?: boolean | undefined;
 };
 
 function authErrorMessage(error: unknown) {
@@ -812,7 +812,7 @@ export function AccountSwitcher({
             <div aria-hidden="true" className="pointer-events-none relative h-36 w-60 max-w-full">
               <motion.div
                 className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-2xl"
-                animate={reduceMotion ? undefined : { scale: [1, 1.18, 1], opacity: [0.7, 1, 0.7] }}
+                {...(reduceMotion ? {} : { animate: { scale: [1, 1.18, 1], opacity: [0.7, 1, 0.7] } })}
                 transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
               />
               {accounts.slice(0, 3).map((account, index) => {
@@ -832,16 +832,14 @@ export function AccountSwitcher({
                             rotate: [0, 8, 0],
                           }
                     }
-                    transition={
-                      reduceMotion
-                        ? undefined
-                        : {
+                    {...(!reduceMotion
+                      ? { transition: {
                             duration: 2.8,
                             delay: index * 0.15,
                             repeat: Infinity,
                             ease: "easeInOut",
-                          }
-                    }
+                          } }
+                      : {})}
                     style={{ x: 0, y: 0 }}
                   >
                     <ProfileAvatar
@@ -859,7 +857,7 @@ export function AccountSwitcher({
               })}
               <motion.div
                 className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-primary/20 bg-background shadow-[0_18px_42px_-18px_rgba(0,0,0,0.35)]"
-                animate={reduceMotion ? undefined : { scale: [1, 1.08, 1], rotate: [0, 8, 0] }}
+                {...(reduceMotion ? {} : { animate: { scale: [1, 1.08, 1], rotate: [0, 8, 0] } })}
                 transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
                 style={{ width: 62, height: 62 }}
               >

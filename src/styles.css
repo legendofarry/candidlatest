@@ -1721,6 +1721,12 @@ header[data-split-chrome="true"] {
     );
   }
 
+  /* Keep the sign-in header out of the account-type step; component styles
+     otherwise outrank Tailwind's utility-level hidden class. */
+  .auth-screen .auth-mobile-heading.hidden {
+    display: none;
+  }
+
   .auth-screen .auth-mobile-heading::after {
     position: absolute;
     z-index: -1;
@@ -1847,9 +1853,10 @@ header[data-split-chrome="true"] {
   .auth-screen .auth-mobile-signal {
     position: relative;
     isolation: isolate;
-    display: block;
-    min-height: 9.5rem;
-    margin: 1.5rem 0 0;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: clamp(15rem, 34dvh, 30rem);
+    margin: 1.25rem 0 0;
     overflow: hidden;
     border-block: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
     background: color-mix(in oklab, var(--background) 94%, var(--primary) 6%);
@@ -2062,8 +2069,8 @@ header[data-split-chrome="true"] {
   }
 
   .auth-screen .auth-mobile-signal {
-    min-height: 6.5rem;
-    margin-top: 0.9rem;
+    min-height: clamp(12rem, 28dvh, 22rem);
+    margin-top: 0.75rem;
   }
 
   .auth-screen main > div > footer {

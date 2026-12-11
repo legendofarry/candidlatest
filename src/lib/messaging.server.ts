@@ -702,14 +702,14 @@ export async function isBlockedBetween(firstId: string, secondId: string) {
 
 async function readAllPairRecords(collection: string, field: string, ids: string[]) {
   const db = getFirestoreDb();
-  const records: Array<{ id: string; data: Record<string, any> }> = [];
+  const records: Array<{ id: string; data: Record<string, unknown> }> = [];
   let cursor: string | null = null;
   while (true) {
     let query = db.collection(collection).where(field, "in", ids).orderBy("__name__", "asc");
     if (cursor) query = query.startAfter(db.collection(collection).doc(cursor));
     const page = await query.limit(300).get();
     records.push(
-      ...page.docs.map((doc) => ({ id: doc.id, data: doc.data() as Record<string, any> })),
+      ...page.docs.map((doc) => ({ id: doc.id, data: doc.data() as Record<string, unknown> })),
     );
     const last = page.docs.at(-1);
     if (page.size < 300 || !last) break;

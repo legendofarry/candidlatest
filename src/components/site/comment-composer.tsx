@@ -110,6 +110,7 @@ export function CommentComposer({
       const timer = window.setTimeout(() => setSent(false), 1100);
       return () => window.clearTimeout(timer);
     }
+    return;
   }, [pending, value]);
 
   function focusEnd() {

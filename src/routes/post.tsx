@@ -409,7 +409,7 @@ function WorkplaceStoryComposer() {
     );
   }
 
-  if (account.data?.accountType === "company" && !isEditing) {
+  if (account?.accountType === "company" && !isEditing) {
     return (
       <main className="mx-auto min-h-[65dvh] max-w-2xl px-5 py-16 sm:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Company account</p>
@@ -657,7 +657,7 @@ function WorkplaceStoryComposer() {
                       key={step}
                       initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+                      {...(!reduceMotion ? { exit: { opacity: 0, y: -4 } } : {})}
                       transition={{ duration: reduceMotion ? 0 : 0.18 }}
                       aria-live="polite"
                     >
@@ -693,7 +693,7 @@ function WorkplaceStoryComposer() {
                         custom={stepDirection}
                         initial={reduceMotion ? false : { opacity: 0, x: stepDirection * 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        exit={reduceMotion ? undefined : { opacity: 0, x: stepDirection * -12 }}
+                        {...(!reduceMotion ? { exit: { opacity: 0, x: stepDirection * -12 } } : {})}
                         transition={
                           reduceMotion
                             ? { duration: 0 }
@@ -1172,7 +1172,7 @@ function WorkplaceStoryComposer() {
                               </li>
                             </ul>
 
-                            {account.data?.membership.tier === "premium" || account.data?.membership.tier === "gold" ? (
+                            {account?.membership.tier === "premium" || account?.membership.tier === "gold" ? (
                               <label className="flex cursor-pointer items-start gap-3 border-y border-border py-3 text-sm">
                                 <input type="checkbox" checked={shareToFeed} onChange={(event) => setShareToFeed(event.target.checked)} disabled={isEditing} className="mt-1 size-4 accent-primary" />
                                 <span><span className="block font-medium text-foreground">Also include this story in the main feed</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">When off, it remains on the company page and company community. Premium lets you choose where it appears.</span></span>

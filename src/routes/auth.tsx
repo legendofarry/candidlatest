@@ -99,9 +99,7 @@ function MobileAuthVisual() {
       ))}
 
       <div className="auth-mobile-signal__caption">
-        <span>KENYAN VOICES</span>
-        <span className="auth-mobile-signal__caption-dot" />
-        <span>PRIVATE BY DESIGN</span>
+        <span>KENYAN WORKPLACE SIGNALS</span>
       </div>
     </div>
   );
@@ -365,7 +363,6 @@ function AuthPage() {
                     <span className="auth-mobile-heading__mark"><Flame className="size-5 stroke-[2.2] text-primary" /></span>
                     <span>Candid<span className="text-primary">.</span></span>
                 </Link>
-                  <span className="auth-mobile-heading__privacy"><span />PRIVATE BY DESIGN</span>
                 </div>
                 <div className="auth-mobile-heading__copy mt-7 px-6">
                   <p className="auth-mobile-heading__eyebrow">

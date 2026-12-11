@@ -711,6 +711,7 @@ function CompanyCompareCard({
       )}
       <Link
         to="/compare"
+        search={{ companyId: undefined, compareWith: undefined }}
         className="mt-3 flex items-center justify-center gap-1 rounded-full py-2 text-sm font-semibold text-primary transition-colors hover:text-foreground xl:mt-2 xl:rounded-[0.3rem] xl:py-1.5 xl:text-xs"
       >
         See all <ChevronRight className="size-4" />

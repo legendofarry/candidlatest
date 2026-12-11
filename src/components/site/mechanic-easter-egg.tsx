@@ -106,7 +106,7 @@ export function MechanicEasterEgg({ open, onClose }: { open: boolean; onClose: (
     const cx = w / 2, cy = h / 2;
 
     // A barely perceptible disturbance comes before the full collapse.
-    let introRaf = requestAnimationFrame(() => {
+    const introRaf = requestAnimationFrame(() => {
       setPage({ transform: "rotate(2deg) scale(0.985)", filter: "blur(0.5px) brightness(1.05)" }, reduce ? 50 : 1400);
     });
     at(reduce ? 50 : 1400, () => setPage({ transform: "rotate(220deg) scale(0.02)", filter: "blur(14px) brightness(1.6)", opacity: "0" }, reduce ? 50 : 7200, "cubic-bezier(.65,0,.65,1)"));

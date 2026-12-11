@@ -354,7 +354,9 @@ export async function saveMyCompanyWorkHistory(
   }
   const db = getFirestoreDb();
   const profileSnap = await db.collection("profiles").doc(userId).get();
-  const profile = profileSnap.data() as ProfileRecord | undefined;
+  const profile = profileSnap.data() as
+    | (ProfileRecord & { company_account_status?: string; company_account_id?: string })
+    | undefined;
   if (profile?.account_type === "company" && companyIds.length > 0) {
     throw new Error("Company accounts cannot add employee work history.");
   }
@@ -1104,7 +1106,9 @@ export async function submitCompanyAccountApplication(input: {
 }) {
   const db = getFirestoreDb();
   const profileSnap = await db.collection("profiles").doc(input.userId).get();
-  const profile = profileSnap.data() as ProfileRecord | undefined;
+  const profile = profileSnap.data() as
+    | (ProfileRecord & { company_account_status?: string; company_account_id?: string })
+    | undefined;
   if (profile?.account_type !== "company") throw new Error("Choose a company account first.");
   if (profile.company_account_status === "verified" || profile.company_account_id) {
     throw new Error("This company account already has an approved page.");
@@ -1231,7 +1235,7 @@ export async function reviewCompanyAccountApplication(input: {
   const userId = String(applicationSnap.get("user_id") ?? "");
   const requestType = String(applicationSnap.get("request_type") ?? "claim_existing");
   let companyRef = companyId ? db.collection("companies").doc(companyId) : null;
-  let companySnap = companyRef ? await companyRef.get() : null;
+  const companySnap = companyRef ? await companyRef.get() : null;
   if (requestType !== "new_company" && (!companySnap?.exists || !companyRef)) throw new Error("The company page no longer exists.");
   if (input.decision === "approve" && companySnap?.get("claimed_by") && companySnap.get("claimed_by") !== userId) {
     throw new Error("Another account has already claimed this company page.");
@@ -1257,7 +1261,7 @@ export async function reviewCompanyAccountApplication(input: {
       slug,
       industry: String(applicationSnap.get("proposed_industry") ?? "") || null,
       county: String(applicationSnap.get("proposed_location") ?? "") || null,
-      website: String(applicationSnap.get("company_website") ?? "") || undefined,
+      website: String(applicationSnap.get("company_website") ?? "") || null,
       verified: false,
       is_public: false,
       created_at: new Date().toISOString(),
@@ -1269,7 +1273,9 @@ export async function reviewCompanyAccountApplication(input: {
   const batch = db.batch();
   batch.update(applicationRef, {
     status: input.decision === "approve" ? "approved" : "declined",
-    ...(input.decision === "approve" && requestType === "new_company" ? { company_id: companyId, company_name: company.name, company_slug: company.slug } : {}),
+    ...(input.decision === "approve" && requestType === "new_company" && company
+      ? { company_id: companyId, company_name: company.name, company_slug: company.slug }
+      : {}),
     review_note: input.note.trim().slice(0, 1000) || null,
     reviewed_by: input.actorId,
     reviewed_at: now,

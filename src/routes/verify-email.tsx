@@ -167,7 +167,7 @@ function VerifyEmailPage() {
     }
   }
 
-  async function useAnotherAccount() {
+  async function switchAccount() {
     await signOut(firebaseAuth);
     await navigate({ to: "/auth" });
   }
@@ -311,7 +311,7 @@ function VerifyEmailPage() {
 
             <button
               type="button"
-              onClick={() => void useAnotherAccount()}
+              onClick={() => void switchAccount()}
               className="mt-5 inline-flex w-fit items-center gap-2 text-xs text-white/45 transition-colors hover:text-white sm:mt-6 sm:text-sm"
             >
               <span>Sign out and use another account</span>

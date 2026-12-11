@@ -5,8 +5,11 @@
  */
 import { importPKCS8, SignJWT } from "jose";
 
+// These values mirror arbitrary Firestore document fields at the REST boundary.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Firestore documents have dynamic schemas.
 export type DocumentData = Record<string, any>;
 type Credentials = { projectId: string; clientEmail: string; privateKey: string };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Firestore's tagged value union is dynamically encoded.
 type FsValue = any;
 
 const IDENT = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
@@ -91,12 +94,14 @@ export class DocumentSnapshot {
   get exists() {
     return this.fields !== undefined;
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- callers narrow document schemas at the app boundary.
   data(): any {
     return this.fields ? { ...this.fields } : undefined;
   }
   get(field: string) {
     return field
       .split(".")
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Firestore field values are dynamically typed.
       .reduce<any>((acc, k) => (acc == null ? undefined : acc[k]), this.fields);
   }
 }
@@ -470,6 +475,7 @@ export class Firestore {
     };
     return json.access_token;
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- REST response schemas vary by endpoint.
   async request(path: string, init: RequestInit, allow404 = false): Promise<any> {
     const res = await fetch(`${this.base}${path}`, {
       ...init,

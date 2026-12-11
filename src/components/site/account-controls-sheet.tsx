@@ -29,7 +29,7 @@ export function Aurora({ still }: { still: boolean }) {
           "absolute -left-10 -top-16 size-56 rounded-full blur-3xl transition-colors duration-700",
           a,
         )}
-        animate={still ? undefined : { x: [0, 60, 0], y: [0, 24, 0], scale: [1, 1.15, 1] }}
+        {...(still ? {} : { animate: { x: [0, 60, 0], y: [0, 24, 0], scale: [1, 1.15, 1] } })}
         transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
@@ -37,7 +37,7 @@ export function Aurora({ still }: { still: boolean }) {
           "absolute -right-12 -top-8 size-60 rounded-full blur-3xl transition-colors duration-700",
           b,
         )}
-        animate={still ? undefined : { x: [0, -50, 0], y: [0, 36, 0], scale: [1.1, 1, 1.1] }}
+        {...(still ? {} : { animate: { x: [0, -50, 0], y: [0, 36, 0], scale: [1.1, 1, 1.1] } })}
         transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
       />
     </div>
@@ -99,7 +99,7 @@ function ActionRow({
       initial={still ? false : { opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...SPRING, delay: still ? 0 : 0.1 + index * 0.08 }}
-      whileTap={still ? undefined : { scale: 0.985 }}
+      {...(still ? {} : { whileTap: { scale: 0.985 } })}
       className="group relative flex w-full items-center gap-4 border-t border-border/60 px-6 py-5 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:bg-muted/60 disabled:opacity-60"
     >
       <span

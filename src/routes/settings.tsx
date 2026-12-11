@@ -287,11 +287,13 @@ function SettingsPage() {
                     className="shrink-0 rounded-xl"
                     disabled={claimingCandid}
                     onClick={() => {
+                      if (!user) return;
+                      const userId = user.uid;
                       setClaimingCandid(true);
                       void claimCandidAccount({ data: undefined })
                         .then(async () => {
                           await queryClient.invalidateQueries({
-                            queryKey: ["onboarding-state", user.uid],
+                            queryKey: ["onboarding-state", userId],
                           });
                           notify.success("This login is now the official @candid account.");
                         })

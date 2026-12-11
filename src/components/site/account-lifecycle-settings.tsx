@@ -35,13 +35,7 @@ export function AccountLifecycleSettings() {
       await changeLifecycle({ data: { action } });
       await queryClient.invalidateQueries({ queryKey: ["account-lifecycle", user?.uid] });
       await queryClient.invalidateQueries({ queryKey: ["onboarding-state", user?.uid] });
-      notify.success(
-        action === "delete"
-          ? "Account deletion scheduled. You have 48 hours to cancel."
-          : action === "deactivate"
-            ? "Your account is hidden. Reactivate it within 7 days to keep it."
-            : "Your account is active again.",
-      );
+      notify.success("Your account is active again.");
       setActionsOpen(false);
     } catch (error) {
       notify.error(

@@ -104,7 +104,7 @@ export function ProfileCoverPicker({
   editable = true,
   largeMobileText = false,
 }: {
-  coverUrl?: string | null;
+  coverUrl?: string | null | undefined;
   onSaved: (coverUrl: string) => void;
   editable?: boolean;
   largeMobileText?: boolean;
