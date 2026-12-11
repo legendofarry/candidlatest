@@ -55,7 +55,7 @@ function MobileAuthVisual() {
   ] as const;
 
   return (
-    <div aria-hidden="true" className="auth-mobile-signal lg:hidden">
+    <div aria-hidden="true" data-reduced-motion={reduceMotion ? "true" : "false"} className="auth-mobile-signal lg:hidden">
       <div className="auth-mobile-signal__grid" />
       <div className="auth-mobile-signal__track" />
       <motion.div
@@ -102,12 +102,6 @@ function MobileAuthVisual() {
         <span>KENYAN VOICES</span>
         <span className="auth-mobile-signal__caption-dot" />
         <span>PRIVATE BY DESIGN</span>
-      </div>
-
-      <div className="absolute inset-x-1 bottom-3 flex items-center justify-center gap-2.5 text-[9px] font-medium uppercase tracking-[0.2em] text-white/35">
-        <span>Kenyan voices</span>
-        <span className="size-1 rounded-full bg-[#c7ff00]/70" />
-        <span>Private by design</span>
       </div>
     </div>
   );
@@ -327,7 +321,7 @@ function AuthPage() {
   const choosingAccount = mode === "signup" && signupStep === "account";
 
   return (
-    <div className="auth-screen h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
+    <div className="auth-screen dark h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
       <div className="relative h-dvh w-full overflow-hidden bg-[#050505]">
         <div className="grid h-dvh min-h-0 w-full lg:grid-cols-2">
           <section className="relative hidden h-dvh min-h-0 overflow-hidden border-r border-white/10 bg-[#0b0d0b] lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-20">
@@ -363,7 +357,7 @@ function AuthPage() {
           <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain lg:justify-center">
             <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] ${choosingAccount ? "lg:max-w-none lg:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] lg:my-auto lg:min-h-0"}`}>
               <header className={`auth-mobile-heading mb-7 sm:mb-10 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
-                <div className="flex items-center justify-between px-6">
+                <div className="auth-mobile-heading__top flex items-center justify-between px-6">
                 <Link
                   to="/"
                     className="inline-flex items-center gap-2.5 font-display text-[1.65rem] font-bold tracking-tight text-foreground"
@@ -373,11 +367,11 @@ function AuthPage() {
                 </Link>
                   <span className="auth-mobile-heading__privacy"><span />PRIVATE BY DESIGN</span>
                 </div>
-                <div className="mt-7 px-6">
+                <div className="auth-mobile-heading__copy mt-7 px-6">
                   <p className="auth-mobile-heading__eyebrow">
                     <span />WORKPLACE INTELLIGENCE
                   </p>
-                  <h1 className="mt-2 max-w-[18ch] font-display text-[2.35rem] font-semibold leading-[1.02] tracking-[-0.035em] text-foreground">
+                  <h1 className="auth-mobile-heading__title mt-2 max-w-[18ch] font-display text-[2.35rem] font-semibold leading-[1.02] tracking-normal text-foreground">
                     Work, seen from the inside<span className="text-primary">.</span>
                   </h1>
                   <p className="mt-2 max-w-[34ch] text-sm leading-5 text-muted-foreground">
@@ -391,7 +385,7 @@ function AuthPage() {
                 <div
                   role="tablist"
                   aria-label="Choose sign in or account creation"
-                  className={`mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8 ${choosingAccount ? "hidden" : ""}`}
+                  className={`auth-mobile-mode mb-6 grid max-w-[680px] grid-cols-2 border-b border-white/15 sm:mb-8 ${choosingAccount ? "hidden" : ""}`}
                 >
                   {([
                     ["signin", "Sign in"],
@@ -405,7 +399,7 @@ function AuthPage() {
                       aria-selected={mode === tabMode}
                       aria-controls="auth-panel"
                       onClick={() => switchMode(tabMode)}
-                      className={`relative min-h-14 px-3 text-base font-medium transition-colors duration-200 ${mode === tabMode ? "text-[#c7ff00]" : "text-white/45 hover:text-white/80"}`}
+                      className={`auth-mobile-mode__tab relative min-h-14 px-3 text-base font-medium transition-colors duration-200 ${mode === tabMode ? "text-[#c7ff00]" : "text-white/45 hover:text-white/80"}`}
                     >
                       {mode === tabMode ? (
                         <motion.span
