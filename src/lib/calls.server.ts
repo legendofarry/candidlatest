@@ -24,6 +24,18 @@ function realtimeDatabaseUrl() {
   return url.replace(/\/$/, "");
 }
 
+function realtimeDatabaseRequestError(status: number) {
+  if (status === 404) {
+    return new Error(
+      "Voice and video calls need a Firebase Realtime Database. Ask an administrator to create it, deploy database.rules.json, and configure its URL.",
+    );
+  }
+  if (status === 401 || status === 403) {
+    return new Error("The Candid server does not have permission to use the Firebase Realtime Database.");
+  }
+  return new Error("Firebase could not update the call. Please try again.");
+}
+
 async function databaseRequest<T>(path: string, method: "GET" | "PUT" | "PATCH", body?: unknown): Promise<T> {
   const { accessToken } = await getFirebaseRealtimeDatabaseCredentials();
   const url = `${realtimeDatabaseUrl()}/${path.replace(/^\//, "")}.json?access_token=${encodeURIComponent(accessToken)}`;
@@ -32,7 +44,7 @@ async function databaseRequest<T>(path: string, method: "GET" | "PUT" | "PATCH",
     headers: { "content-type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
-  if (!response.ok) throw new Error("Firebase could not update the call. Please try again.");
+  if (!response.ok) throw realtimeDatabaseRequestError(response.status);
   return (await response.json()) as T;
 }
 
@@ -43,7 +55,7 @@ async function updateCallMeta(callId: string, mutate: (current: CallMeta | null)
     const { accessToken } = await getFirebaseRealtimeDatabaseCredentials();
     const url = `${realtimeDatabaseUrl()}/${path}.json?access_token=${encodeURIComponent(accessToken)}`;
     const read = await fetch(url, { headers: { "X-Firebase-ETag": "true" } });
-    if (!read.ok) throw new Error("Firebase could not read the call state.");
+    if (!read.ok) throw realtimeDatabaseRequestError(read.status);
     const etag = read.headers.get("ETag");
     const current = (await read.json()) as CallMeta | null;
     if (!etag) throw new Error("Firebase did not return a call-state version.");
@@ -55,7 +67,7 @@ async function updateCallMeta(callId: string, mutate: (current: CallMeta | null)
       body: JSON.stringify(next),
     });
     if (write.ok) return next;
-    if (write.status !== 412) throw new Error("Firebase could not update the call state.");
+    if (write.status !== 412) throw realtimeDatabaseRequestError(write.status);
   }
   throw new Error("The call changed at the same time. Please try again.");
 }

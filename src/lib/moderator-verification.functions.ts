@@ -27,7 +27,7 @@ export const getMyModeratorIdentityStatusAction = createServerFn({ method: "POST
 
 export const issueModeratorEvidenceUploadAction = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     slot: slotSchema,
     size: z.number().int().positive().max(8 * 1024 * 1024),
     mime_type: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -41,12 +41,12 @@ export const issueModeratorEvidenceUploadAction = createServerFn({ method: "POST
 
 export const discardModeratorEvidenceUploadAction = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ ticket_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ ticket_id: z.string().uuid() }).parse(input))
   .handler(({ data, context }) => discardModeratorEvidenceUpload(context.userId, data.ticket_id));
 
 export const submitModeratorIdentityEvidenceAction = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ receipts: z.array(receiptSchema).min(2).max(3) }).parse(input))
+  .validator((input: unknown) => z.object({ receipts: z.array(receiptSchema).min(2).max(3) }).parse(input))
   .handler(({ data, context }) => submitModeratorIdentityEvidence(context.userId, data.receipts));
 
 export const listPendingModeratorIdentityReviewsAction = createServerFn({ method: "POST" })
@@ -55,7 +55,7 @@ export const listPendingModeratorIdentityReviewsAction = createServerFn({ method
 
 export const reviewModeratorIdentityAction = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     user_id: z.string().min(1).max(160),
     decision: z.enum(["approve", "decline"]),
     note: z.string().max(1000).default(""),

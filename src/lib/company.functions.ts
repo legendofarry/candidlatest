@@ -32,7 +32,7 @@ const Metrics = z.object({
 });
 
 export const getCompanyIntel = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     try {
       return await buildCompanyIntel(data.company_id);
@@ -51,7 +51,7 @@ export const getCompanyIntel = createServerFn({ method: "GET" })
 
 /** Automatically finds the employer's real logo and brand colour; no member input needed. */
 export const getCompanyBrandInfo = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ company_id: z.string().min(1).max(120) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -66,24 +66,24 @@ export const getCompanyBrandInfo = createServerFn({ method: "GET" })
 
 export const getMyCompanyRating = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => readMyCompanyRating(data.company_id, context.userId));
 
 export const deleteMyCompanyRatingFn = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => deleteMyCompanyRating(data.company_id, context.userId));
 
 export const getMyCompanyRatingEligibility = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ company_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) =>
     userParticipatedWithCompany(context.userId, data.company_id),
   );
 
 export const rateCompanyFromQuestionnaire = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().min(1),
@@ -110,7 +110,7 @@ export const rateCompanyFromQuestionnaire = createServerFn({ method: "POST" })
 
 export const setCompanyLocation = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().min(1),

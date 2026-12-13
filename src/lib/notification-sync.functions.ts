@@ -5,7 +5,7 @@ import { requireFirebaseAuth } from "@/integrations/firebase/auth-middleware";
 /** Pulls the signed-in user's durable server notifications for local inbox merge. */
 export const syncMyNotifications = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().int().min(1).max(50).default(20),

@@ -4,7 +4,7 @@ import { requireFirebaseAuth } from "@/integrations/firebase/auth-middleware";
 
 export const switchMyMembership = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     tier: z.enum(["basic", "premium"]),
     requestId: z.string().uuid(),
     expectedVersion: z.number().int().nonnegative(),

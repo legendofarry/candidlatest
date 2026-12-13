@@ -17,7 +17,7 @@ export const getMyBilling = createServerFn({ method: "POST" })
 
 export const createMyPaymentRequest = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ tier: z.literal("premium"), renewal: z.boolean().default(false) }).parse(input))
+  .validator((input: unknown) => z.object({ tier: z.literal("premium"), renewal: z.boolean().default(false) }).parse(input))
   .handler(async ({ data, context }) => {
     const { createManualPaymentRequest } = await import("./billing.server");
     return createManualPaymentRequest(context.userId, data.tier, data.renewal);
@@ -25,7 +25,7 @@ export const createMyPaymentRequest = createServerFn({ method: "POST" })
 
 export const issueMyPaymentProofUpload = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     paymentId: z.string().uuid(),
     size: z.number().int().positive().max(5 * 1024 * 1024),
     mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -37,7 +37,7 @@ export const issueMyPaymentProofUpload = createServerFn({ method: "POST" })
 
 export const submitMyPayment = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     paymentId: z.string().uuid(),
     transactionCode: z.string().trim().max(12).nullable().optional(),
     payerPhone: z.string().trim().max(20).nullable().optional(),
@@ -63,7 +63,7 @@ export const submitMyPayment = createServerFn({ method: "POST" })
 
 export const saveMyPayerProfile = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     provider: z.enum(["mpesa", "airtel"]),
     phone: z.string().trim().min(1).max(20),
     accountName: z.string().trim().min(1).max(80),
@@ -75,7 +75,7 @@ export const saveMyPayerProfile = createServerFn({ method: "POST" })
 
 export const cancelMyPaymentRequest = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ paymentId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ paymentId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { cancelManualPaymentRequest } = await import("./billing.server");
     return cancelManualPaymentRequest(context.userId, data.paymentId);

@@ -37,7 +37,7 @@ const FeedInput = z.object({
 
 export const listStories = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) => FeedInput.parse(input ?? {}))
+  .validator((input: unknown) => FeedInput.parse(input ?? {}))
   .handler(async ({ data, context }) => {
     try {
       if (data.sort === "new") {
@@ -88,7 +88,7 @@ export const listStories = createServerFn({ method: "GET" })
 
 export const listStoryPage = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().min(1).max(50).default(20),
@@ -149,7 +149,7 @@ export const listCompanyScores = createServerFn({ method: "GET" }).handler(async
 });
 
 export const getCompany = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     try {
       return await getCompanyView(data.slug);
@@ -162,7 +162,7 @@ export const getCompany = createServerFn({ method: "GET" })
 
 export const getStory = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     try {
       return await getStoryView(data.id, context.userId);
@@ -175,7 +175,7 @@ export const getStory = createServerFn({ method: "GET" })
 
 export const getStoryComments = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         id: z.string().uuid(),
@@ -189,7 +189,7 @@ export const getStoryComments = createServerFn({ method: "GET" })
 
 export const getStoryCommentContext = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ story_id: z.string().uuid(), comment_id: z.string().uuid() }).parse(input),
   )
   .handler(async ({ data, context }) =>
@@ -247,7 +247,7 @@ export const getSalaryCompanies = createServerFn({ method: "GET" }).handler(asyn
 });
 
 export const getCompanySalaries = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ slug: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     try {
       const { buildCompanySalaryDetail } = await import("./firebase-data.server");
@@ -261,7 +261,7 @@ export const getCompanySalaries = createServerFn({ method: "GET" })
 
 export const searchAll = createServerFn({ method: "GET" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ q: z.string().max(120).default("") }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {

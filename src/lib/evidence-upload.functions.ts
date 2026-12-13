@@ -12,7 +12,7 @@ const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024;
 
 export const issueEmploymentEvidenceUpload = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         size: z.number().int().positive().max(MAX_EVIDENCE_BYTES),
@@ -66,7 +66,7 @@ export const issueEmploymentEvidenceUpload = createServerFn({ method: "POST" })
 
 export const discardEmploymentEvidenceUpload = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ ticketId: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ ticketId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = context.db ?? getFirestoreDb();
     const ticketRef = db.collection("employment_evidence_uploads").doc(data.ticketId);

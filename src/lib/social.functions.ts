@@ -17,7 +17,7 @@ export const getMyFeedPreferences = createServerFn({ method: "GET" })
 
 export const updateFeedPreference = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({
+  .validator((input: unknown) => z.object({
     kind: z.enum(["story", "author", "company"]),
     target_id: z.string().min(1).max(200),
     hidden: z.boolean(),
@@ -29,7 +29,7 @@ export const updateFeedPreference = createServerFn({ method: "POST" })
 
 export const followAccount = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
     const { toggleAccountFollow } = await import("./social.server");
     return toggleAccountFollow(context.userId, data.user_id);
@@ -38,7 +38,7 @@ export const followAccount = createServerFn({ method: "POST" })
 /** Small on-demand relationship lookup for contextual follow/block menus. */
 export const getAccountRelationship = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
     const db = getFirestoreDb();
     const [followsTarget, targetFollowsViewer, block] = await Promise.all([
@@ -61,7 +61,7 @@ export const getAccountRelationship = createServerFn({ method: "POST" })
 
 export const getFollowStats = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ user_id: z.string().min(1).nullable().default(null) }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -77,7 +77,7 @@ export const getFollowStats = createServerFn({ method: "POST" })
 
 export const likeStory = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { toggleStoryLike } = await import("./social.server");
     return toggleStoryLike(data.story_id, context.userId);
@@ -85,7 +85,7 @@ export const likeStory = createServerFn({ method: "POST" })
 
 export const followStory = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { toggleStoryFollow } = await import("./social.server");
     return toggleStoryFollow(data.story_id, context.userId);
@@ -93,7 +93,7 @@ export const followStory = createServerFn({ method: "POST" })
 
 export const saveStory = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { toggleStorySave } = await import("./social.server");
     return toggleStorySave(data.story_id, context.userId);
@@ -101,7 +101,7 @@ export const saveStory = createServerFn({ method: "POST" })
 
 export const toggleMyProfileStoryPin = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { toggleProfileStoryPin } = await import("./social.server");
     return toggleProfileStoryPin(data.story_id, context.userId);
@@ -109,7 +109,7 @@ export const toggleMyProfileStoryPin = createServerFn({ method: "POST" })
 
 export const getSavedCommunityPosts = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().min(1).max(50).default(20),
@@ -124,7 +124,7 @@ export const getSavedCommunityPosts = createServerFn({ method: "POST" })
 
 export const getStoryEngagement = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { readStoryEngagement } = await import("./social.server");
     return readStoryEngagement(data.story_id, context.userId);
@@ -132,7 +132,7 @@ export const getStoryEngagement = createServerFn({ method: "POST" })
 
 export const getFollowedStories = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().min(1).max(50).default(20),
@@ -147,7 +147,7 @@ export const getFollowedStories = createServerFn({ method: "POST" })
 
 export const getStoryCatchUp = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { buildStoryCatchUp } = await import("./social.server");
     return buildStoryCatchUp(data.story_id, context.userId);
@@ -155,7 +155,7 @@ export const getStoryCatchUp = createServerFn({ method: "POST" })
 
 export const markStoryCaughtUp = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator(storyInput)
+  .validator(storyInput)
   .handler(async ({ data, context }) => {
     const { markStorySeen } = await import("./social.server");
     return markStorySeen(data.story_id, context.userId);
@@ -163,7 +163,7 @@ export const markStoryCaughtUp = createServerFn({ method: "POST" })
 
 export const getMyContributions = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().min(1).max(30).default(20),

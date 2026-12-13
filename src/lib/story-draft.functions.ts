@@ -19,7 +19,7 @@ const storyFieldInputSchema = z.object({
 
 export const generateStoryField = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => storyFieldInputSchema.parse(input))
+  .validator((input: unknown) => storyFieldInputSchema.parse(input))
   .handler(async ({ data, context }) => {
     try {
       await consumeMembershipQuota(context.userId, "story_drafts", 5, "day");

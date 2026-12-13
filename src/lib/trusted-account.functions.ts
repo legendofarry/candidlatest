@@ -14,7 +14,7 @@ const deviceIdSchema = z.string().uuid();
 
 export const registerTrustedAccountDevice = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         deviceId: deviceIdSchema,
@@ -41,7 +41,7 @@ export const registerTrustedAccountDevice = createServerFn({ method: "POST" })
 
 export const createTrustedAccountSwitchChallenge = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         targetUid: z.string().min(1).max(128),
@@ -90,7 +90,7 @@ export const createTrustedAccountSwitchChallenge = createServerFn({ method: "POS
 
 export const completeTrustedAccountSwitch = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         targetUid: z.string().min(1).max(128),

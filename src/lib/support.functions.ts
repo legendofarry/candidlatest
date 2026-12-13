@@ -10,7 +10,7 @@ const ticketSchema = z.object({
 });
 
 export const createSupportTicket = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => ticketSchema.parse(input))
+  .validator((input: unknown) => ticketSchema.parse(input))
   .handler(async ({ data }) => {
     const { createTicket } = await import("./support.server");
     return createTicket(data);
@@ -25,7 +25,7 @@ export const getSupportConversation = createServerFn({ method: "POST" })
 
 export const sendSupportMessage = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ body: z.string().trim().min(1).max(4000) }).parse(input),
   )
   .handler(async ({ data, context }) => {

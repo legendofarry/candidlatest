@@ -18,7 +18,7 @@ const positionSchema = z.object({
 /** Stories and employers around a position. Open to signed-out visitors, like the main feed. */
 export const getNearMeFeed = createServerFn({ method: "POST" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) => positionSchema.parse(input))
+  .validator((input: unknown) => positionSchema.parse(input))
   .handler(async ({ context, data }) => readNearMeFeed({ ...data, viewerId: context.userId }));
 
 /** Stories from accounts the viewer follows. */
@@ -35,7 +35,7 @@ export const getMyNearMe = createServerFn({ method: "POST" })
 /** Turn "people nearby" on or off. Turning it on stores only a coarse area, never exact coordinates. */
 export const setMyNearMePeople = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         enabled: z.boolean(),
@@ -53,5 +53,5 @@ export const setMyNearMePeople = createServerFn({ method: "POST" })
 
 export const getNearbyPeople = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => positionSchema.parse(input))
+  .validator((input: unknown) => positionSchema.parse(input))
   .handler(async ({ context, data }) => readNearbyPeople(context.userId, data));

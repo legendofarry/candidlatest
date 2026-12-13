@@ -4,7 +4,7 @@ import { optionalFirebaseAuth, requireFirebaseAuth } from "@/integrations/fireba
 
 export const getConversations = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         limit: z.number().int().min(1).max(50).default(20),
@@ -20,7 +20,7 @@ export const getConversations = createServerFn({ method: "POST" })
 
 export const updateConversationPreference = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         conversation_id: z.string().min(1),
@@ -51,7 +51,7 @@ export const getUnreadMessages = createServerFn({ method: "POST" })
 
 export const startConversation = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
     const { openConversation } = await import("./messaging.server");
     return openConversation(context.userId, data.user_id);
@@ -59,7 +59,7 @@ export const startConversation = createServerFn({ method: "POST" })
 
 export const startConversationByUsername = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ username: z.string().trim().min(3).max(21) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -69,7 +69,7 @@ export const startConversationByUsername = createServerFn({ method: "POST" })
 
 export const getConversation = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         conversation_id: z.string().min(1),
@@ -90,7 +90,7 @@ export const getConversation = createServerFn({ method: "POST" })
 
 export const postMessage = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         conversation_id: z.string().min(1),
@@ -126,7 +126,7 @@ export const postMessage = createServerFn({ method: "POST" })
 
 export const deleteChatMessage = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ message_id: z.string().min(1).max(180) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -136,7 +136,7 @@ export const deleteChatMessage = createServerFn({ method: "POST" })
 
 export const issueChatImageUpload = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         conversation_id: z.string().min(1),
@@ -161,7 +161,7 @@ export const issueChatImageUpload = createServerFn({ method: "POST" })
 
 export const discardChatImageUpload = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ ticket_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ ticket_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { discardChatImageUpload: discard } = await import("./messaging.server");
     return discard(context.userId, data.ticket_id);
@@ -169,7 +169,7 @@ export const discardChatImageUpload = createServerFn({ method: "POST" })
 
 export const reactToMessage = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         message_id: z.string().min(1),
@@ -198,7 +198,7 @@ export const getPrivacySettings = createServerFn({ method: "POST" })
 
 export const updatePrivacySettings = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         who_can_message: z.enum(["everyone", "followers", "nobody"]).optional(),
@@ -226,7 +226,7 @@ export const updatePrivacySettings = createServerFn({ method: "POST" })
 
 export const updateMessageTheme = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         theme: z.enum(["default", "midnight", "forest", "ocean", "sunset"]),
@@ -254,7 +254,7 @@ export const getChatPreferences = createServerFn({ method: "POST" })
 
 export const saveChatPreferences = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ data: z.string().min(2).max(30_000), updated_at: z.number().int().min(0) })
       .parse(input),
@@ -266,7 +266,7 @@ export const saveChatPreferences = createServerFn({ method: "POST" })
 
 export const getConversationPreferences = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ conversation_id: z.string().min(1).max(200) }).parse(input),
   )
   .handler(async ({ context, data }) => {
@@ -276,7 +276,7 @@ export const getConversationPreferences = createServerFn({ method: "POST" })
 
 export const updateMyProfileBio = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ bio: z.string().trim().max(500) }).parse(input))
+  .validator((input: unknown) => z.object({ bio: z.string().trim().max(500) }).parse(input))
   .handler(async ({ data, context }) => {
     const { saveProfileBio } = await import("./messaging.server");
     return saveProfileBio(context.userId, data.bio);
@@ -291,7 +291,7 @@ export const getFollowRequests = createServerFn({ method: "POST" })
 
 export const respondToFollowRequest = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ follow_id: z.string().min(1), approve: z.boolean() }).parse(input),
   )
   .handler(async ({ context, data }) => {
@@ -301,7 +301,7 @@ export const respondToFollowRequest = createServerFn({ method: "POST" })
 
 export const toggleBlockAccount = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ user_id: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
     const { toggleBlock } = await import("./messaging.server");
     return toggleBlock(context.userId, data.user_id);
@@ -309,7 +309,7 @@ export const toggleBlockAccount = createServerFn({ method: "POST" })
 
 export const getPublicProfile = createServerFn({ method: "POST" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ username: z.string().min(1) }).parse(input))
+  .validator((input: unknown) => z.object({ username: z.string().min(1) }).parse(input))
   .handler(async ({ data, context }) => {
     const { readPublicProfile } = await import("./messaging.server");
     return readPublicProfile(data.username, context.userId);
@@ -317,7 +317,7 @@ export const getPublicProfile = createServerFn({ method: "POST" })
 
 export const getAccountProfileAvatars = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ usernames: z.array(z.string().trim().min(1).max(32)).max(50) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -327,7 +327,7 @@ export const getAccountProfileAvatars = createServerFn({ method: "POST" })
 
 export const getPublicProfileStories = createServerFn({ method: "POST" })
   .middleware([optionalFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         username: z.string().trim().min(1).max(32),
@@ -342,7 +342,7 @@ export const getPublicProfileStories = createServerFn({ method: "POST" })
 
 export const getPublicProfileFollowers = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         username: z.string().trim().min(1).max(32),
@@ -357,7 +357,7 @@ export const getPublicProfileFollowers = createServerFn({ method: "POST" })
 
 export const getPublicProfileConnections = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         username: z.string().trim().min(1).max(32),
@@ -374,7 +374,7 @@ export const getPublicProfileConnections = createServerFn({ method: "POST" })
 /** Small, authenticated lookup used by the @mention picker. */
 export const getMentionSuggestions = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ query: z.string().trim().toLowerCase().min(2).max(20) }).parse(input),
   )
   .handler(async ({ data, context }) => {

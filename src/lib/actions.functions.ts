@@ -55,7 +55,7 @@ function validateEmployerName(value: string) {
 /** Ensures the signed-in user has a public-facing profile handle. */
 export const ensureProfile = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ county: z.string().max(60).nullable().default(null) }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -77,7 +77,7 @@ export const ensureProfile = createServerFn({ method: "POST" })
 
 export const findOrCreateCompany = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         name: z.string().min(2).max(120),
@@ -241,7 +241,7 @@ export const findOrCreateCompany = createServerFn({ method: "POST" })
 
 export const createStory = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().uuid(),
@@ -532,7 +532,7 @@ export const createStory = createServerFn({ method: "POST" })
 
 export const getStoryForEdit = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ story_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ story_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const story = await queryFirst<StoryRecord>("stories", "id", data.story_id);
     if (!story || story.author_id !== context.userId) {
@@ -560,7 +560,7 @@ export const getStoryForEdit = createServerFn({ method: "POST" })
 
 export const updateStory = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         story_id: z.string().uuid(),
@@ -690,7 +690,7 @@ export const updateStory = createServerFn({ method: "POST" })
 /** Removes a member's story from public and company views while retaining its moderation record. */
 export const deleteStory = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) => z.object({ story_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ story_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = context.db ?? getFirestoreDb();
     const ref = db.collection("stories").doc(data.story_id);
@@ -725,7 +725,7 @@ export const deleteStory = createServerFn({ method: "POST" })
 
 export const castVote = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ story_id: z.string().uuid(), kind: z.enum(["up", "metoo"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -769,7 +769,7 @@ export const castVote = createServerFn({ method: "POST" })
 
 export const addComment = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         story_id: z.string().uuid(),
@@ -938,7 +938,7 @@ export const addComment = createServerFn({ method: "POST" })
 /** Toggles a like on a comment or reply. */
 export const likeComment = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) => z.object({ comment_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ comment_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = context.db ?? getFirestoreDb();
     const likeRef = db.collection("comment_likes").doc(`${data.comment_id}:${context.userId}`);
@@ -999,7 +999,7 @@ export const likeComment = createServerFn({ method: "POST" })
 
 export const editComment = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ comment_id: z.string().uuid(), body: z.string().trim().min(2).max(2000) })
       .parse(input),
@@ -1026,7 +1026,7 @@ export const editComment = createServerFn({ method: "POST" })
 
 export const deleteComment = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) => z.object({ comment_id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ comment_id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const db = context.db ?? getFirestoreDb();
     const ref = db.collection("comments").doc(data.comment_id);
@@ -1063,7 +1063,7 @@ export const deleteComment = createServerFn({ method: "POST" })
 
 export const updateStoryLocation = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         story_id: z.string().uuid(),
@@ -1098,7 +1098,7 @@ export const updateStoryLocation = createServerFn({ method: "POST" })
 /** What the signed-in user has already done on this story (likes, votes, reports). */
 export const getMyEngagement = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         story_id: z.string().uuid(),
@@ -1157,7 +1157,7 @@ export const getMyEngagement = createServerFn({ method: "POST" })
 
 export const submitReport = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         target_type: z.enum(["story", "comment"]),
@@ -1197,7 +1197,7 @@ export const submitReport = createServerFn({ method: "POST" })
 
 export const rateCompany = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().uuid(),
@@ -1232,7 +1232,7 @@ export const rateCompany = createServerFn({ method: "POST" })
 
 export const submitSalary = createServerFn({ method: "POST" })
   .middleware([requireCommunityContributionAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().uuid(),

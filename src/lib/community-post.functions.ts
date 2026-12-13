@@ -42,7 +42,7 @@ async function assertCandidAccount(userId: string) {
 
 export const issueCommunityPostUpload = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         size: z.number().int().positive().max(MAX_VIDEO_BYTES),
@@ -93,7 +93,7 @@ export const issueCommunityPostUpload = createServerFn({ method: "POST" })
 
 export const createCommunityPost = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         body: z.string().trim().max(5000).default(""),

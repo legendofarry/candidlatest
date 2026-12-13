@@ -90,7 +90,7 @@ export const getOnboardingState = createServerFn({ method: "POST" })
 
 export const checkUsername = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ username: z.string().max(40) }).parse(input))
+  .validator((input: unknown) => z.object({ username: z.string().max(40) }).parse(input))
   .handler(async ({ data, context }) => {
     const { checkUsernameAvailability } = await import("./onboarding.server");
     return checkUsernameAvailability(data.username, context.userId);
@@ -98,7 +98,7 @@ export const checkUsername = createServerFn({ method: "POST" })
 
 export const getUsernameSuggestions = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         seed: z.string().max(40).default("candid"),
@@ -112,7 +112,7 @@ export const getUsernameSuggestions = createServerFn({ method: "POST" })
 
 export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         username: z.string().max(40),
@@ -143,7 +143,7 @@ export const claimOfficialCandidAccount = createServerFn({ method: "POST" })
 
 export const saveMyProfilePhoto = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         photoUrl: z.string().min(1).max(2048),
@@ -158,7 +158,7 @@ export const saveMyProfilePhoto = createServerFn({ method: "POST" })
 
 export const updateMyUsername = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) => z.object({ username: z.string().max(40) }).parse(input))
+  .validator((input: unknown) => z.object({ username: z.string().max(40) }).parse(input))
   .handler(async ({ data, context }) => {
     const { changeUsername } = await import("./onboarding.server");
     return changeUsername(context.userId, data.username);
@@ -170,7 +170,7 @@ export const updateMyUsername = createServerFn({ method: "POST" })
  */
 export const declareAccountType = createServerFn({ method: "POST" })
   .middleware([requireOnboardingFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ accountType: z.enum(["individual", "company"]) }).parse(input),
   )
   .handler(async ({ data, context }) => {

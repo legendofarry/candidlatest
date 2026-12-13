@@ -13,14 +13,14 @@ export const getMyCompanyWatches = createServerFn({ method: "POST" })
 
 export const getCompanyWatchStatus = createServerFn({ method: "POST" })
   .middleware([requireFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ company_id: z.string().min(1).max(180) }).parse(input),
   )
   .handler(async ({ context, data }) => getCompanyWatch(context.userId, data.company_id));
 
 export const updateCompanyWatch = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         company_id: z.string().min(1).max(180),

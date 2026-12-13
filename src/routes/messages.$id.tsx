@@ -13,9 +13,11 @@ import {
   Download,
   ImagePlus,
   Loader2,
+  Phone,
   Send,
   Smile,
   Trash2,
+  Video,
   X,
 } from "lucide-react";
 import type { ConversationView } from "@/lib/messaging.server";
@@ -46,6 +48,7 @@ import {
 } from "@/lib/message-appearance";
 import { ChatWallpaper } from "@/components/site/chat-wallpaper";
 import { ChatForwardDialog } from "@/components/site/chat-forward-dialog";
+import { requestConversationCall } from "@/components/site/call-center";
 import { QuickEmojiReactions } from "@/components/site/quick-emoji-reactions";
 import { appendEmoji } from "@/lib/composer-utils";
 import { onValue, ref } from "firebase/database";
@@ -803,6 +806,30 @@ export function MessagesThread({ id, inSidebar = false }: { id: string; inSideba
                 </span>
               </span>
             </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Start voice call"
+              title="Voice call"
+              disabled={!partner}
+              onClick={() => requestConversationCall(id, "audio")}
+              className="size-10 shrink-0 rounded-full text-current hover:bg-black/5 hover:text-current"
+            >
+              <Phone className="size-5" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Start video call"
+              title="Video call"
+              disabled={!partner}
+              onClick={() => requestConversationCall(id, "video")}
+              className="size-10 shrink-0 rounded-full text-current hover:bg-black/5 hover:text-current"
+            >
+              <Video className="size-5" />
+            </Button>
             <MessageAppearanceSettings
               chat={{
                 conversationId: id,

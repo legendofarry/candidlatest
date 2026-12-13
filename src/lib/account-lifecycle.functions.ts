@@ -11,7 +11,7 @@ export const getMyAccountLifecycle = createServerFn({ method: "POST" })
 
 export const changeMyAccountLifecycle = createServerFn({ method: "POST" })
   .middleware([requireAccountLifecycleAuth])
-  .inputValidator((input: unknown) => z.object({ action: z.enum(["delete", "deactivate", "reactivate"]) }).parse(input))
+  .validator((input: unknown) => z.object({ action: z.enum(["delete", "deactivate", "reactivate"]) }).parse(input))
   .handler(async ({ context, data }) => {
     const { changeAccountLifecycle } = await import("./account-lifecycle.server");
     return changeAccountLifecycle(context.userId, data.action);
