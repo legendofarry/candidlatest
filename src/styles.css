@@ -81,6 +81,13 @@
 }
 
 @media (max-width: 767px) {
+  /* Mobile browsers use overlay scrollbars; don't apply Radix's scrollbar
+     compensation while a dialog or sheet is open, which shifts the page. */
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+  }
+
   * {
     scrollbar-width: none;
   }

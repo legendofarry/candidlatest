@@ -1202,7 +1202,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               : /^\/(companies|stories|u)\/[^/]+/.test(pathname)
                 ? "pt-0 md:pt-6"
                 : pathname === "/"
-                  ? "pt-6 xl:pt-8"
+                  ? "pt-0 xl:pt-8"
                   : "pt-6",
             !fullscreenRoute &&
               pathname !== "/support" &&

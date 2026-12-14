@@ -287,7 +287,7 @@ function FeedPage() {
     );
 
   return (
-      <div className={`grid gap-8 ${activeDiscussion ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px]"} xl:gap-[17px] xl:pr-8`}>
+      <div className={`grid gap-8 px-3 sm:px-0 ${activeDiscussion ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px]"} xl:gap-[17px] xl:pr-8`}>
       <div className="min-w-0 space-y-5 md:space-y-8 xl:text-sm">
       <div className="grid gap-4">
         <section className="mesh-hero animate-fade relative overflow-hidden rounded-3xl border border-border p-4 sm:p-6 md:p-12 lg:min-h-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none">
