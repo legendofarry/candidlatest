@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FormEvent, useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { Lottie } from "lottie-react";
+import forgotPasswordAnimationUrl from "@/assets/forgot-password-animation.json?url";
 import { ArrowLeft, ArrowRight, Flame, Loader2, MailCheck } from "lucide-react";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { Button } from "@/components/ui/button";
@@ -29,6 +32,7 @@ function resetError(error: unknown) {
 }
 
 function ForgotPasswordPage() {
+  const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [emailStatus, setEmailStatus] = useState<"checking" | "ready" | "missing">("checking");
   const [busy, setBusy] = useState(false);
@@ -72,8 +76,8 @@ function ForgotPasswordPage() {
 
   return (
     <div className="auth-screen h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
-      <div className="grid h-dvh w-full lg:grid-cols-2">
-        <section className="relative hidden overflow-hidden border-r border-white/10 bg-[#0b0d0b] lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-20">
+      <div className="grid h-dvh w-full xl:grid-cols-2">
+        <section className="relative hidden overflow-hidden border-r border-white/10 bg-[#0b0d0b] xl:flex xl:flex-col xl:justify-between xl:p-20">
           <div className="relative z-10 flex items-center gap-3 font-display text-[1.65rem] font-bold tracking-tight">
             <Flame className="size-9 stroke-[2.2] text-[#c7ff00]" />
             <span>Candid<span className="text-[#c7ff00]">.</span></span>
@@ -88,8 +92,8 @@ function ForgotPasswordPage() {
           <div className="pointer-events-none absolute -bottom-24 -right-20 size-80 rounded-full border border-[#c7ff00]/15 bg-[#c7ff00]/[0.03]" aria-hidden="true" />
         </section>
 
-        <main className="flex h-dvh flex-col px-6 py-5 sm:px-10 sm:py-8 lg:justify-center lg:px-14 lg:py-12 xl:px-20">
-          <header className="-mx-6 -mt-5 mb-8 flex w-[calc(100%+3rem)] shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0b0d0b]/80 px-4 py-3.5 backdrop-blur-xl sm:-mx-10 sm:-mt-8 sm:mb-10 sm:w-[calc(100%+5rem)] sm:px-8 lg:hidden">
+        <main className="flex h-dvh flex-col px-6 py-5 sm:px-10 sm:py-8 md:grid md:grid-cols-[minmax(0,1fr)_minmax(16rem,0.9fr)] md:grid-rows-[auto_minmax(0,1fr)] md:gap-x-8 xl:flex xl:grid-cols-1 xl:grid-rows-1 xl:gap-0 xl:justify-center xl:px-20 xl:py-12">
+          <header className="-mx-6 -mt-5 mb-8 flex w-[calc(100%+3rem)] shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0b0d0b]/80 px-4 py-3.5 backdrop-blur-xl sm:-mx-10 sm:-mt-8 sm:mb-10 sm:w-[calc(100%+5rem)] sm:px-8 md:col-span-2 md:row-start-1 md:mb-4 xl:hidden">
             <Link
               to="/"
               aria-label="Candid home"
@@ -106,8 +110,8 @@ function ForgotPasswordPage() {
               <span>Sign in</span>
             </Link>
           </header>
-          <div className="mx-auto w-full max-w-[620px] animate-rise">
-            <div className="mb-12 hidden items-center justify-between lg:flex">
+          <div className="mx-auto w-full max-w-[620px] animate-rise md:col-start-1 md:row-start-2 md:my-auto md:max-w-none xl:col-auto xl:row-auto xl:max-w-[620px]">
+            <div className="mb-12 hidden items-center justify-between xl:flex">
               <Link to="/auth" className="inline-flex items-center gap-2 text-sm font-medium text-white/55 transition-colors hover:text-white">
                 <ArrowLeft className="size-4" /> Back to sign in
               </Link>
@@ -177,6 +181,18 @@ function ForgotPasswordPage() {
                 </Button>
               </form>
             )}
+          </div>
+          <div
+            aria-hidden="true"
+            className="relative mx-[-1.5rem] mt-2 flex min-h-[14rem] flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_65%,rgba(199,255,0,0.09),transparent_66%)] sm:mx-[-2.5rem] md:col-start-2 md:row-start-2 md:mx-0 md:my-auto md:mt-0 md:aspect-[13/9] md:min-h-0 md:max-h-[42vh] md:w-full md:flex-none xl:hidden"
+          >
+            <div className="absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-[#c7ff00]/20 to-transparent" />
+            <Lottie
+              src={forgotPasswordAnimationUrl}
+              autoplay={!reduceMotion}
+              loop={!reduceMotion}
+              className="relative z-10 h-full w-full max-w-[30rem]"
+            />
           </div>
         </main>
       </div>

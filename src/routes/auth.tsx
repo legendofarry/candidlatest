@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { Lottie } from "lottie-react";
+import authMobileAnimationUrl from "@/assets/auth-mobile-animation.json?url";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -8,7 +10,7 @@ import {
   sendEmailVerification,
 } from "firebase/auth";
 import { notify as toast } from "@/lib/notifications-store";
-import { ArrowLeft, ArrowRight, Building2, Check, Eye, EyeOff, Flame, Loader2, MessageSquareText, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Check, Eye, EyeOff, Flame, Loader2, UserRound } from "lucide-react";
 import { firebaseAuth } from "@/integrations/firebase/client";
 import { AUTH_EMAIL_SESSION_KEY } from "@/lib/auth-email";
 import { Button } from "@/components/ui/button";
@@ -48,59 +50,15 @@ export const Route = createFileRoute("/auth")({
 
 function MobileAuthVisual() {
   const reduceMotion = useReducedMotion();
-  const channels = [
-    { title: "First-hand stories", detail: "from people who were there", Icon: MessageSquareText },
-    { title: "Employer signals", detail: "beyond the job description", Icon: Building2 },
-    { title: "Real pay ranges", detail: "grounded in contributions", Icon: ShieldCheck },
-  ] as const;
 
   return (
-    <div aria-hidden="true" data-reduced-motion={reduceMotion ? "true" : "false"} className="auth-mobile-signal lg:hidden">
-      <div className="auth-mobile-signal__grid" />
-      <div className="auth-mobile-signal__track" />
-      <motion.div
-        className="auth-mobile-signal__beam"
-        {...(reduceMotion
-          ? { initial: false }
-          : {
-              animate: { opacity: [0.2, 0.85, 0.2], scaleY: [0.72, 1, 0.72] },
-              transition: { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const },
-            })}
+    <div aria-hidden="true" className="auth-mobile-signal xl:hidden">
+      <Lottie
+        src={authMobileAnimationUrl}
+        autoplay={!reduceMotion}
+        loop={!reduceMotion}
+        className="auth-mobile-signal__animation"
       />
-      <div className="auth-mobile-signal__reticle" />
-      {channels.map(({ title, detail, Icon }, index) => (
-        <motion.div
-          key={title}
-          className={`auth-mobile-signal__packet auth-mobile-signal__packet--${index + 1}`}
-          {...(reduceMotion
-            ? { initial: false }
-            : {
-                initial: { x: -560, opacity: 0, scale: 0.94 },
-                animate: {
-                  x: [-560, -300, 0, 300, 560],
-                  opacity: [0, 0.68, 1, 0.68, 0],
-                  scale: [0.94, 1, 1, 1, 0.94],
-                },
-                transition: {
-                  duration: 8.4,
-                  delay: index * 2.8,
-                  repeat: Infinity,
-                  ease: "linear" as const,
-                },
-              })}
-        >
-          <span className="auth-mobile-signal__icon"><Icon className="size-4" /></span>
-          <span className="auth-mobile-signal__copy">
-            <span className="auth-mobile-signal__title">{title}</span>
-            <span className="auth-mobile-signal__detail">{detail}</span>
-          </span>
-          <span className="auth-mobile-signal__indicator" />
-        </motion.div>
-      ))}
-
-      <div className="auth-mobile-signal__caption">
-        <span>KENYAN WORKPLACE SIGNALS</span>
-      </div>
     </div>
   );
 }
@@ -319,10 +277,10 @@ function AuthPage() {
   const choosingAccount = mode === "signup" && signupStep === "account";
 
   return (
-    <div className="auth-screen dark h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
+    <div className="auth-screen auth-account-screen dark h-dvh w-full overflow-hidden bg-[#050505] text-[#f5f5f0]">
       <div className="relative h-dvh w-full overflow-hidden bg-[#050505]">
-        <div className="grid h-dvh min-h-0 w-full lg:grid-cols-2">
-          <section className="relative hidden h-dvh min-h-0 overflow-hidden border-r border-white/10 bg-[#0b0d0b] lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-20">
+        <div className="grid h-dvh min-h-0 w-full xl:grid-cols-2">
+          <section className="relative hidden h-dvh min-h-0 overflow-hidden border-r border-white/10 bg-[#0b0d0b] xl:flex xl:flex-col xl:justify-between xl:p-14 2xl:p-20">
             <div className="relative z-10 flex items-center gap-3 font-display text-[1.65rem] font-bold tracking-tight">
               <Flame className="size-9 stroke-[2.2] text-[#c7ff00]" />
               <span>Candid<span className="text-[#c7ff00]">.</span></span>
@@ -352,9 +310,19 @@ function AuthPage() {
             </div>
           </section>
 
-          <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain lg:justify-center">
-            <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] ${choosingAccount ? "lg:max-w-none lg:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] lg:my-auto lg:min-h-0"}`}>
-              <header className={`auth-mobile-heading mb-7 sm:mb-10 lg:hidden ${choosingAccount ? "hidden" : ""}`}>
+          <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain xl:justify-center">
+            {mode === "signin" ? (
+              <Link
+                to="/"
+                className="absolute right-6 top-6 z-20 hidden min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-sm font-medium text-white/70 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white xl:inline-flex"
+              >
+                <ArrowLeft className="size-4" />
+                <span>Back to home</span>
+              </Link>
+            ) : null}
+            <div className={`mx-auto flex min-h-[calc(100dvh-2.5rem)] w-full flex-col animate-rise sm:min-h-[calc(100dvh-4rem)] md:flex-1 md:max-w-5xl xl:flex-none ${choosingAccount ? "xl:max-w-none xl:min-h-[calc(100dvh-6rem)]" : "max-w-[620px] xl:my-auto xl:min-h-0 xl:max-w-[620px]"}`}>
+              <div className="w-full">
+              <header className={`auth-mobile-heading mb-7 sm:mb-10 xl:hidden ${choosingAccount ? "hidden" : ""}`}>
                 <div className="auth-mobile-heading__top flex items-center justify-between px-6">
                 <Link
                   to="/"
@@ -363,6 +331,15 @@ function AuthPage() {
                     <span className="auth-mobile-heading__mark"><Flame className="size-5 stroke-[2.2] text-primary" /></span>
                     <span>Candid<span className="text-primary">.</span></span>
                 </Link>
+                {mode === "signin" ? (
+                  <Link
+                    to="/"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 text-sm font-medium text-white/70 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                  >
+                    <ArrowLeft className="size-4" />
+                    <span>Back to home</span>
+                  </Link>
+                ) : null}
                 </div>
                 <div className="auth-mobile-heading__copy mt-7 px-6">
                   <p className="auth-mobile-heading__eyebrow">
@@ -378,7 +355,7 @@ function AuthPage() {
                   </p>
                 </div>
               </header>
-              <div className={`w-full ${choosingAccount ? "max-w-none" : "max-w-[700px]"}`}>
+              <div className={`w-full md:max-w-none ${choosingAccount ? "max-w-none" : "max-w-[700px]"}`}>
                 <div
                   role="tablist"
                   aria-label="Choose sign in or account creation"
@@ -412,22 +389,22 @@ function AuthPage() {
 
                 <div id="auth-panel" role="tabpanel" aria-labelledby={`auth-tab-${mode}`}>
                   {choosingAccount ? (
-                    <section className="relative isolate flex min-h-[calc(100dvh-2.5rem)] flex-col overflow-hidden bg-[#070807] text-[#f5f5f0] sm:min-h-[calc(100dvh-4rem)] lg:min-h-[calc(100dvh-6rem)]">
+                    <section className="relative isolate flex min-h-[calc(100dvh-2.5rem)] flex-col overflow-hidden bg-[#070807] text-[#f5f5f0] sm:min-h-[calc(100dvh-4rem)] xl:min-h-[calc(100dvh-6rem)]">
                       <div aria-hidden="true" className="pointer-events-none absolute -right-48 -top-52 -z-10 size-[34rem] rounded-full bg-[#c7ff00]/[.045] blur-3xl" />
                       <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -left-48 -z-10 size-[32rem] rounded-full bg-emerald-400/[.035] blur-3xl" />
                       <header className="flex items-center justify-between border-b border-white/[.08] pb-5 px-4 pt-6">
-                        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight lg:hidden">
+                        <Link to="/" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight xl:hidden">
                           <Flame className="size-7 text-[#c7ff00]" />
                           Candid<span className="text-[#c7ff00]">.</span>
                         </Link>
-                        <p className="hidden text-xs font-semibold uppercase tracking-[.2em] text-white/40 lg:block">Create your account</p>
+                        <p className="hidden text-xs font-semibold uppercase tracking-[.2em] text-white/40 xl:block">Create your account</p>
                         <button type="button" onClick={() => switchMode("signin")} className="inline-flex min-h-10 items-center gap-2 text-sm text-white/50 transition-colors hover:text-white">
                           Already a member?
                           <span className="font-semibold text-[#c7ff00]">Sign in</span>
                         </button>
                       </header>
 
-                      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-8 px-6 sm:py-10">
+                      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center py-8 px-6 sm:py-10 md:max-w-5xl">
                         <div className="mb-8 flex items-center gap-3 text-xs font-medium sm:mb-10">
                           <span className="inline-flex items-center gap-2 text-[#c7ff00]">
                             <span className="grid size-7 place-items-center rounded-full bg-[#c7ff00] text-[11px] font-bold text-black">01</span>
@@ -454,7 +431,7 @@ function AuthPage() {
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => setSignupAccountType(value)}
-                                className={`group relative flex min-h-[210px] flex-col rounded-2xl border p-5 text-left transition-all duration-200 sm:min-h-[230px] sm:p-6 ${selected ? "border-[#c7ff00]/60 bg-[#c7ff00]/[.055] shadow-[0_24px_70px_-48px_rgba(199,255,0,.55)]" : "border-white/10 bg-white/[.025] hover:border-white/25 hover:bg-white/[.045]"}`}
+                                className={`group relative flex min-h-[210px] flex-col rounded-2xl border p-5 text-left transition-all duration-200 sm:min-h-[230px] sm:p-6 md:min-h-[17rem] md:p-7 ${selected ? "border-[#c7ff00]/60 bg-[#c7ff00]/[.055] shadow-[0_24px_70px_-48px_rgba(199,255,0,.55)]" : "border-white/10 bg-white/[.025] hover:border-white/25 hover:bg-white/[.045]"}`}
                               >
                                 <span className={`mb-8 flex size-11 items-center justify-center rounded-xl border transition-colors ${selected ? "border-[#c7ff00]/25 bg-[#c7ff00]/10 text-[#c7ff00]" : "border-white/10 bg-white/[.035] text-white/65 group-hover:text-white"}`}>
                                   <Icon className="size-5" />
@@ -493,7 +470,7 @@ function AuthPage() {
                       {authError}
                     </div>
                   ) : null}
-                  <form onSubmit={submit} className={`max-w-[680px] space-y-6 px-6 sm:space-y-8 ${mode === "signup" && signupStep === "account" ? "hidden" : ""}`}>
+                  <form onSubmit={submit} className={`max-w-[680px] space-y-6 px-6 sm:space-y-8 md:max-w-none md:px-0 ${mode === "signup" && signupStep === "account" ? "hidden" : ""}`}>
                     <div className="space-y-3">
                       <Label htmlFor="email" className="text-base font-medium text-[#f5f5f0] sm:text-lg">
                         Email address
@@ -572,8 +549,9 @@ function AuthPage() {
                 </div>
 
               </div>
-              {mode === "signin" ? <MobileAuthVisual /> : null}
-              <footer className={`mt-auto flex max-w-[680px] flex-col gap-3 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:pt-14 sm:text-sm lg:mt-8 lg:pt-0 xl:mt-14 ${choosingAccount ? "hidden" : ""}`}>
+              </div>
+              {!choosingAccount ? <MobileAuthVisual /> : null}
+              <footer className={`mt-auto flex max-w-[680px] flex-col gap-3 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:pt-14 sm:text-sm md:max-w-none xl:mt-8 xl:pt-0 2xl:mt-14 ${choosingAccount ? "hidden" : ""}`}>
                 <div className="hidden sm:flex items-center gap-5"><span>© 2026 Candid</span><Link to="/privacy" className="hover:text-white">Privacy</Link><Link to="/guidelines" className="hover:text-white">Terms</Link></div>
               </footer>
             </div>

@@ -1711,7 +1711,11 @@ header[data-split-chrome="true"] {
 }
 
 /* Mobile Candid sign-in: a quiet signal-console header and a continuous transit lane. */
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
+  .auth-screen.auth-account-screen main > div {
+    min-height: 70dvh;
+  }
+
   .auth-screen .auth-mobile-heading {
     position: relative;
     isolation: isolate;
@@ -1861,11 +1865,19 @@ header[data-split-chrome="true"] {
     isolation: isolate;
     display: flex;
     flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
     min-height: clamp(15rem, 34dvh, 30rem);
     margin: 1.25rem 0 0;
     overflow: hidden;
-    border-block: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
     background: color-mix(in oklab, var(--background) 94%, var(--primary) 6%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 100%);
+  }
+
+  .auth-mobile-signal__animation {
+    width: min(100%, 30rem);
+    height: 80%;
   }
 
   .auth-mobile-signal__grid {
@@ -2040,7 +2052,13 @@ header[data-split-chrome="true"] {
   }
 }
 
-@media (max-width: 1023px) and (max-height: 700px) {
+@media (max-width: 639px) {
+  .auth-screen main > div > footer {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) and (max-height: 700px) {
   .auth-screen .auth-mobile-heading {
     margin-bottom: 0.8rem;
     padding-block: 0.8rem 0.9rem;
@@ -2084,36 +2102,36 @@ header[data-split-chrome="true"] {
   }
 }
 
+@media (min-width: 768px) and (max-width: 1279px) {
+  .auth-screen .auth-mobile-heading {
+    padding: 1.5rem 2rem 1.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-screen .auth-mobile-heading__copy {
+    max-width: 48rem;
+    margin-top: 2rem;
+  }
+
+  .auth-screen .auth-mobile-heading__title {
+    max-width: 24ch;
+    font-size: clamp(2rem, 3.6vw, 2.7rem) !important;
+  }
+
+  .auth-screen .auth-mobile-heading__copy > p:last-child {
+    max-width: 52ch;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .auth-screen .auth-mobile-signal {
+    min-height: clamp(20rem, 40dvh, 34rem);
+    margin-top: 1.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .auth-mobile-signal__reticle::before,
-  .auth-mobile-signal__indicator,
   .auth-screen .auth-mobile-heading__privacy > span {
     animation: none !important;
-  }
-
-  .auth-mobile-signal[data-reduced-motion="true"] .auth-mobile-signal__packet:not(.auth-mobile-signal__packet--1) {
-    display: none;
-  }
-
-  .auth-mobile-signal[data-reduced-motion="true"] .auth-mobile-signal__packet--1 {
-    opacity: 1 !important;
-  }
-}
-
-@keyframes auth-reticle-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes auth-signal-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
   }
 }
