@@ -98,16 +98,16 @@ export function MobileDock({
     <>
       <div
         className={cn(
-          "pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden",
+          "pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden",
           "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
           hidden && sheet === null ? "translate-y-[140%] opacity-0" : "translate-y-0 opacity-100",
         )}
       >
         <nav
           aria-label="Primary"
-          className="pointer-events-auto relative mx-3 w-full max-w-md rounded-[1.75rem] border border-border/70 glass-card px-2 pb-1.5 pt-2 shadow-2xl"
+          className="pointer-events-auto relative mx-3 w-[calc(100%-1.5rem)] max-w-[22rem] rounded-full border border-white/10 bg-background/80 px-2 pb-1 pt-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.9)] backdrop-blur-2xl"
         >
-          <div className="grid grid-cols-[1fr_1fr_4.5rem_1fr_1fr] items-end">
+          <div className="grid grid-cols-[1fr_1fr_3.5rem_1fr_1fr] items-end">
             <DockTab to="/" label="Feed" icon={Home} active={pathname === "/"} exact />
             <DockTab
               to="/companies"
@@ -135,10 +135,9 @@ export function MobileDock({
           <Link
             to="/post"
             aria-label="Post a story"
-            className="group absolute -top-6 left-1/2 flex size-[3.4rem] -translate-x-1/2 items-center justify-center rounded-[0.3rem] bg-primary text-primary-foreground shadow-[0_12px_30px_-8px_var(--color-primary)] ring-4 ring-background transition-transform duration-200 ease-out active:scale-90"
+            className="group absolute -top-4 left-1/2 flex size-12 -translate-x-1/2 items-center justify-center rounded-full border border-primary/50 bg-primary text-primary-foreground shadow-[0_6px_22px_-8px_var(--color-primary)] ring-[5px] ring-background transition-transform duration-200 ease-out active:scale-90"
           >
-            <span className="absolute inset-0 animate-ping rounded-full bg-primary/25 [animation-duration:2.8s]" />
-            <PenLine className="relative size-5 transition-transform duration-200 group-active:rotate-[-12deg]" />
+            <PenLine className="relative size-[1.1rem] transition-transform duration-200 group-active:rotate-[-12deg]" />
           </Link>
         </nav>
       </div>
@@ -385,7 +384,7 @@ function DockShell({
     <>
       <span
         className={cn(
-          "relative flex h-8 w-[3.25rem] items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "relative flex h-7 w-10 items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
           active ? "bg-primary/15 text-primary" : "text-muted-foreground",
         )}
       >
@@ -415,7 +414,7 @@ function DockShell({
       </span>
       <span
         className={cn(
-          "text-[10px] font-medium transition-colors duration-200",
+          "text-[9px] font-medium transition-colors duration-200",
           active ? "text-primary" : "text-muted-foreground",
         )}
       >

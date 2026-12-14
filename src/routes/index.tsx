@@ -290,7 +290,7 @@ function FeedPage() {
       <div className={`grid gap-8 px-3 sm:px-0 ${activeDiscussion ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_285px]"} xl:gap-[17px] xl:pr-8`}>
       <div className="min-w-0 space-y-5 md:space-y-8 xl:text-sm">
       <div className="grid gap-4">
-        <section className="mesh-hero animate-fade relative overflow-hidden rounded-3xl border border-border p-4 sm:p-6 md:p-12 lg:min-h-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none">
+        <section className="mesh-hero animate-fade relative -mx-3 overflow-hidden border-0 px-4 py-4 sm:mx-0 sm:rounded-3xl sm:border sm:p-6 md:p-12 lg:min-h-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:bg-none lg:p-0 lg:shadow-none">
         <div className="lg:hidden">
           <h1 className="max-w-3xl text-3xl font-semibold leading-[1.05] sm:text-4xl md:text-6xl">
             The <span className="text-gradient">real reasons</span> Kenyans left their jobs.
