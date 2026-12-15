@@ -132,7 +132,7 @@ function StoryPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-8 px-0 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10 xl:px-8 2xl:px-10">
-    <article className="min-w-0 w-full pb-8 max-md:ml-[calc(50%-50vw)] max-md:w-screen">
+    <article id="story-top" className="min-w-0 w-full pb-8 max-md:ml-[calc(50%-50vw)] max-md:w-screen">
       <div
         className={cn(
           "sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md transition-all duration-300",
@@ -184,7 +184,7 @@ function StoryPage() {
             </div>
             <h1
               className={cn(
-                "mt-3 font-semibold leading-tight transition-all duration-300",
+                "mt-3 break-words font-semibold leading-tight transition-all duration-300 [overflow-wrap:anywhere]",
                 isCompact ? "text-2xl" : "text-3xl md:text-4xl",
               )}
             >
@@ -207,7 +207,9 @@ function StoryPage() {
                   </Link>
                   <MembershipBadge
                     tier={story.author_membership_tier}
-                    official={story.author_username?.toLowerCase() === "candid"}
+                    official={
+                      story.author_is_official ?? (story.author_username?.toLowerCase() === "candid")
+                    }
                   />
                 </>
               ) : (
@@ -242,8 +244,8 @@ function StoryPage() {
           <div
             className={
               isAnnouncement
-                ? "whitespace-pre-line text-base leading-relaxed"
-                : "whitespace-pre-line py-1 leading-relaxed"
+                ? "whitespace-pre-line break-words text-base leading-relaxed [overflow-wrap:anywhere]"
+                : "whitespace-pre-line break-words py-1 leading-relaxed [overflow-wrap:anywhere]"
             }
           >
             <MentionText text={story.body ?? ""} />
@@ -318,15 +320,17 @@ function StoryPage() {
             </p>
           ) : null}
 
-          <CommentThread
-            storyId={id}
-            comments={comments}
-            total={commentTotal}
-            commentsHasMore={commentsHasMore}
-            commentsCursor={commentsCursor}
-            focusCommentId={focusCommentId}
-            fullWidth
-          />
+          <div id="story-comments" className="scroll-mt-24">
+            <CommentThread
+              storyId={id}
+              comments={comments}
+              total={commentTotal}
+              commentsHasMore={commentsHasMore}
+              commentsCursor={commentsCursor}
+              focusCommentId={focusCommentId}
+              fullWidth
+            />
+          </div>
         </div>
       </div>
 

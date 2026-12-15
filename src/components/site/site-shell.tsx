@@ -3,6 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   BarChart3,
+  BookOpen,
   Building2,
   Compass,
   ChevronDown,
@@ -15,6 +16,7 @@ import {
   EyeOff,
   LogOut,
   Loader2,
+  MessageSquareText,
   MessagesSquare,
   PenLine,
   Radar,
@@ -46,6 +48,8 @@ import { InstallBanner } from "@/components/site/install-banner";
 import { ProfileAvatar } from "@/components/site/profile-photo";
 import { MechanicEasterEgg } from "@/components/site/mechanic-easter-egg";
 import { CallCenter } from "@/components/site/call-center";
+import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
+import { MembershipBadge } from "@/components/site/membership-badge";
 
 import {
   closeNotifications,
@@ -54,7 +58,7 @@ import {
   useNotificationsOverlay,
   useUnreadCount,
 } from "@/lib/notifications-store";
-import { getUnreadMessages } from "@/lib/messaging.functions";
+import { getPublicProfile, getUnreadMessages } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/useAuth";
 import { requiresEmailVerification } from "@/lib/email-verification";
 import { getOnboardingState } from "@/lib/onboarding.functions";
@@ -64,7 +68,8 @@ import {
 } from "@/lib/company-groups.functions";
 import { useServerNotificationsSync } from "@/hooks/use-server-notifications";
 import { usePushRegistrationSync } from "@/hooks/use-push-registration-sync";
-import { listCompanyScores } from "@/lib/public.functions";
+import { getStory, listCompanyScores } from "@/lib/public.functions";
+import { isOfficialCandidEmail } from "@/lib/official-account";
 import { hasCredentialFor, requestLock } from "@/lib/biometrics";
 import { hydratePreferences, setPreference, usePreferences } from "@/lib/preferences";
 import { MessagesInbox } from "@/routes/messages.index";
@@ -227,18 +232,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     refetchOnWindowFocus: true,
   });
   const pendingCompanySignup = (() => {
-    if (!user || typeof window === "undefined") return false;
+    if (!user || typeof window === "undefined" || (user.emailVerified && isOfficialCandidEmail(user.email))) return false;
     try {
       return window.sessionStorage.getItem("candid:signup-account-type") === "company";
     } catch {
       return false;
     }
   })();
-  const companySetupRequired =
-    pendingCompanySignup ||
-    (accountProfile?.accountType === "company" &&
-      (!accountProfile.companyOnboardingComplete ||
-        accountProfile.companyReviewStatus !== "approved"));
+  const officialCandidLogin = Boolean(user?.emailVerified && isOfficialCandidEmail(user.email));
+  const companySetupRequired = !officialCandidLogin &&
+    accountProfile?.accountType !== "official" &&
+    (pendingCompanySignup ||
+      (accountProfile?.accountType === "company" &&
+        (!accountProfile.companyOnboardingComplete ||
+          accountProfile.companyReviewStatus !== "approved")));
   const fetchUnreadMessages = useServerFn(getUnreadMessages);
   const { data: messageState } = useQuery({
     queryKey: ["unread-messages", user?.uid ?? null],
@@ -249,6 +256,22 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const nested = isNestedRoute(pathname);
   const companyWatchRoute = pathname === "/companies/watched";
   const companyGroupSlug = pathname.match(/^\/company-groups\/([^/]+)\/?$/)?.[1];
+  const storyId = pathname.match(/^\/stories\/([^/]+)\/?$/)?.[1];
+  const profileUsername = pathname.match(/^\/u\/([^/]+)\/?$/)?.[1];
+  const fetchStoryContext = useServerFn(getStory);
+  const { data: storyContext, isError: storyContextError } = useQuery({
+    queryKey: ["story", storyId],
+    queryFn: () => fetchStoryContext({ data: { id: storyId! } }),
+    enabled: Boolean(storyId),
+    staleTime: 30_000,
+  });
+  const fetchPublicProfileContext = useServerFn(getPublicProfile);
+  const { data: profileContext, isError: profileContextError } = useQuery({
+    queryKey: ["public-profile", profileUsername, user?.uid ?? null],
+    queryFn: () => fetchPublicProfileContext({ data: { username: profileUsername! } }),
+    enabled: Boolean(profileUsername),
+    staleTime: 30_000,
+  });
   const fetchCompanyScores = useServerFn(listCompanyScores);
   const { data: companyDirectory } = useQuery({
     queryKey: ["company-scores"],
@@ -882,7 +905,232 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             companyProfileRoute && "md:hidden",
           )}
         >
-          {companyWatchRoute ? (
+          {storyId ? (
+            <nav
+              className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Story context navigation"
+            >
+              <div className="px-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  Story workspace
+                </p>
+                <p className="mt-2 line-clamp-2 font-display text-sm font-semibold text-foreground">
+                  {storyContext?.story?.title || "Story details"}
+                </p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                  Explore the employer and join the conversation.
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <a
+                  href="#story-top"
+                  className="flex min-h-10 items-center gap-2 rounded-xl bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                >
+                  <BookOpen className="size-4" /> Story overview
+                </a>
+                <a
+                  href="#story-comments"
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <MessageSquareText className="size-4" />
+                  Join the discussion
+                  {typeof storyContext?.story?.comment_count === "number" ? (
+                    <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-[10px]">
+                      {storyContext.story.comment_count}
+                    </span>
+                  ) : null}
+                </a>
+              </div>
+
+              {storyContext?.story ? (
+                <>
+                  {storyContext.story.company_name ? (
+                    <div className="rounded-2xl border border-border/80 bg-secondary/30 p-3.5">
+                      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Employer
+                      </p>
+                      {storyContext.story.company_slug ? (
+                        <Link
+                          to="/companies/$slug"
+                          params={{ slug: storyContext.story.company_slug }}
+                          className="flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                        >
+                          <Building2 className="size-4 shrink-0 text-primary" />
+                          <span className="min-w-0 truncate">{storyContext.story.company_name}</span>
+                          {storyContext.story.company_verified ? <CompanyVerifiedBadge /> : null}
+                        </Link>
+                      ) : (
+                        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                          <Building2 className="size-4 shrink-0 text-primary" />
+                          <span className="truncate">{storyContext.story.company_name}</span>
+                        </p>
+                      )}
+                      <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
+                        {[storyContext.story.industry, storyContext.story.county].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                  ) : null}
+
+                  {storyContext.story.reasons?.length ? (
+                    <div>
+                      <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Story themes
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 px-1">
+                        {storyContext.story.reasons.slice(0, 5).map((reason) => (
+                          <span
+                            key={reason}
+                            className="rounded-full border border-primary/20 bg-primary/[.06] px-2.5 py-1 text-[10px] text-primary"
+                          >
+                            {reason}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              ) : storyContextError ? (
+                <div className="border-y border-border/70 px-2 py-4">
+                  <p className="text-xs font-medium text-foreground">Story context unavailable</p>
+                  <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                    Return to the story to refresh its details.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 px-1" aria-label="Loading story context">
+                  <div className="h-20 animate-pulse rounded-2xl bg-secondary/60" />
+                  <div className="h-12 animate-pulse rounded-xl bg-secondary/60" />
+                </div>
+              )}
+
+              <Link
+                to="/"
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Compass className="size-4" /> Browse all stories
+              </Link>
+            </nav>
+          ) : profileUsername ? (
+            <nav
+              className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Member profile navigation"
+            >
+              <div className="px-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  Member profile
+                </p>
+                <p className="mt-2 font-display text-base font-semibold text-foreground">
+                  @{profileContext?.username || profileUsername}
+                </p>
+                <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                  {profileContext?.official
+                    ? "Official Candid account"
+                    : profileContext?.role_label || "Workplace voice on Candid"}
+                </p>
+              </div>
+
+              {profileContext ? (
+                <div className="rounded-2xl border border-border/80 bg-secondary/35 p-3.5">
+                  <div className="flex items-center gap-3">
+                    <ProfileAvatar
+                      photoUrl={profileContext.photo_url}
+                      initials={profileContext.username.slice(0, 2)}
+                      className="size-11 shrink-0 border border-border"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="flex items-center gap-1 truncate text-sm font-semibold">
+                        @{profileContext.username}
+                        {profileContext.verified ? (
+                          <MembershipBadge
+                            tier={profileContext.membership_tier}
+                            official={profileContext.official}
+                            className="size-4"
+                          />
+                        ) : null}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {profileContext.county || "Kenya"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 pt-3 text-center">
+                    <div className="px-1">
+                      <p className="text-sm font-semibold">{Number(profileContext.followers ?? 0).toLocaleString()}</p>
+                      <p className="mt-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">Followers</p>
+                    </div>
+                    <div className="px-1">
+                      <p className="text-sm font-semibold">{Number(profileContext.contributions?.stories ?? 0).toLocaleString()}</p>
+                      <p className="mt-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">Stories</p>
+                    </div>
+                    <div className="px-1">
+                      <p className="text-sm font-semibold">{Number(profileContext.contributions?.comments ?? 0).toLocaleString()}</p>
+                      <p className="mt-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">Comments</p>
+                    </div>
+                  </div>
+                </div>
+              ) : profileContextError ? (
+                <div className="border-y border-border/70 px-2 py-4">
+                  <p className="text-xs font-medium text-foreground">Profile context unavailable</p>
+                  <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
+                    Try reloading the profile to refresh its details.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 px-1" aria-label="Loading profile context">
+                  <div className="h-20 animate-pulse rounded-2xl bg-secondary/60" />
+                  <div className="h-12 animate-pulse rounded-xl bg-secondary/60" />
+                </div>
+              )}
+
+              <div className="space-y-1">
+                <a
+                  href="#profile-header"
+                  className="flex min-h-10 items-center gap-2 rounded-xl bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
+                >
+                  <UserRound className="size-4" /> Profile overview
+                </a>
+                <a
+                  href="#profile-stories"
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <BookOpen className="size-4" /> Story activity
+                  {profileContext?.contributions?.stories ? (
+                    <span className="ml-auto rounded-full bg-secondary px-2 py-0.5 text-[10px]">
+                      {Number(profileContext.contributions.stories).toLocaleString()}
+                    </span>
+                  ) : null}
+                </a>
+              </div>
+
+              {profileContext?.isSelf ? (
+                <div className="space-y-1 border-t border-border/70 pt-4">
+                  <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Your account
+                  </p>
+                  <Link
+                    to="/profile"
+                    className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    <PenLine className="size-4" /> Edit profile
+                  </Link>
+                  <Link
+                    to="/my-contributions"
+                    className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  >
+                    <MessagesSquare className="size-4" /> Manage contributions
+                  </Link>
+                </div>
+              ) : null}
+
+              <Link
+                to="/"
+                className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Compass className="size-4" /> Browse the feed
+              </Link>
+            </nav>
+          ) : companyWatchRoute ? (
             <nav
               className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               aria-label="Company radar navigation"

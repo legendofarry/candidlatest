@@ -301,6 +301,7 @@ function publicWorkplaceCoordinates(story: StoryRecord) {
 function publicStoryFields(
   story: StoryRecord,
   viewerId: string | null = null,
+  authorProfile?: ProfileRecord,
 ): Omit<
   StoryRecord,
   | "status"
@@ -308,7 +309,7 @@ function publicStoryFields(
   | "evidence_status"
   | "company_public"
   | "company_location_suggestion"
-> {
+> & { author_is_official: boolean } {
   return {
     id: story.id,
     company_id: story.company_id,
@@ -328,9 +329,10 @@ function publicStoryFields(
     industry: story.industry,
     would_work_again: story.would_work_again,
     author_id: story.is_anonymous && story.author_id !== viewerId ? null : story.author_id,
-    author_username: story.is_anonymous && story.author_id !== viewerId ? null : story.author_username ?? null,
+    author_username: publicStoryAuthorUsername(story, viewerId, authorProfile),
     author_photo_url: story.is_anonymous && story.author_id !== viewerId ? null : story.author_photo_url ?? null,
     author_membership_tier: story.is_anonymous && story.author_id !== viewerId ? "basic" : story.author_membership_tier ?? "basic",
+    author_is_official: !(story.is_anonymous && story.author_id !== viewerId) && authorProfile?.account_type === "official",
     verified: story.is_anonymous && story.author_id !== viewerId ? false : Boolean(story.verified),
     is_anonymous: Boolean(story.is_anonymous),
     upvotes: story.upvotes,
@@ -342,6 +344,16 @@ function publicStoryFields(
     post_type: story.post_type ?? "workplace_story",
     media: story.media ?? [],
   };
+}
+
+function publicStoryAuthorUsername(
+  story: StoryRecord,
+  viewerId: string | null,
+  authorProfile?: ProfileRecord,
+) {
+  if (story.is_anonymous && story.author_id !== viewerId) return null;
+  if (authorProfile?.account_type === "official") return "candid";
+  return story.author_username ?? authorProfile?.username ?? null;
 }
 
 export async function readCollection<T extends DocumentData>(name: string) {
@@ -863,6 +875,7 @@ export type PublicStoryRecord = Omit<
   follower_count: number;
   would_work_again: boolean | null;
   author_username: string | null;
+  author_is_official: boolean;
   author_membership_tier: "basic" | "premium" | "gold";
   area: string | null;
   company_location_suggestion?: null;
@@ -1116,7 +1129,11 @@ async function calculatePublicStories(input: {
   return visibleSelected.map(({ story }) => {
     const company = companiesById.get(story.company_id);
     return {
-      ...publicStoryFields(story, input.viewerId ?? null),
+      ...publicStoryFields(
+        story,
+        input.viewerId ?? null,
+        story.author_id ? profilesById.get(story.author_id) : undefined,
+      ),
       title: story.title,
       body: story.body,
       ...publicWorkplaceCoordinates(story),
@@ -1135,7 +1152,11 @@ async function calculatePublicStories(input: {
       metoo: story.metoo,
       upvotes: story.upvotes,
       would_work_again: story.would_work_again,
-      author_username: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_username ?? (story.author_id ? profilesById.get(story.author_id)?.username : null) ?? null,
+      author_username: publicStoryAuthorUsername(
+        story,
+        input.viewerId ?? null,
+        story.author_id ? profilesById.get(story.author_id) : undefined,
+      ),
       author_photo_url: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_photo_url ?? (story.author_id ? profilesById.get(story.author_id)?.photo_url : null) ?? null,
       author_membership_tier: story.is_anonymous && story.author_id !== input.viewerId ? "basic" : membershipBadgeTier(
         story.author_id ? (profilesById.get(story.author_id) ?? undefined) : undefined,
@@ -1252,7 +1273,11 @@ export async function getPublicStoryPage(input: {
     const company = companiesById.get(story.company_id);
     const author = story.author_id ? authorsById.get(story.author_id) : null;
     return {
-      ...publicStoryFields(story, input.viewerId ?? null),
+      ...publicStoryFields(
+        story,
+        input.viewerId ?? null,
+        story.author_id ? authorsById.get(story.author_id) : undefined,
+      ),
       ...publicWorkplaceCoordinates(story),
       company_location_suggestion: null,
       company_name: company?.name ?? story.company_name ?? null,
@@ -1266,7 +1291,11 @@ export async function getPublicStoryPage(input: {
       comment_count: Number(story.comment_count ?? 0),
       metoo: Number(story.metoo ?? 0),
       upvotes: Number(story.upvotes ?? 0),
-      author_username: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_username ?? author?.username ?? null,
+      author_username: publicStoryAuthorUsername(
+        story,
+        input.viewerId ?? null,
+        story.author_id ? authorsById.get(story.author_id) : undefined,
+      ),
       author_photo_url: story.is_anonymous && story.author_id !== input.viewerId ? null : story.author_photo_url ?? author?.photo_url ?? null,
       author_membership_tier: story.is_anonymous && story.author_id !== input.viewerId ? "basic" : membershipBadgeTier(author ?? undefined),
     };
@@ -1351,7 +1380,7 @@ async function calculateCompanyView(slug: string) {
     score: scores.find((entry) => entry.company_id === company.id) ?? null,
     profile,
     stories: stories.map<PublicStoryRecord>((story) => ({
-      ...publicStoryFields(story),
+      ...publicStoryFields(story, null, story.author_id ? storyAuthorsById.get(story.author_id) : undefined),
       body: story.body,
       created_at: story.created_at,
       id: story.id,
@@ -1368,7 +1397,11 @@ async function calculateCompanyView(slug: string) {
       metoo: story.metoo,
       upvotes: story.upvotes,
       would_work_again: story.would_work_again,
-      author_username: story.is_anonymous ? null : story.author_username ?? null,
+      author_username: publicStoryAuthorUsername(
+        story,
+        null,
+        story.author_id ? storyAuthorsById.get(story.author_id) : undefined,
+      ),
       author_photo_url: story.is_anonymous ? null : story.author_photo_url ?? null,
       author_membership_tier: story.is_anonymous ? "basic" : story.author_membership_tier ?? "basic",
     })),
@@ -1529,7 +1562,7 @@ async function calculateStoryView(id: string, viewerId: string | null = null) {
   sortTree(visibleRoots);
   return {
     story: {
-      ...publicStoryFields(story, viewerId),
+      ...publicStoryFields(story, viewerId, authorProfile ?? undefined),
       title: story.title,
       body: story.body,
       ...publicWorkplaceCoordinates(story),
@@ -1547,7 +1580,7 @@ async function calculateStoryView(id: string, viewerId: string | null = null) {
       metoo: story.metoo,
       upvotes: story.upvotes,
       would_work_again: story.would_work_again,
-      author_username: story.is_anonymous && story.author_id !== viewerId ? null : authorProfile?.username ?? null,
+      author_username: publicStoryAuthorUsername(story, viewerId, authorProfile ?? undefined),
       author_photo_url: story.is_anonymous && story.author_id !== viewerId ? null : story.author_photo_url ?? authorProfile?.photo_url ?? null,
       author_membership_tier: story.is_anonymous && story.author_id !== viewerId ? "basic" : membershipBadgeTier(authorProfile ?? undefined),
     } as PublicStoryRecord,
@@ -1801,7 +1834,7 @@ async function calculateSearchData(queryText: string, viewerId: string | null = 
     const author = story.author_id ? authorsById.get(story.author_id) : null;
     const storyCompany = story.company_id ? companiesById.get(story.company_id) : null;
     return {
-      ...publicStoryFields(story),
+      ...publicStoryFields(story, null, author ?? undefined),
       title: story.title,
       body: story.body,
       ...publicWorkplaceCoordinates(story),
@@ -1820,7 +1853,7 @@ async function calculateSearchData(queryText: string, viewerId: string | null = 
       metoo: story.metoo,
       upvotes: story.upvotes,
       would_work_again: story.would_work_again,
-      author_username: story.is_anonymous ? null : story.author_username ?? author?.username ?? null,
+      author_username: publicStoryAuthorUsername(story, null, author ?? undefined),
       author_photo_url: story.is_anonymous ? null : story.author_photo_url ?? author?.photo_url ?? null,
       author_membership_tier: story.is_anonymous ? "basic" :
         story.author_membership_tier ?? membershipBadgeTier(author ?? undefined),

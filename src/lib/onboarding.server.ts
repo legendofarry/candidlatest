@@ -3,6 +3,7 @@ import { isPresetAvatarUrl } from "./preset-avatars";
 import type { ProfileRecord } from "./firebase-data.server";
 import { DEFAULT_MEMBERSHIP } from "./membership";
 import { generateAliasCandidate } from "./alias-generator";
+import { isOfficialCandidEmail } from "./official-account";
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
@@ -196,6 +197,9 @@ export async function changeUsername(userId: string, rawUsername: string) {
       const usernameSnap = await tx.get(usernameRef);
       const profile = profileSnap.data() as OnboardingProfile | undefined;
       const oldUsername = profile?.username ?? null;
+      if (profile?.account_type === "official") {
+        throw new Error("The official Candid username cannot be changed.");
+      }
       if (!oldUsername) throw new Error("Claim a username before changing it.");
       if (oldUsername === username) throw new Error("Choose a different username.");
       const changedAt = profile?.username_changed_at;
@@ -264,6 +268,9 @@ export async function claimUsername(
       }
 
       const previous = profileSnap.exists ? (profileSnap.data() as OnboardingProfile) : null;
+      if (previous?.account_type === "official") {
+        throw new Error("The official Candid account does not need onboarding.");
+      }
       if (previous?.username && previous.username !== username) {
         tx.delete(db.collection("usernames").doc(previous.username));
       }
@@ -329,8 +336,7 @@ export async function claimUsername(
 /** Link the reserved official Candid handle to its verified owner login. */
 export async function claimOfficialCandidAccount(userId: string, email: string) {
   const normalizedEmail = email.trim().toLowerCase();
-  const developerEmail = process.env["DEVELOPER_EMAIL"]?.trim().toLowerCase();
-  if (!developerEmail || normalizedEmail !== developerEmail) {
+  if (!isOfficialCandidEmail(normalizedEmail)) {
     throw new Error("This login is not authorized to claim the Candid account.");
   }
 
@@ -445,9 +451,17 @@ export async function claimOfficialCandidAccount(userId: string, email: string) 
 export async function setAccountType(userId: string, accountType: "individual" | "company") {
   const db = getFirestoreDb();
   const now = new Date().toISOString();
-  await db
-    .collection("profiles")
-    .doc(userId)
-    .set({ id: userId, account_type: accountType, account_type_declared_at: now }, { merge: true });
+  const profileRef = db.collection("profiles").doc(userId);
+  await db.runTransaction(async (tx) => {
+    const profileSnap = await tx.get(profileRef);
+    if ((profileSnap.data() as ProfileRecord | undefined)?.account_type === "official") {
+      throw new Error("The official Candid account type cannot be changed.");
+    }
+    tx.set(
+      profileRef,
+      { id: userId, account_type: accountType, account_type_declared_at: now },
+      { merge: true },
+    );
+  });
   return { ok: true as const, accountType };
 }

@@ -10,6 +10,7 @@ import {
   requireOnboardingFirebaseAuth,
   requireVerifiedFirebaseAuth,
 } from "@/integrations/firebase/auth-middleware";
+import { isOfficialCandidEmail } from "./official-account";
 
 const socialSchema = z
   .object({
@@ -26,7 +27,22 @@ export const getOnboardingState = createServerFn({ method: "POST" })
   .middleware([requireOnboardingFirebaseAuth])
   .handler(async ({ context }) => {
     const { readProfile } = await import("./onboarding.server");
-    const profile = await readProfile(context.userId);
+    let profile = await readProfile(context.userId);
+    const userEmail = context.claims.email?.trim().toLowerCase();
+    const isVerifiedOfficial =
+      context.claims["email_verified"] === true && isOfficialCandidEmail(userEmail);
+    if (
+      isVerifiedOfficial &&
+      (profile?.account_type !== "official" ||
+        profile.username !== "candid" ||
+        profile.verified !== true ||
+        profile.subscription_tier !== "premium" ||
+        profile.subscription_source !== "complimentary")
+    ) {
+      const { claimOfficialCandidAccount } = await import("./onboarding.server");
+      await claimOfficialCandidAccount(context.userId, userEmail!);
+      profile = await readProfile(context.userId);
+    }
     const companyProfile = (profile as (typeof profile & { company_profile?: { name?: string; country?: string; location?: string; industry?: string; website?: string; representative_name?: string; role_title?: string; logo_url?: string | null; cover_url?: string | null } }) | null)?.company_profile;
     const hasCompanySetupValue = (value: string | undefined) => typeof value === "string" && value.trim().length > 0;
     const companyOnboardingComplete = profile?.account_type !== "company" || Boolean(
@@ -38,12 +54,10 @@ export const getOnboardingState = createServerFn({ method: "POST" })
     const companyApplication = profile?.account_type === "company"
       ? await (await import("./company-groups.server")).getMyCompanyAccountApplication(context.userId)
       : null;
-    const developerEmail = process.env["DEVELOPER_EMAIL"]?.trim().toLowerCase();
-    const userEmail = context.claims.email?.trim().toLowerCase();
     return {
       needsOnboarding: !profile?.username,
       canClaimOfficialAccount: Boolean(
-        developerEmail && userEmail === developerEmail && context.claims["email_verified"] === true,
+        isVerifiedOfficial,
       ),
       username: profile?.username ?? null,
       photoUrl: profile?.photo_url ?? null,
@@ -137,6 +151,9 @@ export const claimOfficialCandidAccount = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
   .handler(async ({ context }) => {
     const email = String(context.claims.email ?? "");
+    if (context.claims["email_verified"] !== true) {
+      throw new Error("Verify the official Candid email before linking this account.");
+    }
     const { claimOfficialCandidAccount: claim } = await import("./onboarding.server");
     return claim(context.userId, email);
   });

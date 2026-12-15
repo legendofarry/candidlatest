@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "motion/react";
 import {
+  ArrowRight,
   BadgeCheck,
   BriefcaseBusiness,
   BookOpen,
@@ -156,9 +157,28 @@ function PublicProfilePage() {
 
   if (authLoading || isLoading) {
     return (
-      <div className="mx-auto max-w-xl space-y-4">
-        <div className="h-40 animate-pulse rounded-3xl bg-secondary" />
-        <div className="h-24 animate-pulse rounded-2xl bg-secondary" />
+      <div className="grid min-h-[calc(100dvh-6rem)] w-full overflow-hidden border-y border-border bg-background xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,.8fr)]">
+        <div className="flex flex-col justify-between border-b border-border p-6 sm:p-10 xl:border-b-0 xl:border-r xl:p-14">
+          <div className="h-10 w-48 animate-pulse rounded-full bg-secondary/70" />
+          <div className="max-w-2xl space-y-5 py-16">
+            <div className="h-4 w-36 animate-pulse rounded bg-secondary/70" />
+            <div className="h-16 w-4/5 animate-pulse rounded-xl bg-secondary/70" />
+            <div className="h-5 w-2/3 animate-pulse rounded bg-secondary/60" />
+            <div className="h-12 w-52 animate-pulse rounded-xl bg-secondary/70" />
+          </div>
+          <div className="h-4 w-56 animate-pulse rounded bg-secondary/50" />
+        </div>
+        <div className="flex flex-col justify-center gap-5 p-6 sm:p-10 xl:p-12">
+          <div className="flex items-center gap-4">
+            <div className="size-16 animate-pulse rounded-full bg-secondary/70" />
+            <div className="flex-1 space-y-2">
+              <div className="h-5 w-40 animate-pulse rounded bg-secondary/70" />
+              <div className="h-4 w-28 animate-pulse rounded bg-secondary/50" />
+            </div>
+          </div>
+          <div className="h-32 animate-pulse rounded-2xl bg-secondary/50" />
+          <div className="h-32 animate-pulse rounded-2xl bg-secondary/40" />
+        </div>
       </div>
     );
   }
@@ -170,7 +190,7 @@ function PublicProfilePage() {
         body="Please try again in a moment. Your profile data is still safe."
         action={
           <Button
-            variant="outline"
+            className="h-12 rounded-xl px-6"
             onClick={() =>
               void queryClient.invalidateQueries({ queryKey: ["public-profile", username] })
             }
@@ -187,8 +207,9 @@ function PublicProfilePage() {
       <EmptyState
         title="Profile not found"
         body={`We could not find anyone using @${username}.`}
+        notFound
         action={
-          <Button variant="outline" onClick={() => navigate({ to: "/" })}>
+          <Button className="h-12 rounded-xl px-6" onClick={() => navigate({ to: "/" })}>
             Back to feed
           </Button>
         }
@@ -329,6 +350,7 @@ function PublicProfilePage() {
   return (
     <div className="w-full overflow-x-clip bg-background text-foreground">
       <motion.section
+        id="profile-header"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
@@ -571,7 +593,7 @@ function PublicProfilePage() {
       </nav>
 
       {activeTab !== "Stories" ? (
-        <div className="space-y-2 bg-background py-2 sm:space-y-3 sm:px-5 sm:py-3">
+        <div id="profile-about" className="space-y-2 bg-background py-2 sm:space-y-3 sm:px-5 sm:py-3">
           <section className="border-y border-border/70 bg-card/80 px-4 py-3 sm:rounded-xl sm:border sm:px-5 sm:py-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold sm:text-xl">About @{profile.username}</h2>
@@ -693,7 +715,7 @@ function PublicProfilePage() {
       {activeTab !== "About" ? (
         profile.can_view_contributions ? (
           <div className="bg-background pb-3 sm:px-5">
-            <section className="overflow-hidden border-y border-border/70 bg-card sm:rounded-xl sm:border">
+            <section id="profile-stories" className="overflow-hidden border-y border-border/70 bg-card sm:rounded-xl sm:border">
               <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4">
                 <div>
                   <h2 className="text-lg font-bold sm:text-xl">Stories</h2>
@@ -949,17 +971,83 @@ function EmptyState({
   title,
   body,
   action,
+  notFound = false,
 }: {
   title: string;
   body: string;
   action: React.ReactNode;
+  notFound?: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-md py-16 text-center">
-      <UserRound className="mx-auto size-10 text-primary" />
-      <h1 className="mt-4 font-display text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{body}</p>
-      <div className="mt-6">{action}</div>
+    <div className="relative isolate grid min-h-[calc(100dvh-6rem)] w-full overflow-hidden border-y border-border bg-background text-foreground xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,.8fr)]">
+      <section className="relative flex min-h-[480px] flex-col justify-between overflow-hidden border-b border-border px-6 py-8 sm:px-10 sm:py-10 xl:min-h-[calc(100dvh-6rem)] xl:border-b-0 xl:border-r xl:px-14 xl:py-12 2xl:px-20">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-20 -z-10 size-[30rem] rounded-full bg-primary/[.055] blur-3xl" />
+        <div className="relative flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-2xl border border-primary/25 bg-primary/[.08] text-primary">
+            <UserRound className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Member profile</p>
+            <p className="mt-1 text-xs text-muted-foreground">Candid community</p>
+          </div>
+        </div>
+
+        <div className="relative max-w-3xl py-14 xl:py-20">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[.24em] text-muted-foreground">
+            {notFound ? "Profile not found" : "A momentary interruption"}
+          </p>
+          <h1 className="max-w-[16ch] font-display text-4xl font-semibold leading-[1.02] tracking-tight sm:text-5xl xl:text-6xl 2xl:text-7xl">
+            {title}
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            {body}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">{action}</div>
+        </div>
+
+        <div className="relative flex items-center gap-2 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+          <LockKeyhole className="size-4 text-primary" />
+          {notFound ? "Profile information stays private." : "Your private profile details remain protected."}
+        </div>
+      </section>
+
+      <aside className="relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-card/45 p-6 sm:p-10 xl:min-h-[calc(100dvh-6rem)] xl:p-12 2xl:p-16">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 size-[28rem] rounded-full border border-primary/10 bg-primary/[.025]" />
+        <div className="relative">
+          <div className="mb-8 flex size-16 items-center justify-center rounded-[1.35rem] border border-primary/20 bg-primary/[.08] text-primary shadow-[0_0_70px_-28px_hsl(var(--primary)/.65)]">
+            <LockKeyhole className="size-7" />
+          </div>
+          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-primary">
+            {notFound ? "No matching profile" : "Your profile is safe"}
+          </p>
+          <h2 className="mt-3 max-w-sm font-display text-2xl font-semibold leading-tight sm:text-3xl">
+            {notFound ? "The page may have moved or the handle may be different." : "Your place in the community is still here."}
+          </h2>
+          <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+            {notFound
+              ? "Check the username, or keep exploring the Candid community."
+              : "Refresh the profile, or keep exploring Candid while we reconnect to this page."}
+          </p>
+        </div>
+
+        <div className="relative mt-10 space-y-3 border-t border-border/70 pt-5">
+          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.18em] text-muted-foreground">
+            Keep exploring
+          </p>
+          <Link
+            to="/"
+            className="flex min-h-12 items-center justify-between border-b border-border/60 py-2 text-sm font-medium transition-colors hover:text-primary"
+          >
+            Return to the feed <ArrowRight className="size-4 text-primary" />
+          </Link>
+          <Link
+            to="/companies"
+            className="flex min-h-12 items-center justify-between border-b border-border/60 py-2 text-sm font-medium transition-colors hover:text-primary"
+          >
+            Explore companies <ArrowRight className="size-4 text-primary" />
+          </Link>
+        </div>
+      </aside>
     </div>
   );
 }

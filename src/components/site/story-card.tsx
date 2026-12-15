@@ -75,6 +75,7 @@ export type PublicStory = {
   reasons: string[] | null;
   would_work_again?: boolean | null;
   author_username?: string | null;
+  author_is_official?: boolean;
   is_anonymous?: boolean;
   author_photo_url?: string | null;
   author_membership_tier?: MembershipTier;
@@ -317,7 +318,9 @@ export function StoryCard({
             </Link>
             <MembershipBadge
               tier={story.author_membership_tier}
-              official={story.author_username.toLowerCase() === "candid"}
+              official={
+                story.author_is_official ?? (story.author_username.toLowerCase() === "candid")
+              }
             />
           </>
         ) : (

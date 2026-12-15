@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerFn } from "@tanstack/react-start";
 import { declareAccountType, getOnboardingState } from "@/lib/onboarding.functions";
+import { isOfficialCandidEmail } from "@/lib/official-account";
 import { changeMyAccountLifecycle, getMyAccountLifecycle } from "@/lib/account-lifecycle.functions";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -161,6 +162,14 @@ function AuthPage() {
         pendingCompanySignup = window.sessionStorage.getItem("candid:signup-account-type") === "company";
       } catch {
         // Account type remains available from the saved profile when storage is unavailable.
+      }
+      if (state.accountType === "official" || (user.emailVerified && isOfficialCandidEmail(user.email))) {
+        pendingCompanySignup = false;
+        try {
+          window.sessionStorage.removeItem("candid:signup-account-type");
+        } catch {
+          // The server-side account type remains authoritative when storage is unavailable.
+        }
       }
       if (pendingCompanySignup && state.accountType !== "company") {
         await saveAccountType({ data: { accountType: "company" } });
