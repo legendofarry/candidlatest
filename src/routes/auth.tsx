@@ -310,7 +310,7 @@ function AuthPage() {
             </div>
           </section>
 
-          <main className="flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain xl:justify-center">
+          <main className={`flex h-dvh min-h-0 flex-col overflow-y-auto overscroll-contain ${choosingAccount ? "xl:justify-start" : "xl:justify-center"}`}>
             {mode === "signin" ? (
               <Link
                 to="/"
@@ -464,7 +464,24 @@ function AuthPage() {
                       </footer>
                     </section>
                   ) : null}
-                  {mode === "signup" && signupStep === "details" ? <div className="mb-6 px-4 flex items-center justify-between border-b border-white/10 pb-4"><button type="button" onClick={() => { setSignupStep("account"); setAuthError(null); }} className="inline-flex items-center gap-2 text-sm text-white/55 hover:text-white"><ArrowLeft className="size-4" /> Account type</button><span className="text-xs uppercase tracking-widest text-[#c7ff00]">Step 2 of 2 · {signupAccountType === "company" ? "Company login" : "Your login"}</span></div> : null}
+                  {mode === "signup" && signupStep === "details" ? (
+                    <nav aria-label="Account setup progress" className="mb-6 flex items-center gap-3 border-b border-white/10 px-4 pb-4 sm:gap-4">
+                      <button
+                        type="button"
+                        onClick={() => { setSignupStep("account"); setAuthError(null); }}
+                        aria-label="Back to account type selection"
+                        className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-2 text-sm font-medium text-[#c7ff00] transition-colors hover:bg-[#c7ff00]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c7ff00]"
+                      >
+                        <span className="grid size-7 place-items-center rounded-full bg-[#c7ff00] text-[11px] font-bold text-black">01</span>
+                        <span>Account type</span>
+                      </button>
+                      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-white/10" />
+                      <span aria-current="step" className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-white">
+                        <span className="grid size-7 place-items-center rounded-full border border-[#c7ff00]/50 bg-[#c7ff00]/10 text-[11px] text-[#c7ff00]">02</span>
+                        <span>Login details</span>
+                      </span>
+                    </nav>
+                  ) : null}
                   {authError ? (
                     <div role="alert" className="mb-6 border border-red-400/40 bg-red-400/10 px-4 py-3 text-sm leading-5 text-red-200">
                       {authError}

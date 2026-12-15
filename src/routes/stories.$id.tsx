@@ -8,9 +8,9 @@ import {
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { ArrowBigUp, Users } from "lucide-react";
+import { ArrowBigUp, ArrowRight, Building2, Clock3, MapPin, Sparkles, Users } from "lucide-react";
 import { notify as toast } from "@/lib/notifications-store";
-import { getStory } from "@/lib/public.functions";
+import { getStory, listStoryPage } from "@/lib/public.functions";
 import { cn, formatCount } from "@/lib/utils";
 import { castVote, getMyEngagement } from "@/lib/actions.functions";
 import {
@@ -131,12 +131,8 @@ function StoryPage() {
   };
 
   return (
-    <article
-      className={cn(
-        "w-full pb-8 max-md:ml-[calc(50%-50vw)] max-md:w-screen",
-        !isAnnouncement && "mx-auto max-w-4xl",
-      )}
-    >
+    <div className="mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-8 px-0 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-10 xl:px-8 2xl:px-10">
+    <article className="min-w-0 w-full pb-8 max-md:ml-[calc(50%-50vw)] max-md:w-screen">
       <div
         className={cn(
           "sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md transition-all duration-300",
@@ -347,6 +343,140 @@ function StoryPage() {
         />
       ) : null}
     </article>
+    <RelatedStorySidebar story={story as PublicStory} currentId={id} />
+    </div>
+  );
+}
+
+function RelatedStorySidebar({ story, currentId }: { story: PublicStory; currentId: string }) {
+  const fetchStories = useServerFn(listStoryPage);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1280px)");
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  const relatedQuery = useQuery({
+    queryKey: ["related-stories", currentId, story.company_slug, story.industry, story.county],
+    queryFn: () =>
+      fetchStories({
+        data: {
+          limit: 12,
+          cursor: null,
+          industry: story.industry ?? null,
+          county: story.county ?? null,
+          area: null,
+        },
+      }),
+    staleTime: 60_000,
+    enabled: isDesktop,
+  });
+  const relatedStories = (relatedQuery.data?.stories ?? [])
+    .filter((item) => item.id && item.id !== currentId && item.post_type !== "announcement")
+    .sort((a, b) => {
+      const relevance = (item: PublicStory) =>
+        Number(Boolean(story.company_id && item.company_id === story.company_id)) * 4 +
+        Number(Boolean(story.company_slug && item.company_slug === story.company_slug)) * 3 +
+        Number(Boolean(story.area && item.area === story.area)) * 2 +
+        (item.reasons ?? []).filter((reason) => (story.reasons ?? []).includes(reason)).length;
+      return relevance(b) - relevance(a);
+    })
+    .slice(0, 5);
+
+  return (
+    <aside className="hidden min-w-0 space-y-5 pb-8 xl:sticky xl:top-24 xl:block xl:self-start">
+      {story.company_name ? (
+        <section className="overflow-hidden rounded-2xl border border-border/80 bg-card/70 shadow-[0_24px_70px_-48px_rgba(199,255,0,.22)]">
+          <div className="h-1 bg-gradient-to-r from-primary via-primary/35 to-transparent" />
+          <div className="p-5">
+            <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Employer context</p>
+            <div className="mt-4 flex items-start gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                <Building2 className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                {story.company_slug ? (
+                  <Link
+                    to="/companies/$slug"
+                    params={{ slug: story.company_slug }}
+                    className="inline-flex max-w-full items-center gap-1.5 font-display text-lg font-semibold leading-tight hover:text-primary"
+                  >
+                    <span className="truncate">{story.company_name}</span>
+                    {story.company_verified ? <CompanyVerifiedBadge /> : null}
+                  </Link>
+                ) : (
+                  <p className="truncate font-display text-lg font-semibold">{story.company_name}</p>
+                )}
+                <p className="mt-1 text-xs text-muted-foreground">{story.industry || "Workplace story"}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted-foreground">
+              {story.county ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1.5">
+                  <MapPin className="size-3.5" /> {story.area ? `${story.area}, ` : ""}{story.county}
+                </span>
+              ) : null}
+              {story.role_level ? <span className="rounded-full border border-border bg-background/70 px-2.5 py-1.5">{story.role_level}</span> : null}
+            </div>
+            {story.company_slug ? (
+              <Link
+                to="/companies/$slug"
+                params={{ slug: story.company_slug }}
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-foreground"
+              >
+                Explore company <ArrowRight className="size-4" />
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="overflow-hidden rounded-2xl border border-border/80 bg-card/55">
+        <div className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-primary">Keep exploring</p>
+            <h2 className="mt-1 font-display text-lg font-semibold">Related stories</h2>
+          </div>
+          <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="size-4" /></span>
+        </div>
+        <div className="divide-y divide-border/60">
+          {relatedQuery.isPending ? (
+            <div className="space-y-3 p-5" aria-label="Loading related stories">
+              {[0, 1, 2].map((item) => <div key={item} className="h-14 animate-pulse rounded-lg bg-secondary/70" />)}
+            </div>
+          ) : relatedStories.length ? relatedStories.map((item) => (
+            <Link
+              key={item.id!}
+              to="/stories/$id"
+              params={{ id: item.id! }}
+              className="group block px-5 py-4 transition-colors hover:bg-primary/[.045]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="line-clamp-2 font-medium leading-snug group-hover:text-primary">{item.title || `Working at ${item.company_name || "this employer"}`}</p>
+                <ArrowRight className="mt-0.5 size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0 group-hover:text-primary group-hover:opacity-100" />
+              </div>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <span className="truncate">{item.company_name || item.industry || "Candid story"}</span>
+                {item.company_verified ? <CompanyVerifiedBadge /> : null}
+                <span aria-hidden="true">·</span>
+                <Clock3 className="size-3" />
+                <span>{formatDate(item.created_at)}</span>
+              </p>
+              {item.reasons?.length ? <p className="mt-2 line-clamp-1 text-xs text-primary/80">{item.reasons.slice(0, 2).join(" · ")}</p> : null}
+            </Link>
+          )) : (
+            <div className="px-5 py-6">
+              <p className="text-sm font-medium">You’re all caught up.</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">More stories from this industry and area will appear here.</p>
+            </div>
+          )}
+        </div>
+      </section>
+    </aside>
   );
 }
 

@@ -1,13 +1,11 @@
 import { dehydrate, hydrate, type QueryClient } from "@tanstack/react-query";
 
-const KEY = "candid_query_cache_v1";
+const KEY = "candid_query_cache_v2";
+const LEGACY_KEYS = ["candid_query_cache_v1"];
 const MAX_AGE_MS = 1000 * 60 * 60 * 24; // 24h
 
 type Snapshot = { version?: number; savedAt: number; state: unknown };
 const PERSISTED_PUBLIC_QUERIES = new Set([
-  "stories",
-  "story-pages",
-  "story",
   "filters",
   "company-scores",
   "company",
@@ -26,6 +24,7 @@ export function enableQueryPersistence(queryClient: QueryClient) {
   if (typeof window === "undefined") return;
 
   try {
+    for (const legacyKey of LEGACY_KEYS) localStorage.removeItem(legacyKey);
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const snapshot = JSON.parse(raw) as Snapshot;
@@ -65,4 +64,5 @@ export function enableQueryPersistence(queryClient: QueryClient) {
 export function clearPersistedQueries() {
   if (typeof window === "undefined") return;
   localStorage.removeItem(KEY);
+  for (const legacyKey of LEGACY_KEYS) localStorage.removeItem(legacyKey);
 }
