@@ -1091,6 +1091,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   <UserRound className="size-4" /> Profile overview
                 </a>
                 <a
+                  href="#profile-about"
+                  className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <Globe2 className="size-4" /> About & connections
+                </a>
+                <a
                   href="#profile-stories"
                   className="flex min-h-10 items-center gap-2 rounded-xl px-3 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >

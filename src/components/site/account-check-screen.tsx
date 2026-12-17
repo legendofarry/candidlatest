@@ -38,7 +38,7 @@ export function AccountCheckScreen({
       ? "We couldn’t confirm your account setup just now. Retry the secure check to continue."
       : isOpening
         ? "Your account is confirmed. We’re preparing the right Candid workspace for you."
-        : "We’re checking your account setup and getting everything ready for you.");
+        : "");
   const status = isError
     ? "Check interrupted"
     : isOpening

@@ -296,9 +296,6 @@ export function InstallBanner() {
                   Keep Candid close with a focused app window and quick access from your desktop.
                 </p>
               </div>
-              <div className="relative z-10 text-xs text-white/40">
-                Your community, ready when you are.
-              </div>
             </section>
 
             <div className="relative min-w-0 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:flex sm:flex-col sm:justify-center sm:px-9 sm:py-10">

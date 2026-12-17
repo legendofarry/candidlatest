@@ -348,15 +348,15 @@ function PublicProfilePage() {
   );
 
   return (
-    <div className="w-full overflow-x-clip bg-background text-foreground">
+    <div className="mx-auto w-full overflow-x-clip bg-background text-foreground xl:max-w-[1400px] xl:px-5 xl:pt-4 2xl:max-w-[1480px] 2xl:px-7">
       <motion.section
         id="profile-header"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: "easeOut" }}
-        className="bg-card"
+        className="bg-card xl:overflow-hidden xl:rounded-[24px] xl:border xl:border-border/80 xl:shadow-[0_24px_80px_-56px_rgba(0,0,0,.9)]"
       >
-        <div className="relative h-[170px] overflow-hidden bg-secondary sm:h-[280px] md:h-[360px]">
+        <div className="relative h-[170px] overflow-hidden bg-secondary sm:h-[280px] md:h-[360px] xl:h-[230px] 2xl:h-[260px]">
           <button
             type="button"
             onClick={() =>
@@ -437,8 +437,8 @@ function PublicProfilePage() {
           ) : null}
         </div>
 
-        <div className="relative rounded-t-[24px] bg-card px-4 pb-3 sm:px-7 sm:pb-4 md:px-10">
-          <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between sm:pb-4">
+        <div className="relative rounded-t-[24px] bg-card px-4 pb-3 sm:px-7 sm:pb-4 md:px-10 xl:rounded-none xl:px-8 xl:pb-4 2xl:px-10">
+          <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between sm:pb-4 xl:gap-5 xl:pb-4">
             <div className="flex min-w-0 items-end gap-3 sm:gap-5">
               <button
                 type="button"
@@ -461,11 +461,11 @@ function PublicProfilePage() {
                 <ProfileAvatar
                   photoUrl={profile.photo_url}
                   initials={profile.username.slice(0, 2)}
-                  className="size-20 border-4 border-card bg-card text-2xl uppercase shadow sm:size-36 sm:text-3xl"
+                  className="size-20 border-4 border-card bg-card text-2xl uppercase shadow sm:size-36 sm:text-3xl xl:size-28 xl:text-2xl"
                 />
               </button>
               <div className="min-w-0 pb-1">
-                <h1 className="flex flex-wrap items-center gap-1.5 text-xl font-bold tracking-tight sm:text-3xl">
+                <h1 className="flex flex-wrap items-center gap-1.5 text-xl font-bold tracking-tight sm:text-3xl xl:text-[2rem]">
                   @{profile.username}
                   {profile.verified ? <BadgeCheck className="size-5 text-sky-500" /> : null}
                   {!profile.verified ? (
@@ -475,7 +475,7 @@ function PublicProfilePage() {
                     />
                   ) : null}
                 </h1>
-                <p className="text-xs text-muted-foreground sm:text-sm">
+                <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
                   {formatCount(profile.followers)} followers · {formatCount(profile.following)}{" "}
                   following
                   {profile.can_view_contributions
@@ -488,11 +488,11 @@ function PublicProfilePage() {
               </div>
             </div>
             {!profile.isSelf ? (
-              <div className="flex gap-2 sm:pb-1">
+              <div className="flex gap-2 sm:pb-1 xl:gap-2.5">
                 <Button
                   disabled={busy || profile.isBlocked}
                   className={cn(
-                    "h-10 flex-1 rounded-lg sm:flex-none",
+                    "h-10 flex-1 rounded-xl sm:flex-none xl:px-5",
                     profile.isFollowing && "bg-secondary text-foreground hover:bg-secondary/80",
                   )}
                   onClick={() => {
@@ -520,7 +520,7 @@ function PublicProfilePage() {
                 </Button>
                 <Button
                   variant="secondary"
-                  className="h-10 flex-1 rounded-lg sm:flex-none"
+                  className="h-10 flex-1 rounded-xl sm:flex-none xl:px-5"
                   disabled={
                     busy || profile.isBlocked || Boolean(user && !profile.messaging.allowed)
                   }
@@ -573,7 +573,7 @@ function PublicProfilePage() {
 
       <nav
         aria-label="Profile sections"
-        className="sticky top-16 z-40 flex gap-1 overflow-x-auto border-t border-border bg-background/95 px-1 backdrop-blur-md sm:px-6"
+        className="sticky top-16 z-40 flex gap-1 overflow-x-auto border-t border-border bg-background/95 px-1 backdrop-blur-md sm:px-6 xl:top-[70px] xl:mt-4 xl:rounded-2xl xl:border xl:px-3"
       >
         {tabs.map((tab) => (
           <button
@@ -592,9 +592,18 @@ function PublicProfilePage() {
         ))}
       </nav>
 
+      <div className="space-y-3 pb-3 sm:px-5 xl:grid xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-4 xl:space-y-0 2xl:grid-cols-[minmax(0,1fr)_350px]">
       {activeTab !== "Stories" ? (
-        <div id="profile-about" className="space-y-2 bg-background py-2 sm:space-y-3 sm:px-5 sm:py-3">
-          <section className="border-y border-border/70 bg-card/80 px-4 py-3 sm:rounded-xl sm:border sm:px-5 sm:py-4">
+        <div
+          id="profile-about"
+          className={cn(
+            "space-y-2 bg-background py-2 sm:space-y-3 sm:py-3 xl:sticky xl:top-[132px]",
+            activeTab === "About"
+              ? "xl:col-span-2"
+              : "xl:col-start-2 xl:row-start-1 xl:row-span-2",
+          )}
+        >
+          <section className="border-y border-border/70 bg-card/80 px-4 py-3 sm:rounded-xl sm:border sm:px-5 sm:py-4 xl:rounded-2xl xl:border-border/80 xl:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-lg font-bold sm:text-xl">About @{profile.username}</h2>
               {profile.isSelf ? (
@@ -650,17 +659,30 @@ function PublicProfilePage() {
             </div>
           </section>
 
-          <ProfileCommunity
-            username={profile.username}
-            followerCount={profile.followers}
-            followingCount={profile.following}
-          />
+          <section className="rounded-none border-y border-border/70 bg-card/50 px-4 py-3 sm:rounded-xl sm:border sm:px-5 sm:py-4 xl:rounded-2xl xl:border-border/80 xl:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-primary">
+                  Community
+                </p>
+                <h2 className="mt-1 font-display text-lg font-semibold">Connections</h2>
+              </div>
+              <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+                <UserPlus className="size-4" />
+              </span>
+            </div>
+            <ProfileCommunity
+              username={profile.username}
+              followerCount={profile.followers}
+              followingCount={profile.following}
+            />
+          </section>
         </div>
       ) : null}
 
       {activeTab !== "About" ? (
         !profile.can_view_contributions ? (
-          <section className="border-y border-border bg-background px-5 py-10 text-center sm:mx-5 sm:rounded-2xl sm:border">
+          <section className="border-y border-border bg-background px-5 py-10 text-center sm:rounded-2xl sm:border xl:col-start-1 xl:row-start-1 xl:rounded-2xl xl:bg-card xl:px-8">
             <LockKeyhole className="mx-auto size-7 text-primary" />
             <h2 className="mt-3 font-semibold">This profile is private</h2>
             <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
@@ -668,7 +690,7 @@ function PublicProfilePage() {
             </p>
           </section>
         ) : profile.isSelf && pinnedStories.length ? (
-          <section className="mx-4 mb-3 overflow-hidden rounded-2xl border border-primary/40 bg-primary/10 shadow-[0_8px_28px_-18px_hsl(var(--primary)/0.55)] sm:mx-5">
+          <section className="mx-4 mb-3 overflow-hidden rounded-2xl border border-primary/40 bg-primary/10 shadow-[0_8px_28px_-18px_hsl(var(--primary)/0.55)] sm:mx-0 xl:col-start-1 xl:row-start-1 xl:mb-0 xl:rounded-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-primary/20 bg-primary/10 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2">
                 <Pin className="size-4 text-primary" />
@@ -714,12 +736,15 @@ function PublicProfilePage() {
 
       {activeTab !== "About" ? (
         profile.can_view_contributions ? (
-          <div className="bg-background pb-3 sm:px-5">
-            <section id="profile-stories" className="overflow-hidden border-y border-border/70 bg-card sm:rounded-xl sm:border">
+          <div className={cn("bg-background pb-3 sm:px-0 xl:col-start-1 xl:pb-0", profile.isSelf && pinnedStories.length ? "xl:row-start-2" : "xl:row-start-1")}>
+            <section id="profile-stories" className="overflow-hidden border-y border-border/70 bg-card sm:rounded-xl sm:border xl:rounded-2xl xl:border-border/80">
               <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4">
                 <div>
-                  <h2 className="text-lg font-bold sm:text-xl">Stories</h2>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[10px] font-semibold uppercase tracking-[.18em] text-primary">
+                    Profile activity
+                  </p>
+                  <h2 className="mt-1 text-lg font-bold sm:text-xl">Stories</h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatCount(profile.contributions.stories)} published
                   </p>
                 </div>
@@ -850,6 +875,7 @@ function PublicProfilePage() {
           </div>
         ) : null
       ) : null}
+      </div>
 
       {profile.isSelf && isMobile ? (
         <Drawer open={bioEditorOpen} onOpenChange={setBioEditorOpen}>
