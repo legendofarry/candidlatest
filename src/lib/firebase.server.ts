@@ -7,13 +7,17 @@ type ServiceAccountInput = {
   privateKey: string;
 };
 
-/** Repair keys whose newlines were lost or escaped while travelling through env storage. */
+/**
+ * Repair keys whose newlines were lost or escaped while travelling through env storage.
+ * Handles single and multiply escaped "\\n" sequences as well as stray backslashes left
+ * behind where line breaks used to be, by rebuilding the PEM body from base64 characters only.
+ */
 function normalizePrivateKey(key: string) {
-  const unescaped = key.replace(/\\r/g, "").replace(/\\n/g, "\n").replace(/\r/g, "").trim();
+  const unescaped = key.replace(/\\+r/g, "").replace(/\\+n/g, "\n").replace(/\r/g, "").trim();
   const match = /-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/.exec(unescaped);
   if (!match) return unescaped;
   const label = match[1]!;
-  const body = (match[2] ?? "").replace(/\s+/g, "");
+  const body = (match[2] ?? "").replace(/[^A-Za-z0-9+/=]/g, "");
   const lines = body.match(/.{1,64}/g) ?? [];
   return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----\n`;
 }
@@ -22,21 +26,40 @@ function looksLikeKey(key: string | undefined): key is string {
   return Boolean(key && /-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(normalizePrivateKey(key)));
 }
 
+/**
+ * Parse the service-account JSON. When it was pasted with escaped quotes or mangled
+ * escapes and is no longer valid JSON, pull out the fields we need directly.
+ */
+function readServiceAccountJson(raw: string): Record<string, string | undefined> {
+  try {
+    let parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === "string") parsed = JSON.parse(parsed);
+    if (parsed && typeof parsed === "object") return parsed as Record<string, string | undefined>;
+  } catch {
+    /* fall through to field extraction */
+  }
+  const field = (name: string) =>
+    new RegExp(`\\\\*"${name}\\\\*"\\s*:\\s*\\\\*"([^"\\\\]+)\\\\*"`).exec(raw)?.[1];
+  const privateKey =
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/.exec(raw)?.[0];
+  return {
+    project_id: field("project_id"),
+    client_email: field("client_email"),
+    private_key: privateKey,
+  };
+}
+
 /** Read credentials from the service-account JSON, falling back to the individual variables. */
 function parseServiceAccount(): ServiceAccountInput {
   const rawJson = process.env["FIREBASE_SERVICE_ACCOUNT_JSON"];
   if (rawJson) {
-    try {
-      const parsed = JSON.parse(rawJson) as Record<string, string | undefined>;
-      const projectId =
-        parsed["project_id"] ?? parsed["projectId"] ?? process.env["FIREBASE_PROJECT_ID"];
-      const clientEmail = parsed["client_email"] ?? parsed["clientEmail"];
-      const privateKey = parsed["private_key"] ?? parsed["privateKey"];
-      if (projectId && clientEmail && looksLikeKey(privateKey)) {
-        return { projectId, clientEmail, privateKey: normalizePrivateKey(privateKey) };
-      }
-    } catch {
-      /* fall through to individual variables */
+    const parsed = readServiceAccountJson(rawJson);
+    const projectId =
+      parsed["project_id"] ?? parsed["projectId"] ?? process.env["FIREBASE_PROJECT_ID"];
+    const clientEmail = parsed["client_email"] ?? parsed["clientEmail"];
+    const privateKey = parsed["private_key"] ?? parsed["privateKey"];
+    if (projectId && clientEmail && looksLikeKey(privateKey)) {
+      return { projectId, clientEmail, privateKey: normalizePrivateKey(privateKey) };
     }
   }
 
