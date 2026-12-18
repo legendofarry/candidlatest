@@ -1470,6 +1470,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 "md:fixed md:inset-x-0 md:bottom-0 md:z-[90] md:overflow-y-auto md:bg-background md:p-0",
                 authRoute ? "md:top-0 xl:top-0" : "md:top-16 xl:top-[70px]",
               ),
+            pathname === "/onboarding" && "lg:overflow-hidden",
             pathname === "/profile" && "md:overflow-hidden",
             pathname === "/my-contributions" && "md:overflow-hidden",
           )}

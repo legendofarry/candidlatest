@@ -10,7 +10,6 @@ import {
   AtSign,
   Building2,
   Check,
-  Flame,
   Globe,
   Instagram,
   Linkedin,
@@ -68,11 +67,41 @@ export const Route = createFileRoute("/onboarding")({
 type Status = "idle" | "checking" | "available" | "taken" | "invalid";
 
 const SOCIAL_FIELDS = [
-  { key: "x", label: "X (Twitter)", icon: XIcon, placeholder: "@yourhandle" },
-  { key: "instagram", label: "Instagram", icon: Instagram, placeholder: "@yourhandle" },
-  { key: "linkedin", label: "LinkedIn", icon: Linkedin, placeholder: "linkedin.com/in/you" },
-  { key: "tiktok", label: "TikTok", icon: Music2, placeholder: "@yourhandle" },
-  { key: "website", label: "Website", icon: Globe, placeholder: "https://" },
+  {
+    key: "x",
+    label: "X (Twitter)",
+    icon: XIcon,
+    iconClassName: "text-foreground",
+    placeholder: "@yourhandle",
+  },
+  {
+    key: "instagram",
+    label: "Instagram",
+    icon: Instagram,
+    iconClassName: "text-[#E4405F]",
+    placeholder: "@yourhandle",
+  },
+  {
+    key: "linkedin",
+    label: "LinkedIn",
+    icon: Linkedin,
+    iconClassName: "text-[#0A66C2]",
+    placeholder: "linkedin.com/in/you",
+  },
+  {
+    key: "tiktok",
+    label: "TikTok",
+    icon: Music2,
+    iconClassName: "text-[#25F4EE] drop-shadow-[1px_0_0_#FE2C55]",
+    placeholder: "@yourhandle",
+  },
+  {
+    key: "website",
+    label: "Website",
+    icon: Globe,
+    iconClassName: "text-primary",
+    placeholder: "https://",
+  },
 ] as const;
 
 type SocialKey = (typeof SOCIAL_FIELDS)[number]["key"];
@@ -109,6 +138,7 @@ function OnboardingPage() {
     tiktok: "",
     website: "",
   });
+  const [activeSocialKey, setActiveSocialKey] = useState<SocialKey | null>("x");
   const [saving, setSaving] = useState(false);
   const [accountCheckComplete, setAccountCheckComplete] = useState(false);
   const [accountCheckFailed, setAccountCheckFailed] = useState(false);
@@ -342,20 +372,14 @@ function OnboardingPage() {
   }
 
   return (
-    <main className="relative isolate min-h-dvh w-full overflow-hidden bg-muted/30 px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+    <main className="relative isolate min-h-dvh w-full overflow-hidden bg-muted/30 px-4 py-5 sm:px-6 sm:py-8 lg:h-full lg:min-h-0 lg:px-8 lg:py-5">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 -top-48 size-[32rem] rounded-full bg-primary/[0.045] blur-3xl"
       />
-      <div className="relative mx-auto w-full max-w-2xl lg:max-w-6xl">
-        <header className="mb-8 flex items-center justify-between border-b border-border/70 pb-5 sm:mb-10 sm:pb-6">
-          <div className="flex items-center gap-2 font-display text-base font-semibold sm:text-sm">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:size-8">
-              <Flame className="size-5 sm:size-4" />
-            </span>
-            Candid
-          </div>
-          {editUsername ? (
+      <div className="relative mx-auto w-full max-w-2xl lg:flex lg:h-full lg:min-h-0 lg:max-w-6xl lg:flex-col">
+        {editUsername ? (
+          <div className="mb-5 flex justify-end lg:shrink-0">
             <button
               type="button"
               onClick={() => void navigate({ to: "/profile" })}
@@ -363,17 +387,15 @@ function OnboardingPage() {
             >
               <ArrowLeft className="size-3.5" /> Cancel edit
             </button>
-          ) : (
-            <span className="text-sm text-muted-foreground sm:text-xs">Your account</span>
-          )}
-        </header>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start lg:gap-10 xl:gap-16">
+          </div>
+        ) : null}
+        <div className="grid gap-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-16">
           <div>
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="mb-7"
+              className="mb-7 lg:mb-5"
             >
               <p className="mb-2 text-sm font-semibold uppercase tracking-[0.14em] text-primary sm:text-xs">
                 {editUsername ? "Update your public username" : `Account setup · ${step + 1} of 4`}
@@ -381,7 +403,7 @@ function OnboardingPage() {
               <h1 className="max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08] xl:text-5xl">
                 {step === 0
                   ? !usernameAcknowledged
-                    ? "Your username is public"
+                    ? "Choose your username"
                     : !usernameChoice
                       ? "How would you like to choose it?"
                       : usernameChoice === "own"
@@ -398,7 +420,7 @@ function OnboardingPage() {
               <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground sm:text-base">
                 {step === 0
                   ? !usernameAcknowledged
-                    ? "The username you choose can identify you to other members when you post a story or comment. Your email and legal name are not displayed, but avoid using your real name or details that could identify you."
+                    ? "It appears on your stories and comments. Your email and legal name stay private, so avoid details that could identify you."
                     : !usernameChoice
                       ? "You can choose a unique username yourself, or let Candid suggest available options. You can change your mind before continuing."
                       : usernameChoice === "own"
@@ -448,24 +470,23 @@ function OnboardingPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
+                className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-4 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
               >
                 {!usernameAcknowledged ? (
                   <div className="space-y-5">
-                    <div className="rounded-2xl border border-sky-500/20 bg-sky-500/[0.06] p-5 sm:p-6">
-                      <span className="flex size-11 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                    <div className="rounded-2xl border border-sky-500/20 bg-sky-500/[0.06] p-5 sm:p-6 xl:rounded-[0.3rem]">
+                      <span className="flex size-11 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 xl:rounded-[0.3rem]">
                         <ShieldCheck className="size-6" />
                       </span>
                       <h2 className="mt-4 text-xl font-semibold tracking-tight">
-                        Your name, your choice
+                        You can change it later
                       </h2>
                       <p className="mt-2 text-base leading-7 text-muted-foreground sm:text-sm sm:leading-6">
-                        Your username appears next to the stories and comments you share. Other
-                        members may recognize it, so choose a name you’re comfortable using
-                        publicly.
+                        Change it from your profile later. After each change, you’ll need to wait 14
+                        days before changing it again.
                       </p>
                     </div>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:bg-secondary/40">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4 transition-colors hover:bg-secondary/40 xl:rounded-[0.3rem]">
                       <input
                         type="checkbox"
                         checked={usernameAcknowledgementChecked}
@@ -475,11 +496,11 @@ function OnboardingPage() {
                         className="mt-1 size-4 accent-primary"
                       />
                       <span className="text-base leading-6 sm:text-sm sm:leading-5">
-                        I understand that my username can be seen on my stories and comments.
+                        I understand my username is public.
                       </span>
                     </label>
                     <Button
-                      className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
+                      className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm xl:rounded-[0.3rem]"
                       disabled={!usernameAcknowledgementChecked}
                       onClick={() => setUsernameAcknowledged(true)}
                     >
@@ -496,9 +517,9 @@ function OnboardingPage() {
                         setUsername("");
                         setMessage(null);
                       }}
-                      className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all hover:border-primary/50 hover:bg-secondary/40 sm:p-5"
+                      className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all hover:border-primary/50 hover:bg-secondary/40 sm:p-5 xl:rounded-[0.3rem]"
                     >
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-foreground">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-foreground xl:rounded-[0.3rem]">
                         <Pencil className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -516,9 +537,9 @@ function OnboardingPage() {
                         setUsernameChoice("generated");
                         void generateAliases();
                       }}
-                      className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all hover:border-primary/50 hover:bg-secondary/40 disabled:opacity-60 sm:p-5"
+                      className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-background p-4 text-left transition-all hover:border-primary/50 hover:bg-secondary/40 disabled:opacity-60 sm:p-5 xl:rounded-[0.3rem]"
                     >
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary xl:rounded-[0.3rem]">
                         <Sparkles className="size-5" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -554,7 +575,7 @@ function OnboardingPage() {
                         <Label htmlFor="username" className="text-base sm:text-sm">
                           Your unique username
                         </Label>
-                        <div className="flex items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:border-primary">
+                        <div className="flex items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:border-primary xl:rounded-[0.3rem]">
                           <AtSign className="size-4 shrink-0 text-muted-foreground" />
                           <Input
                             id="username"
@@ -580,7 +601,7 @@ function OnboardingPage() {
                           We’ll check availability when you select one.
                         </p>
                         {loadingSuggestions ? (
-                          <div className="flex items-center gap-2 rounded-xl bg-secondary/50 p-4 text-base text-muted-foreground sm:text-sm">
+                          <div className="flex items-center gap-2 rounded-xl bg-secondary/50 p-4 text-base text-muted-foreground sm:text-sm xl:rounded-[0.3rem]">
                             <Loader2 className="size-4 animate-spin" /> Generating username ideas…
                           </div>
                         ) : usernameSuggestions.length ? (
@@ -592,7 +613,7 @@ function OnboardingPage() {
                                 aria-pressed={username === suggestion}
                                 onClick={() => setUsername(suggestion)}
                                 className={cn(
-                                  "min-h-12 rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors sm:text-sm",
+                                  "min-h-12 rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors sm:text-sm xl:rounded-[0.3rem]",
                                   username === suggestion
                                     ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/30"
                                     : "border-border bg-background hover:border-primary/50",
@@ -613,7 +634,7 @@ function OnboardingPage() {
                           variant="outline"
                           onClick={() => void generateAliases()}
                           disabled={loadingSuggestions}
-                          className="h-11 text-base sm:h-9 sm:text-sm"
+                          className="h-11 text-base sm:h-9 sm:text-sm xl:rounded-[0.3rem]"
                         >
                           <Sparkles className="size-4" /> Generate more
                         </Button>
@@ -636,7 +657,7 @@ function OnboardingPage() {
                     {submitError ? (
                       <div
                         role="alert"
-                        className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/5 p-3 text-base text-danger sm:text-sm"
+                        className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/5 p-3 text-base text-danger sm:text-sm xl:rounded-[0.3rem]"
                       >
                         <AlertCircle className="mt-0.5 size-4 shrink-0" />
                         <p className="min-w-0 break-words">{submitError}</p>
@@ -644,7 +665,7 @@ function OnboardingPage() {
                     ) : null}
                     {editUsername ? (
                       <Button
-                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
+                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm xl:rounded-[0.3rem]"
                         disabled={status !== "available" || saving}
                         onClick={() => void saveAliasChange()}
                       >
@@ -653,7 +674,7 @@ function OnboardingPage() {
                       </Button>
                     ) : (
                       <Button
-                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm"
+                        className="h-12 w-full text-base glow-primary sm:h-10 sm:text-sm xl:rounded-[0.3rem]"
                         disabled={status !== "available" || saving}
                         onClick={() => setStep(1)}
                       >
@@ -670,7 +691,7 @@ function OnboardingPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
+                className="space-y-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
               >
                 {mediaStage === "profile" ? (
                   <>
@@ -763,28 +784,50 @@ function OnboardingPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
+                className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:border-border lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-8 lg:shadow-none xl:pl-12"
               >
-                <div className="space-y-3">
-                  {SOCIAL_FIELDS.map((field, index) => (
-                    <motion.div
-                      key={field.key}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.05 * index }}
-                      className="flex items-center gap-2 rounded-xl border border-input px-3 focus-within:border-primary"
-                    >
-                      <field.icon className="size-4 shrink-0 text-muted-foreground" />
-                      <Input
-                        value={socials[field.key]}
-                        onChange={(event) =>
-                          setSocials((prev) => ({ ...prev, [field.key]: event.target.value }))
-                        }
-                        placeholder={`${field.label} — ${field.placeholder}`}
-                        className="border-0 bg-transparent px-0 text-base focus-visible:ring-0 sm:text-sm"
-                      />
-                    </motion.div>
-                  ))}
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Social links">
+                  {SOCIAL_FIELDS.map((field) => {
+                    const active = activeSocialKey === field.key;
+                    const inputId = `social-link-${field.key}`;
+                    return (
+                      <motion.div
+                        key={field.key}
+                        animate={{ width: active ? 240 : 48 }}
+                        transition={{ duration: 0.2, ease: "easeOut" }}
+                        className="flex h-12 max-w-full shrink-0 items-center overflow-hidden rounded-xl border border-input focus-within:border-primary xl:rounded-[0.3rem]"
+                      >
+                        <button
+                          type="button"
+                          aria-label={field.label}
+                          aria-pressed={active}
+                          aria-expanded={active}
+                          aria-controls={active ? inputId : undefined}
+                          onClick={() =>
+                            setActiveSocialKey((current) =>
+                              current === field.key ? null : field.key,
+                            )
+                          }
+                          className="flex h-full w-11 shrink-0 items-center justify-center"
+                        >
+                          <field.icon className={`size-5 ${field.iconClassName}`} />
+                        </button>
+                        {active ? (
+                          <Input
+                            id={inputId}
+                            autoFocus
+                            aria-label={`${field.label} profile link`}
+                            value={socials[field.key]}
+                            onChange={(event) =>
+                              setSocials((prev) => ({ ...prev, [field.key]: event.target.value }))
+                            }
+                            placeholder={field.placeholder}
+                            className="h-full min-w-0 flex-1 border-0 bg-transparent px-1 text-sm shadow-none focus-visible:ring-0"
+                          />
+                        ) : null}
+                      </motion.div>
+                    );
+                  })}
                 </div>
 
                 {submitError ? (
@@ -806,14 +849,6 @@ function OnboardingPage() {
                 </Button>
                 <button
                   type="button"
-                  disabled={saving}
-                  onClick={() => setStep(3)}
-                  className="mt-3 min-h-11 w-full text-center text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50 sm:min-h-0 sm:text-sm"
-                >
-                  Skip links
-                </button>
-                <button
-                  type="button"
                   onClick={() => setStep(1)}
                   className="mt-3 min-h-11 w-full text-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline sm:min-h-0 sm:text-xs"
                 >
@@ -827,7 +862,7 @@ function OnboardingPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-5 border-y border-border py-5 lg:border-y-0 lg:border-l lg:py-0 lg:pl-8 xl:pl-12"
+                className="space-y-5 border-y border-border py-5 lg:min-h-0 lg:self-stretch lg:overflow-y-auto lg:overscroll-contain lg:border-y-0 lg:border-l lg:py-0 lg:pl-8 xl:pl-12"
               >
                 {accountType === "company" ? (
                   <div className="space-y-4">
@@ -866,19 +901,31 @@ function OnboardingPage() {
                   <>
                     <div>
                       <p className="text-sm font-semibold">Select your employers</p>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        Optional · only you can see this work-history list.
-                      </p>
                     </div>
-                    <label className="relative block">
-                      <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        value={companySearch}
-                        onChange={(event) => setCompanySearch(event.target.value)}
-                        placeholder="Search every company…"
-                        className="h-12 rounded-full pl-11"
-                      />
-                    </label>
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                      <label className="relative block min-w-0 flex-1">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          value={companySearch}
+                          onChange={(event) => setCompanySearch(event.target.value)}
+                          placeholder="Search every company…"
+                          className="h-12 rounded-full pl-11"
+                        />
+                      </label>
+                      <Button
+                        className="h-12 w-full shrink-0 text-base glow-primary sm:h-11 sm:text-sm lg:w-auto mr-2"
+                        disabled={saving}
+                        onClick={() => void submit()}
+                      >
+                        {saving ? <Loader2 className="size-4 animate-spin" /> : null}
+                        {saving
+                          ? "Finishing setup…"
+                          : selectedCompanyIds.length
+                            ? `Finish as @${username}`
+                            : "Skip and finish setup"}
+                        {!saving ? <ArrowRight className="size-4" /> : null}
+                      </Button>
+                    </div>
                     <div
                       className="max-h-[min(45dvh,26rem)] overflow-y-auto border-y border-border"
                       role="listbox"
@@ -962,19 +1009,6 @@ function OnboardingPage() {
                         {submitError}
                       </p>
                     ) : null}
-                    <Button
-                      className="h-12 w-full text-base glow-primary sm:h-11 sm:text-sm"
-                      disabled={saving}
-                      onClick={() => void submit()}
-                    >
-                      {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-                      {saving
-                        ? "Finishing setup…"
-                        : selectedCompanyIds.length
-                          ? `Finish as @${username}`
-                          : "Skip and finish setup"}
-                      {!saving ? <ArrowRight className="size-4" /> : null}
-                    </Button>
                     <button
                       type="button"
                       disabled={saving}
@@ -989,7 +1023,7 @@ function OnboardingPage() {
             )}
           </AnimatePresence>
         </div>
-        <footer className="mt-6 pb-2 text-center text-sm leading-6 text-muted-foreground sm:text-xs sm:leading-5">
+        <footer className="mt-6 pb-2 text-center text-sm leading-6 text-muted-foreground sm:text-xs sm:leading-5 lg:mt-3 lg:shrink-0">
           Your alias appears publicly. Candid cannot guarantee complete anonymity.
         </footer>
       </div>
