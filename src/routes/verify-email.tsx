@@ -37,6 +37,30 @@ export const Route = createFileRoute("/verify-email")({
 
 type NoticeTone = "success" | "error" | "info";
 
+const EMAIL_INBOX_URLS: Record<string, string> = {
+  "gmail.com": "https://mail.google.com/mail/u/0/#inbox",
+  "googlemail.com": "https://mail.google.com/mail/u/0/#inbox",
+  "outlook.com": "https://outlook.live.com/mail/0/inbox",
+  "hotmail.com": "https://outlook.live.com/mail/0/inbox",
+  "live.com": "https://outlook.live.com/mail/0/inbox",
+  "msn.com": "https://outlook.live.com/mail/0/inbox",
+  "yahoo.com": "https://mail.yahoo.com/d/folders/1",
+  "ymail.com": "https://mail.yahoo.com/d/folders/1",
+  "rocketmail.com": "https://mail.yahoo.com/d/folders/1",
+  "icloud.com": "https://www.icloud.com/mail",
+  "me.com": "https://www.icloud.com/mail",
+  "mac.com": "https://www.icloud.com/mail",
+  "proton.me": "https://mail.proton.me/u/0/inbox",
+  "protonmail.com": "https://mail.proton.me/u/0/inbox",
+  "zoho.com": "https://mail.zoho.com",
+};
+
+function getEmailInboxUrl(email: string | null) {
+  if (!email) return null;
+  const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
+  return EMAIL_INBOX_URLS[domain] ?? null;
+}
+
 function VerifyEmailPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
@@ -184,6 +208,7 @@ function VerifyEmailPage() {
   }
 
   const hasSendError = noticeTone === "error" && notice.length > 0;
+  const inboxUrl = getEmailInboxUrl(user.email);
 
   return (
     <main className="relative isolate min-h-dvh overflow-hidden bg-[#050505] text-[#f5f5f0] lg:h-dvh lg:min-h-0">
@@ -267,6 +292,24 @@ function VerifyEmailPage() {
                 </p>
               </div>
             </div>
+
+            {user.email ? (
+              <Button
+                asChild
+                variant="outline"
+                className="mt-4 h-11 w-full rounded-xl border-white/15 bg-white/[0.035] text-sm text-white hover:bg-white/[0.08] hover:text-white xl:rounded-[0.3rem]"
+              >
+                <a
+                  href={inboxUrl ?? "mailto:"}
+                  target={inboxUrl ? "_blank" : undefined}
+                  rel={inboxUrl ? "noreferrer" : undefined}
+                  aria-label={inboxUrl ? "Open your email inbox" : "Open your default email app"}
+                >
+                  <Mail className="size-4" />
+                  Open email
+                </a>
+              </Button>
+            ) : null}
 
             <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-xs leading-5 text-white/45 sm:mt-4 sm:px-4 lg:mt-3 xl:rounded-[0.3rem]">
               <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-[#c7ff00]/80" />
