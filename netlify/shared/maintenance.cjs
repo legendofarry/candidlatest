@@ -3,23 +3,46 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getDatabase } = require("firebase-admin/database");
 
+// Repair keys whose newlines were lost or (multiply) escaped in env storage by rebuilding
+// the PEM body from base64 characters only.
 function normalizePrivateKey(value) {
-  return String(value).replace(/\\r/g, "").replace(/\\n/g, "\n").replace(/\r/g, "").trim();
+  const unescaped = String(value)
+    .replace(/\\+r/g, "")
+    .replace(/\\+n/g, "\n")
+    .replace(/\r/g, "")
+    .trim();
+  const match = /-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/.exec(unescaped);
+  if (!match) return unescaped;
+  const body = match[2].replace(/[^A-Za-z0-9+/=]/g, "");
+  const lines = body.match(/.{1,64}/g) || [];
+  return `-----BEGIN ${match[1]}-----\n${lines.join("\n")}\n-----END ${match[1]}-----\n`;
+}
+
+// Parse the service-account JSON, pulling the fields out directly when it was stored
+// with escaped quotes or mangled escapes and is no longer valid JSON.
+function readServiceAccountJson(raw) {
+  try {
+    let parsed = JSON.parse(raw);
+    if (typeof parsed === "string") parsed = JSON.parse(parsed);
+    if (parsed && typeof parsed === "object") return parsed;
+  } catch {
+    // Fall through to field extraction.
+  }
+  const field = (name) =>
+    (new RegExp(`\\\\*"${name}\\\\*"\\s*:\\s*\\\\*"([^"\\\\]+)\\\\*"`).exec(raw) || [])[1];
+  const privateKey = (/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/.exec(raw) || [])[0];
+  return { project_id: field("project_id"), client_email: field("client_email"), private_key: privateKey };
 }
 
 function adminCredential() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (raw) {
-    try {
-      const account = JSON.parse(raw);
-      const projectId = account.project_id || account.projectId;
-      const clientEmail = account.client_email || account.clientEmail;
-      const privateKey = account.private_key || account.privateKey;
-      if (projectId && clientEmail && privateKey) {
-        return cert({ projectId, clientEmail, privateKey: normalizePrivateKey(privateKey) });
-      }
-    } catch {
-      // Fall back to the separate environment variables below.
+    const account = readServiceAccountJson(raw);
+    const projectId = account.project_id || account.projectId || process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = account.client_email || account.clientEmail;
+    const privateKey = account.private_key || account.privateKey;
+    if (projectId && clientEmail && privateKey) {
+      return cert({ projectId, clientEmail, privateKey: normalizePrivateKey(privateKey) });
     }
   }
 
