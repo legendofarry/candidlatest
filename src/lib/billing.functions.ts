@@ -23,39 +23,18 @@ export const createMyPaymentRequest = createServerFn({ method: "POST" })
     return createManualPaymentRequest(context.userId, data.tier, data.renewal);
   });
 
-export const issueMyPaymentProofUpload = createServerFn({ method: "POST" })
-  .middleware([requireVerifiedFirebaseAuth])
-  .validator((input: unknown) => z.object({
-    paymentId: z.string().uuid(),
-    size: z.number().int().positive().max(5 * 1024 * 1024),
-    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-  }).parse(input))
-  .handler(async ({ data, context }) => {
-    const { issuePaymentProofUpload } = await import("./billing.server");
-    return issuePaymentProofUpload(context.userId, data.paymentId, data.size, data.mimeType);
-  });
-
 export const submitMyPayment = createServerFn({ method: "POST" })
   .middleware([requireVerifiedFirebaseAuth])
   .validator((input: unknown) => z.object({
     paymentId: z.string().uuid(),
-    transactionCode: z.string().trim().max(12).nullable().optional(),
+    transactionCode: z.string().trim().regex(/^[A-Za-z0-9]{8,12}$/),
     payerPhone: z.string().trim().max(20).nullable().optional(),
     payerProvider: z.enum(["mpesa", "airtel"]).nullable().optional(),
     payerName: z.string().trim().max(80).nullable().optional(),
-    proof: z.object({
-      ticketId: z.string().uuid(),
-      publicId: z.string().min(1).max(300),
-      version: z.number().int().positive(),
-      signature: z.string().min(40).max(64),
-      format: z.enum(["jpg", "png", "webp"]),
-      bytes: z.number().int().positive().max(5 * 1024 * 1024),
-      type: z.literal("authenticated"),
-    }),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { submitManualPayment } = await import("./billing.server");
-    return submitManualPayment(context.userId, data.paymentId, data.transactionCode ?? null, data.payerPhone ?? null, data.proof, {
+    return submitManualPayment(context.userId, data.paymentId, data.transactionCode, data.payerPhone ?? null, {
       provider: data.payerProvider ?? null,
       name: data.payerName ?? null,
     });

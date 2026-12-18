@@ -7,11 +7,6 @@ import {
   getEffectiveMembershipTier,
   type MembershipTier,
 } from "./membership";
-import {
-  getCloudinaryEvidenceConfig,
-  signCloudinaryParams,
-  verifyCloudinaryUploadResponse,
-} from "./cloudinary-evidence.server";
 
 const FALLBACK_PACKAGES = {
   basic: {
@@ -117,72 +112,6 @@ type PaymentRequest = {
     uploaded_at: string;
   } | null;
 };
-
-export type PaymentProofUploadTicket = {
-  ticketId: string;
-  cloudName: string;
-  apiKey: string;
-  publicId: string;
-  timestamp: number;
-  signature: string;
-  type: "authenticated";
-};
-
-export async function issuePaymentProofUpload(
-  userId: string,
-  paymentId: string,
-  size: number,
-  mimeType: string,
-): Promise<PaymentProofUploadTicket> {
-  if (!Number.isInteger(size) || size < 1 || size > 5 * 1024 * 1024)
-    throw new Error("Choose a receipt image under 5 MB.");
-  if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType))
-    throw new Error("Attach a JPG, PNG, or WebP receipt image.");
-  const db = getFirestoreDb();
-  const paymentRef = db.collection("manual_payment_requests").doc(paymentId);
-  const payment = await paymentRef.get();
-  if (
-    !payment.exists ||
-    payment.get("user_id") !== userId ||
-    payment.get("status") !== "awaiting_payment"
-  ) {
-    throw new Error("This checkout is no longer waiting for payment proof.");
-  }
-  const config = getCloudinaryEvidenceConfig();
-  const ticketId = randomUUID();
-  const publicId = `candid-payment-proofs/${paymentId}/${ticketId}`;
-  const timestamp = Math.floor(Date.now() / 1000);
-  const signedParams = {
-    overwrite: "false",
-    public_id: publicId,
-    timestamp: String(timestamp),
-    type: "authenticated",
-  };
-  const signature = await signCloudinaryParams(signedParams, config.apiSecret);
-  await db
-    .collection("payment_proof_uploads")
-    .doc(ticketId)
-    .create({
-      id: ticketId,
-      user_id: userId,
-      payment_id: paymentId,
-      cloudinary_public_id: publicId,
-      expected_format: mimeType === "image/jpeg" ? "jpg" : mimeType.split("/")[1],
-      expected_bytes: size,
-      status: "issued",
-      created_at: new Date().toISOString(),
-      expires_at: new Date(Date.now() + 30 * 60_000).toISOString(),
-    });
-  return {
-    ticketId,
-    cloudName: config.cloudName,
-    apiKey: config.apiKey,
-    publicId,
-    timestamp,
-    signature,
-    type: "authenticated",
-  };
-}
 
 export async function readBillingConfig(): Promise<BillingConfig> {
   const db = getFirestoreDb();
@@ -421,17 +350,8 @@ export async function saveMyPayerProfile(
 export async function submitManualPayment(
   userId: string,
   paymentId: string,
-  rawCode: string | null,
+  rawCode: string,
   payerPhone: string | null,
-  proof: {
-    ticketId: string;
-    publicId: string;
-    version: number;
-    signature: string;
-    format: string;
-    bytes: number;
-    type: string;
-  },
   payer: { provider: "mpesa" | "airtel" | null; name: string | null } = {
     provider: null,
     name: null,
@@ -449,8 +369,8 @@ export async function submitManualPayment(
   );
 
   const code = rawCode?.trim().toUpperCase() || null;
-  if (code && !/^[A-Z0-9]{8,12}$/.test(code))
-    throw new Error("Enter a valid M-Pesa transaction code or leave it blank.");
+  if (!code || !/^[A-Z0-9]{8,12}$/.test(code))
+    throw new Error("Enter a valid M-Pesa transaction code.");
   let phone = payerPhone?.trim() || null;
   if (phone && !/^(?:\+?254|0)\d{9}$/.test(phone.replace(/[\s-]/g, "")))
     throw new Error("Enter a valid Kenyan phone number or leave it blank.");
@@ -469,47 +389,18 @@ export async function submitManualPayment(
   if (payment.status !== "awaiting_payment" || !paymentSnapshot.updateTime)
     throw new Error("This payment request has already been submitted or closed.");
 
-  const ticketRef = db.collection("payment_proof_uploads").doc(proof.ticketId);
-  const ticketSnapshot = await ticketRef.get();
-  const ticket = ticketSnapshot.data();
-  if (
-    !ticketSnapshot.exists ||
-    ticket?.user_id !== userId ||
-    ticket?.payment_id !== paymentId ||
-    ticket?.status !== "issued" ||
-    ticket?.cloudinary_public_id !== proof.publicId ||
-    Date.parse(String(ticket?.expires_at ?? "")) <= Date.now() ||
-    ticket?.expected_bytes !== proof.bytes ||
-    ticket?.expected_format !== proof.format ||
-    proof.type !== "authenticated" ||
-    !Number.isInteger(proof.version)
-  ) {
-    throw new Error("The receipt upload could not be verified. Attach it again.");
-  }
-  const { apiSecret } = getCloudinaryEvidenceConfig();
-  const validUpload = await verifyCloudinaryUploadResponse({
-    publicId: proof.publicId,
-    version: proof.version,
-    signature: proof.signature,
-    apiSecret,
-  });
-  if (!validUpload)
-    throw new Error("Cloudinary could not verify this receipt. Please upload it again.");
-
-  const codeId = code ? createHash("sha256").update(code).digest("hex") : null;
-  const codeRef = codeId ? db.collection("mpesa_transaction_codes").doc(codeId) : null;
-  if (codeRef && (await codeRef.get()).exists)
+  const codeId = createHash("sha256").update(code).digest("hex");
+  const codeRef = db.collection("mpesa_transaction_codes").doc(codeId);
+  if ((await codeRef.get()).exists)
     throw new Error("That M-Pesa transaction code has already been submitted.");
   const submittedAt = new Date().toISOString();
   const batch = db.batch();
-  if (codeRef)
-    batch.create(codeRef, {
-      transaction_code: code,
-      payment_request_id: paymentId,
-      user_id: userId,
-      created_at: submittedAt,
-    });
-  batch.update(ticketRef, { status: "attached", attached_at: submittedAt });
+  batch.create(codeRef, {
+    transaction_code: code,
+    payment_request_id: paymentId,
+    user_id: userId,
+    created_at: submittedAt,
+  });
   batch.update(
     paymentRef,
     {
@@ -518,13 +409,6 @@ export async function submitManualPayment(
       payer_phone: phone,
       payer_provider: payerProvider,
       payer_name: payerName,
-      proof: {
-        ticket_id: proof.ticketId,
-        public_id: proof.publicId,
-        format: proof.format,
-        version: proof.version,
-        uploaded_at: submittedAt,
-      },
       submitted_at: submittedAt,
     },
     { updateTime: paymentSnapshot.updateTime },
@@ -538,7 +422,7 @@ export async function submitManualPayment(
       userId,
       kind: "info",
       title: "Payment submitted",
-      description: "Your payment proof is awaiting verification.",
+      description: "Your transaction code is awaiting verification.",
       link: "/billing",
     });
   } catch (error) {
@@ -594,8 +478,8 @@ export async function reviewManualPaymentRequest(
   if (!paymentSnapshot.exists || !paymentSnapshot.updateTime)
     throw new Error("Payment request not found.");
   const payment = paymentSnapshot.data() as PaymentRequest;
-  if (payment.status !== "pending_verification" || !payment.proof?.public_id) {
-    throw new Error("This payment is not waiting for verification or has no attached proof.");
+  if (payment.status !== "pending_verification") {
+    throw new Error("This payment is not waiting for verification.");
   }
   if (decision === "reject") {
     await paymentRef.update(
