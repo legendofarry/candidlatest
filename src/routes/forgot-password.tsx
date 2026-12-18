@@ -118,7 +118,6 @@ function ForgotPasswordPage() {
               <span className="text-xs font-medium uppercase tracking-[0.16em] text-white/45">Make it yours.</span>
             </div>
 
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/45">Account access</p>
             <div className="mb-10 mt-5">
               <h1 className="font-display text-[2.8rem] font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl">Forgot your <span className="text-[#c7ff00]">password?</span></h1>
               <p className="mt-5 max-w-lg text-base leading-7 text-white/50 sm:text-lg">Enter your email and we’ll send a secure link to create a new password.</p>

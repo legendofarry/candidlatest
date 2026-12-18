@@ -359,7 +359,7 @@ function AuthPage() {
                   </h1>
                   <p className="mt-2 max-w-[34ch] text-sm leading-5 text-muted-foreground">
                     {mode === "signin"
-                      ? "Good to have you back. Find the stories behind the workplace."
+                      ? ""
                       : "Join people sharing honest workplace stories and useful signals."}
                   </p>
                 </div>
@@ -467,7 +467,7 @@ function AuthPage() {
                         </div>
                       </div>
 
-                      <footer className="flex items-center justify-between border-t border-white/[.08] pt-4 px-4 text-[11px] text-white/35">
+                      <footer className="flex items-center justify-between border-t border-white/[.08] pt-4 px-4 text-[11px] text-white/35 mb-2">
                         <span>© 2026 Candid</span>
                         <Link to="/privacy" className="transition-colors hover:text-white">Privacy</Link>
                       </footer>

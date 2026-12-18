@@ -186,13 +186,13 @@ function VerifyEmailPage() {
   const hasSendError = noticeTone === "error" && notice.length > 0;
 
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden bg-[#050505] text-[#f5f5f0]">
+    <main className="relative isolate min-h-dvh overflow-hidden bg-[#050505] text-[#f5f5f0] lg:h-dvh lg:min-h-0">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_8%,_rgba(199,255,0,0.10),_transparent_36%),radial-gradient(ellipse_at_0%_100%,_rgba(0,197,180,0.08),_transparent_42%)]"
       />
-      <div className="relative grid min-h-dvh lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <aside className="relative hidden min-h-dvh flex-col justify-center overflow-hidden border-r border-white/10 bg-[#090b09] px-10 py-9 lg:flex xl:px-16 xl:py-12">
+      <div className="relative grid min-h-dvh lg:h-full lg:min-h-0 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        <aside className="relative hidden min-h-dvh flex-col justify-center overflow-hidden border-r border-white/10 bg-[#090b09] px-10 py-9 lg:flex lg:h-full lg:min-h-0 lg:py-7 xl:px-16 xl:py-8">
           <Link
             to="/"
             className="relative z-10 inline-flex w-fit items-center gap-3 font-display text-2xl font-bold tracking-tight"
@@ -201,8 +201,8 @@ function VerifyEmailPage() {
             <span>Candid<span className="text-[#c7ff00]">.</span></span>
           </Link>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-lg flex-col items-center pb-8 text-center">
-            <div className="relative mb-12 flex size-64 items-center justify-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-lg flex-col items-center pb-4 text-center lg:flex-1 lg:justify-center">
+            <div className="relative mb-[clamp(1rem,4vh,3rem)] flex size-[clamp(12rem,32vh,17rem)] items-center justify-center">
               <motion.div
                 aria-hidden="true"
                 animate={{ rotate: 360 }}
@@ -215,15 +215,15 @@ function VerifyEmailPage() {
               <motion.div
                 animate={{ y: [0, -7, 0], scale: [1, 1.025, 1] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="relative flex size-28 items-center justify-center rounded-[2rem] border border-[#c7ff00]/25 bg-[#11150b] shadow-[0_0_90px_-35px_rgba(199,255,0,.55)]"
+                className="relative flex size-[44%] items-center justify-center rounded-[1.7rem] border border-[#c7ff00]/25 bg-[#11150b] shadow-[0_0_90px_-35px_rgba(199,255,0,.55)] xl:rounded-[0.3rem]"
               >
                 <Mail className="size-12 stroke-[1.25] text-[#c7ff00]" />
-                <span className="absolute -bottom-3 -right-3 flex size-10 items-center justify-center rounded-2xl border border-[#c7ff00]/25 bg-[#171b10] text-[#c7ff00]">
+                <span className="absolute -bottom-3 -right-3 flex size-10 items-center justify-center rounded-2xl border border-[#c7ff00]/25 bg-[#171b10] text-[#c7ff00] xl:rounded-[0.3rem]">
                   <Check className="size-5" />
                 </span>
               </motion.div>
             </div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#c7ff00]/70">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-[#c7ff00]/70">
               One last step
             </p>
             <h2 className="max-w-md font-display text-5xl font-semibold leading-[1.02] tracking-[-0.05em] xl:text-6xl">
@@ -233,7 +233,7 @@ function VerifyEmailPage() {
           <div aria-hidden="true" className="absolute -bottom-40 -left-24 size-80 rounded-full border border-[#c7ff00]/10" />
         </aside>
 
-        <section className="flex min-h-dvh flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 sm:py-8 lg:px-12 xl:px-20">
+        <section className="flex min-h-dvh flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 sm:py-8 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-12 lg:py-5 xl:px-20 xl:py-6">
           <header className="flex items-center justify-between lg:justify-end">
             <Link
               to="/"
@@ -244,8 +244,8 @@ function VerifyEmailPage() {
             </Link>
           </header>
 
-          <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-0 py-7 sm:py-10 lg:py-12">
-            <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-[#c7ff00]/20 bg-[#c7ff00]/[0.08] text-[#c7ff00] shadow-[0_18px_60px_-30px_rgba(199,255,0,.7)] sm:mb-7 sm:size-14 sm:rounded-[1.15rem]">
+          <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-0 py-7 sm:py-10 lg:min-h-0 lg:py-4 xl:py-6">
+            <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-[#c7ff00]/20 bg-[#c7ff00]/[0.08] text-[#c7ff00] shadow-[0_18px_60px_-30px_rgba(199,255,0,.7)] sm:mb-7 sm:size-14 sm:rounded-[1.15rem] lg:mb-4 xl:rounded-[0.3rem]">
               {checking ? <Loader2 className="size-6 animate-spin" /> : <MailCheck className="size-6" />}
             </div>
 
@@ -256,8 +256,8 @@ function VerifyEmailPage() {
               {hasSendError ? "Let’s get that link through." : "Check your inbox."}
             </h1>
 
-            <div className="mt-5 flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-3.5 sm:mt-7 sm:gap-4 sm:bg-white/[0.035] sm:p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#c7ff00]/[0.09] text-[#c7ff00]">
+            <div className="mt-5 flex min-w-0 items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-3.5 sm:mt-7 sm:gap-4 sm:bg-white/[0.035] sm:p-4 lg:mt-5 xl:rounded-[0.3rem]">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#c7ff00]/[0.09] text-[#c7ff00] xl:rounded-[0.3rem]">
                 <Mail className="size-5" />
               </span>
               <div className="min-w-0">
@@ -268,7 +268,7 @@ function VerifyEmailPage() {
               </div>
             </div>
 
-            <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-xs leading-5 text-white/45 sm:mt-4 sm:px-4">
+            <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3 text-xs leading-5 text-white/45 sm:mt-4 sm:px-4 lg:mt-3 xl:rounded-[0.3rem]">
               <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-[#c7ff00]/80" />
               <p>
                 No email yet? Check Spam or Junk. If it’s there, mark it <span className="text-white/75">Not spam</span>, then open the link.
@@ -278,7 +278,7 @@ function VerifyEmailPage() {
             <div
               aria-live="polite"
               role={noticeTone === "error" ? "alert" : "status"}
-              className={`mt-4 min-h-5 text-xs leading-5 sm:mt-5 sm:text-sm ${
+              className={`mt-4 min-h-5 text-xs leading-5 sm:mt-5 sm:text-sm lg:mt-3 ${
                 noticeTone === "error"
                   ? "text-rose-300"
                   : noticeTone === "success"
@@ -289,11 +289,11 @@ function VerifyEmailPage() {
               {notice || (checking ? "Checking automatically…" : "We’ll keep checking while you look.")}
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-2.5 sm:mt-3 sm:gap-3">
+            <div className="mt-2 grid grid-cols-2 gap-2.5 sm:mt-3 sm:gap-3 lg:mt-2">
               <Button
                 onClick={() => void checkVerification(true)}
                 disabled={checking}
-                className="h-12 min-w-0 rounded-xl bg-[#c7ff00] px-2 text-sm font-semibold text-black hover:bg-[#d7ff49] sm:h-14 sm:px-4 sm:text-base"
+                className="h-12 min-w-0 rounded-xl bg-[#c7ff00] px-2 text-sm font-semibold text-black hover:bg-[#d7ff49] sm:h-14 sm:px-4 sm:text-base lg:h-12 xl:rounded-[0.3rem]"
               >
                 {checking ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4 shrink-0" />}
                 <span className="truncate">I’ve verified</span>
@@ -302,7 +302,7 @@ function VerifyEmailPage() {
                 onClick={() => void resendEmail()}
                 disabled={sending || cooldown > 0 || !user.email}
                 variant="outline"
-                className="h-12 min-w-0 rounded-xl border-white/15 bg-white/[0.035] px-2 text-sm text-white hover:bg-white/[0.08] hover:text-white sm:h-14 sm:px-4 sm:text-base"
+                className="h-12 min-w-0 rounded-xl border-white/15 bg-white/[0.035] px-2 text-sm text-white hover:bg-white/[0.08] hover:text-white sm:h-14 sm:px-4 sm:text-base lg:h-12 xl:rounded-[0.3rem]"
               >
                 {sending ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <RefreshCw className="size-4 shrink-0" />}
                 <span className="truncate">{cooldown > 0 ? `Resend ${cooldown}s` : "Resend link"}</span>
@@ -312,14 +312,14 @@ function VerifyEmailPage() {
             <button
               type="button"
               onClick={() => void switchAccount()}
-              className="mt-5 inline-flex w-fit items-center gap-2 text-xs text-white/45 transition-colors hover:text-white sm:mt-6 sm:text-sm"
+              className="mt-5 inline-flex w-fit items-center gap-2 text-xs text-white/45 transition-colors hover:text-white sm:mt-6 sm:text-sm lg:mt-3"
             >
               <span>Sign out and use another account</span>
               <ArrowRight className="size-3.5" />
             </button>
           </div>
 
-          <footer className="mx-auto flex w-full max-w-[540px] items-center gap-2 border-t border-white/[0.08] pt-3 text-[10px] leading-4 text-white/30 sm:pt-4 sm:text-xs">
+          <footer className="mx-auto flex w-full max-w-[540px] items-center gap-2 border-t border-white/[0.08] pt-3 text-[10px] leading-4 text-white/30 sm:pt-4 sm:text-xs lg:pt-2">
             <ShieldCheck className="size-3.5 shrink-0 text-[#c7ff00]/60" />
             Your email is private. Your Candid handle is what appears publicly.
           </footer>
