@@ -25,7 +25,7 @@ export function CompanyLogo({
     return (
       <span
         className={cn(
-          "flex shrink-0 items-center justify-center overflow-hidden rounded-xl",
+          "flex shrink-0 items-center justify-center overflow-hidden rounded-[0.3rem]",
           sizeClassName,
         )}
         style={{ backgroundColor: accent }}
@@ -43,7 +43,7 @@ export function CompanyLogo({
   return (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-xl border font-display text-sm font-bold",
+        "flex shrink-0 items-center justify-center rounded-[0.3rem] border font-display text-sm font-bold",
         sizeClassName,
         directoryFallback
           ? "border-[#8ecaf2] bg-[#e5f0f9] text-[#0876c9]"

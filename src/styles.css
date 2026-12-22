@@ -1544,6 +1544,9 @@ header[data-split-chrome="true"] {
   position: relative;
   z-index: 1;
 }
+.anon-field > .story-field-ai-controls {
+  position: absolute;
+}
 .anon-field > .anon-toggle {
   position: absolute;
 }
@@ -2134,4 +2137,118 @@ header[data-split-chrome="true"] {
   .auth-screen .auth-mobile-heading__privacy > span {
     animation: none !important;
   }
+}
+
+@keyframes directory-card-aura {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.92) translate3d(2%, -3%, 0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08) translate3d(-3%, 2%, 0);
+  }
+}
+
+@keyframes directory-card-sweep {
+  0%,
+  35% {
+    transform: translateX(-20%) skewX(-18deg);
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.18;
+  }
+  65%,
+  100% {
+    transform: translateX(480%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.directory-company-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--company-accent) 15%, var(--color-card)),
+    color-mix(in srgb, var(--company-accent) 7%, var(--color-card)) 56%,
+    var(--color-card)
+  );
+  border-color: color-mix(in srgb, var(--company-accent) 35%, var(--color-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--company-accent) 45%, transparent),
+    0 12px 30px color-mix(in srgb, var(--company-accent) 8%, transparent);
+}
+
+.directory-company-card:hover {
+  border-color: color-mix(in srgb, var(--company-accent) 78%, white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--company-accent) 75%, white),
+    0 0 0 1px color-mix(in srgb, var(--company-accent) 22%, transparent),
+    0 14px 34px color-mix(in srgb, var(--company-accent) 24%, transparent);
+}
+
+.directory-company-card__rail {
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--company-accent) 18%,
+    color-mix(in srgb, var(--company-accent) 40%, white) 50%,
+    var(--company-accent) 82%,
+    transparent
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--company-accent) 75%, transparent);
+}
+
+.directory-company-card__aura {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--company-accent) 58%, transparent),
+    color-mix(in srgb, var(--company-accent) 16%, transparent) 48%,
+    transparent 72%
+  );
+  filter: blur(13px);
+  animation: directory-card-aura 7s ease-in-out infinite;
+}
+
+.directory-company-card__sweep {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--company-accent) 55%, white),
+    transparent
+  );
+  filter: blur(12px);
+  animation: directory-card-sweep 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-company-card__aura,
+  .directory-company-card__sweep {
+    animation: none;
+  }
+
+  .directory-company-card {
+    transition: none;
+  }
+}
+
+.company-brand-panel {
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--company-accent) 20%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--company-accent) 12%, var(--color-card)),
+      color-mix(in srgb, var(--company-accent) 6%, var(--color-card)) 58%,
+      var(--color-card)
+    );
+  border-color: color-mix(in srgb, var(--company-accent) 40%, var(--color-border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--company-accent) 36%, transparent),
+    0 14px 32px color-mix(in srgb, var(--company-accent) 10%, transparent);
 }

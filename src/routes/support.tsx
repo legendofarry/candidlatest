@@ -75,7 +75,7 @@ function SupportPage() {
         <SplitVisualPanel
           eyebrow="Help desk"
           title="Questions, concerns, and support — all in one place."
-          description="We can help with your account, a story, privacy, or an employer reply."
+          description=""
           titleLevel={1}
         />
 
@@ -99,7 +99,7 @@ function SupportPage() {
                 <Accordion
                   type="single"
                   collapsible
-                  className="mt-2 rounded-2xl border border-border px-3 sm:px-4"
+                  className="mt-2 rounded-[0.3rem] border border-border px-3 sm:px-4"
                 >
                   {faqs.map(({ question, answer }) => (
                     <AccordionItem value={question} key={question}>
@@ -114,7 +114,7 @@ function SupportPage() {
               <section className="mt-4 grid grid-cols-2 gap-2 md:mt-8 md:gap-3">
                 <a
                   href="mailto:moderation.mails.go@gmail.com"
-                  className="flex items-center gap-2 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/50 md:rounded-2xl md:p-5"
+                  className="flex items-center gap-2 rounded-[0.3rem] border border-border bg-card p-3 transition-colors hover:border-primary/50 md:rounded-[0.3rem] md:p-5"
                 >
                   <Mail className="size-4 shrink-0 text-primary" />
                   <h2 className="text-sm font-semibold">Email us</h2>
@@ -123,13 +123,13 @@ function SupportPage() {
                   href="https://wa.me/254715938110?text=Hi%20Candid%20team%2C%20I%20need%20help%20with%20…"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 rounded-xl border border-border bg-card p-3 transition-colors hover:border-primary/50 md:rounded-2xl md:p-5"
+                  className="flex items-center gap-2 rounded-[0.3rem] border border-border bg-card p-3 transition-colors hover:border-primary/50 md:rounded-[0.3rem] md:p-5"
                 >
                   <MessageCircle className="size-4 shrink-0 text-primary" />
                   <h2 className="text-sm font-semibold">WhatsApp</h2>
                 </a>
               </section>
-              <section className="mt-4 rounded-2xl border border-border bg-card p-4 md:mt-8 md:rounded-3xl md:p-7">
+              <section className="mt-4 rounded-[0.3rem] border border-border bg-card p-4 md:mt-8 md:rounded-[0.3rem] md:p-7">
                 <h2 className="font-display text-lg font-semibold md:text-2xl">Send a support ticket</h2>
                 {mutation.isSuccess ? (
                   <p className="mt-5 rounded-xl bg-primary/10 p-4 text-sm text-foreground">
@@ -148,7 +148,7 @@ function SupportPage() {
                         <Label htmlFor="support-name">Full name</Label>
                         <Input
                           id="support-name"
-                          className="mt-1 h-10"
+                          className="mt-1 h-10 rounded-[0.3rem]"
                           required
                           minLength={2}
                           value={form.full_name}
@@ -159,7 +159,7 @@ function SupportPage() {
                         <Label htmlFor="support-contact">Email or phone</Label>
                         <Input
                           id="support-contact"
-                          className="mt-1 h-10"
+                          className="mt-1 h-10 rounded-[0.3rem]"
                           required
                           value={form.contact}
                           onChange={(e) => update("contact", e.target.value)}
@@ -172,7 +172,7 @@ function SupportPage() {
                         id="support-category"
                         value={form.category}
                         onChange={(e) => update("category", e.target.value)}
-                        className="mt-1 flex h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                        className="mt-1 flex h-10 w-full rounded-[0.3rem] border border-input bg-transparent px-3 text-sm"
                       >
                         <option value="story">A story or report</option>
                         <option value="account">My account</option>
@@ -186,7 +186,7 @@ function SupportPage() {
                       <Label htmlFor="support-message">Message</Label>
                       <Textarea
                         id="support-message"
-                        className="mt-1 min-h-24"
+                        className="mt-1 min-h-24 rounded-[0.3rem]"
                         required
                         minLength={10}
                         maxLength={4000}
@@ -199,7 +199,7 @@ function SupportPage() {
                         We could not send that ticket. Please try again or email us directly.
                       </p>
                     ) : null}
-                    <Button type="submit" className="w-fit" disabled={mutation.isPending}>
+                    <Button type="submit" className="w-fit rounded-[0.3rem]" disabled={mutation.isPending}>
                       <Send className="size-4" />
                       {mutation.isPending ? "Sending…" : "Send ticket"}
                     </Button>

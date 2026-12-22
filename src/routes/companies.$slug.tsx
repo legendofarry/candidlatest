@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Banknote,
@@ -24,6 +24,7 @@ import { CompanyLogo } from "@/components/site/company-logo";
 import { CompanyVerifiedBadge } from "@/components/site/company-verified-badge";
 import { CompanyWatchButton } from "@/components/site/company-watch-button";
 import { CompanyRatingDialog } from "@/components/site/company-rating-dialog";
+import { getCompanyAccent } from "@/lib/company-branding";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { CompanyIntelPanel } from "@/components/site/company-intel";
@@ -771,10 +772,14 @@ function CompanyContextSidebar({
     { id: "company-scores", label: "Pay & compliance", icon: ShieldCheck },
     { id: "company-open-roles", label: "Open roles", icon: Briefcase },
   ];
+  const accent = getCompanyAccent(company.name);
 
   return (
     <aside className="fixed bottom-0 left-0 top-16 z-40 hidden w-72 flex-col border-r border-border bg-background/95 px-4 pb-4 pt-5 backdrop-blur-xl md:flex xl:top-[70px] xl:w-[260px] xl:px-3 xl:pb-3 xl:pt-4 xl:backdrop-blur-none">
-      <div className="rounded-3xl border border-border bg-card/70 p-4 xl:home-surface xl:rounded-[0.3rem] xl:p-3">
+      <div
+        className="company-brand-panel rounded-3xl border p-4 xl:rounded-[0.3rem] xl:p-3"
+        style={{ "--company-accent": accent } as CSSProperties}
+      >
         <div className="flex min-w-0 items-center gap-3 xl:gap-2">
           <CompanyLogo
             name={company.name}

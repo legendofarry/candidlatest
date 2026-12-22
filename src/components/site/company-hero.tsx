@@ -66,15 +66,15 @@ export function CompanyHero({ company, score, descriptor, stories, actionsInSide
   const pay = num(score?.pay_on_time);
   const compliance = num(score?.compliance);
 
-  const vars = { "--accent-brand": accent } as CSSProperties;
+  const vars = { "--accent-brand": accent, "--company-accent": accent } as CSSProperties;
 
   return (
     <section
       style={vars}
-      className="hero-resolve relative isolate overflow-hidden border-y border-border/60 px-4 py-8 max-sm:ml-[calc(50%-50vw)] max-sm:w-screen sm:rounded-3xl sm:border sm:px-8 md:py-10 xl:home-surface xl:rounded-[0.3rem] xl:border xl:border-border xl:px-4 xl:py-4"
+      className="company-brand-panel hero-resolve relative isolate overflow-hidden border-y border-border/60 px-4 py-8 max-sm:ml-[calc(50%-50vw)] max-sm:w-screen sm:rounded-3xl sm:border sm:px-8 md:py-10 xl:rounded-[0.3rem] xl:border xl:px-4 xl:py-4"
     >
       {/* Living brand aura */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-background xl:hidden" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 xl:hidden" />
       <div
         aria-hidden
         className="aura-breathe pointer-events-none absolute -left-1/4 -top-1/2 -z-10 size-[42rem] rounded-full blur-3xl xl:hidden"

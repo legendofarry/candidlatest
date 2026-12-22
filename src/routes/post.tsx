@@ -562,11 +562,15 @@ function WorkplaceStoryComposer() {
     }
   }
 
+  const missingCompanyName = companyName.trim().length <= 1;
+  const missingReasons = reasons.length === 0;
+  const missingHeadline = title.trim().length < 8;
+  const missingStoryBody = body.trim().length < 60;
   const canContinue = [
-    companyName.trim().length > 1,
-    reasons.length > 0,
+    !missingCompanyName,
+    !missingReasons,
     true,
-    title.trim().length >= 8 && body.trim().length >= 60,
+    !missingHeadline && !missingStoryBody,
     true,
   ][step];
 
@@ -709,6 +713,10 @@ function WorkplaceStoryComposer() {
                                 <Input
                                   id="company"
                                   value={companyName}
+                                  aria-invalid={missingCompanyName}
+                                  aria-describedby={
+                                    missingCompanyName ? "company-name-required" : undefined
+                                  }
                                   role="combobox"
                                   aria-autocomplete="list"
                                   aria-expanded={
@@ -736,6 +744,10 @@ function WorkplaceStoryComposer() {
                                   }}
                                   placeholder="e.g. Sky Minimart, Naivas, a boda stage"
                                   autoComplete="off"
+                                  className={cn(
+                                    missingCompanyName &&
+                                      "border-danger/60 focus-visible:ring-danger/40",
+                                  )}
                                 />
                                 {employerSuggestionsOpen &&
                                 (companySuggestions.length > 0 || companyName.trim()) ? (
@@ -786,6 +798,11 @@ function WorkplaceStoryComposer() {
                                   </div>
                                 ) : null}
                               </div>
+                              {missingCompanyName ? (
+                                <p id="company-name-required" className="text-xs text-danger">
+                                  Enter an employer name with at least 2 characters to continue.
+                                </p>
+                              ) : null}
                               <p className="rounded-xl border border-border bg-secondary/40 p-3 text-xs leading-relaxed text-muted-foreground">
                                 The company name always appears on a published story. Your Candid
                                 username appears as the author; your account email and legal name
@@ -932,8 +949,19 @@ function WorkplaceStoryComposer() {
                         {step === 1 ? (
                           <div className="space-y-4">
                             <div className="space-y-2">
-                              <Label>Why did you leave? Pick all that apply</Label>
-                              <div className="flex flex-wrap gap-1.5">
+                              <Label id="reasons-label">Why did you leave? Pick all that apply</Label>
+                              <div
+                                role="group"
+                                aria-labelledby="reasons-label"
+                                aria-invalid={missingReasons}
+                                aria-describedby={missingReasons ? "reasons-required" : undefined}
+                                className={cn(
+                                  "flex flex-wrap gap-1.5 rounded-xl border p-2 transition-colors",
+                                  missingReasons
+                                    ? "border-danger/50 bg-danger/5"
+                                    : "border-transparent",
+                                )}
+                              >
                                 {REASONS.map((reason) => (
                                   <button
                                     key={reason}
@@ -955,6 +983,11 @@ function WorkplaceStoryComposer() {
                                   </button>
                                 ))}
                               </div>
+                              {missingReasons ? (
+                                <p id="reasons-required" className="text-xs text-danger">
+                                  Select or add at least one reason to continue.
+                                </p>
+                              ) : null}
                             </div>
 
                             <div className="space-y-2">
@@ -970,6 +1003,12 @@ function WorkplaceStoryComposer() {
                                     setCustomReason(value);
                                   }
                                 }}
+                                aria-invalid={missingReasons}
+                                aria-describedby={missingReasons ? "reasons-required" : undefined}
+                                className={cn(
+                                  missingReasons &&
+                                    "border-danger/60 focus-visible:ring-danger/40",
+                                )}
                                 onKeyDown={(event) => {
                                   if (event.key === "Enter") {
                                     event.preventDefault();
@@ -1077,10 +1116,20 @@ function WorkplaceStoryComposer() {
                                   id="title"
                                   value={title}
                                   maxLength={160}
-                                  aria-describedby={aiDescriptionId}
+                                  aria-invalid={missingHeadline}
+                                  aria-describedby={
+                                    missingHeadline
+                                      ? `${aiDescriptionId} headline-required`
+                                      : aiDescriptionId
+                                  }
                                   onChange={(event) => setTitle(event.target.value)}
                                   placeholder="Write a short, clear headline"
-                                  className="h-12 rounded-2xl border-border/80 bg-card/70 pr-32 text-base shadow-sm focus-visible:ring-primary/40"
+                                  className={cn(
+                                    "h-12 rounded-2xl bg-card/70 pr-32 text-base shadow-sm",
+                                    missingHeadline
+                                      ? "border-danger/60 focus-visible:ring-danger/40"
+                                      : "border-border/80 focus-visible:ring-primary/40",
+                                  )}
                                 />
                                 <StoryFieldAIControls
                                   field="headline"
@@ -1091,6 +1140,11 @@ function WorkplaceStoryComposer() {
                                   onClear={() => setTitle("")}
                                 />
                               </div>
+                              {missingHeadline ? (
+                                <p id="headline-required" className="text-xs text-danger">
+                                  Add at least 8 characters to your headline to continue.
+                                </p>
+                              ) : null}
                             </div>
                             <div className="space-y-2">
                               <div className="flex items-center justify-between gap-3">
@@ -1102,7 +1156,11 @@ function WorkplaceStoryComposer() {
                               <div
                                 className={cn(
                                   "anon-field relative overflow-hidden rounded-2xl border bg-card/70 shadow-sm transition-colors focus-within:border-primary/45 focus-within:ring-2 focus-within:ring-primary/10",
-                                  anonymous ? "border-primary/35" : "border-border/80",
+                                  missingStoryBody
+                                    ? "border-danger/60 focus-within:border-danger focus-within:ring-danger/15"
+                                    : anonymous
+                                      ? "border-primary/35"
+                                      : "border-border/80",
                                 )}
                                 data-anon={anonymous}
                               >
@@ -1111,7 +1169,12 @@ function WorkplaceStoryComposer() {
                                   rows={10}
                                   value={body}
                                   maxLength={6000}
-                                  aria-describedby={aiDescriptionId}
+                                  aria-invalid={missingStoryBody}
+                                  aria-describedby={
+                                    missingStoryBody
+                                      ? `${aiDescriptionId} story-body-required`
+                                      : aiDescriptionId
+                                  }
                                   onValueChange={setBody}
                                   placeholder="Share what you experienced and what you want others to know. Keep people’s names and identifying details out."
                                   className="min-h-[15rem] resize-y border-0 bg-transparent px-4 pb-14 pt-14 pr-32 text-base leading-7 shadow-none focus-visible:ring-0"
@@ -1135,6 +1198,11 @@ function WorkplaceStoryComposer() {
                                   />
                                 ) : null}
                               </div>
+                              {missingStoryBody ? (
+                                <p id="story-body-required" className="text-xs text-danger">
+                                  Write at least 60 characters to continue.
+                                </p>
+                              ) : null}
                               <p
                                 id={aiDescriptionId}
                                 className="text-xs leading-relaxed text-muted-foreground"
@@ -1283,7 +1351,7 @@ function StoryFieldAIControls({
   return (
     <div
       className={cn(
-        "absolute right-2 z-10 flex items-center gap-1 rounded-full border border-border/70 bg-background/90 p-1 shadow-sm backdrop-blur-md",
+        "story-field-ai-controls absolute right-2 z-10 flex items-center gap-1 rounded-full border border-border/70 bg-background/90 p-1 shadow-sm backdrop-blur-md",
         align === "top" ? "top-2" : "top-1/2 -translate-y-1/2",
       )}
     >

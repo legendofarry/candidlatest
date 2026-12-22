@@ -112,7 +112,7 @@ function CompaniesPage() {
         to="/companies/$slug"
         params={{ slug: company.slug ?? "" }}
         className={cn(
-          "group relative isolate flex min-h-[164px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card p-4 text-card-foreground shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--company-accent)]/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--company-accent)] focus-visible:ring-offset-2",
+          "directory-company-card group relative isolate flex min-h-[164px] flex-col overflow-hidden rounded-[0.3rem] border p-4 text-card-foreground shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--company-accent)] focus-visible:ring-offset-2",
           mobile ? "min-h-[148px]" : "animate-rise",
         )}
         style={{
@@ -120,12 +120,22 @@ function CompaniesPage() {
           ...(mobile ? {} : { animationDelay: `${Math.min(index, 8) * 50}ms` }),
         }}
       >
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${card.accent}, color-mix(in srgb, ${card.accent} 25%, transparent) 72%, transparent)` }} />
-        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 size-40 rounded-full opacity-10 blur-2xl" style={{ backgroundColor: card.accent }} />
+        <span
+          aria-hidden="true"
+          className="directory-company-card__rail pointer-events-none absolute inset-x-0 top-0 h-px"
+        />
+        <span
+          aria-hidden="true"
+          className="directory-company-card__aura pointer-events-none absolute -right-12 -top-16 size-40 rounded-full"
+        />
+        <span
+          aria-hidden="true"
+          className="directory-company-card__sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/3"
+        />
         <div className="relative z-10 flex min-w-0 items-center gap-3">
           <CompanyLogo
             name={companyName}
-            sizeClassName="size-12 rounded-xl border border-border/60 bg-background shadow-sm"
+            sizeClassName="size-12 rounded-[0.3rem] bg-background shadow-sm"
             directoryFallback={!getCompanyBrand(companyName)?.logoPath}
           />
           <div className="min-w-0 flex-1">

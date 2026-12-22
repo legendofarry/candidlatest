@@ -36,6 +36,7 @@ import { useChatPrefsSync } from "@/lib/message-appearance";
 import { useAutoCollapsingCount } from "@/hooks/use-auto-collapsing-count";
 import { Input } from "@/components/ui/input";
 import { notify } from "@/lib/notifications-store";
+import { requiresEmailVerification } from "@/lib/email-verification";
 import { useOnlineUsers } from "@/components/site/presence";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
@@ -92,6 +93,7 @@ export function MessagesInbox({
   onSelectConversation?: (conversationId: string) => void;
 } = {}) {
   const { user, loading } = useAuth();
+  const emailVerificationRequired = requiresEmailVerification(user);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -138,7 +140,7 @@ export function MessagesInbox({
     queryFn: ({ pageParam }) =>
       fetchConversations({ data: { limit: 20, cursor: pageParam, archived: showArchived } }),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
-    enabled: Boolean(user),
+    enabled: Boolean(user) && !emailVerificationRequired,
     staleTime: 30_000,
     refetchOnWindowFocus: true,
   });
@@ -441,6 +443,21 @@ export function MessagesInbox({
             />
           ))}
         </div>
+      ) : emailVerificationRequired ? (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-6 border-y border-border bg-background px-4 py-8 text-center sm:px-6"
+          role="alert"
+        >
+          <p className="font-medium">Verify your email to access messages</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your conversations are still here. Verify your email, then come back to view them.
+          </p>
+          <Button asChild className="mt-4" size="sm">
+            <Link to="/verify-email">Verify email</Link>
+          </Button>
+        </motion.div>
       ) : isError ? (
         <motion.div
           initial={{ opacity: 0, y: 12 }}

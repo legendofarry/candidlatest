@@ -288,7 +288,6 @@ function CompanySetupPage() {
         <div className="relative z-10 max-w-xl py-0 lg:py-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">Company workspace</p>
           <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl xl:text-6xl">Show up as the company, <span className="text-primary">with proof.</span></h1>
-          <p className="mt-5 max-w-lg text-base leading-7 text-white/55 sm:text-lg sm:leading-8">Your organization’s page and representative are reviewed before Candid identifies this account as official. Independent workplace stories remain independent.</p>
         </div>
         <div className="relative z-10 hidden gap-3 text-xs text-white/45 sm:flex">
           <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-emerald-200" />Independent worker stories stay independent</span>
