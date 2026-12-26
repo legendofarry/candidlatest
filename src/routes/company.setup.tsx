@@ -83,6 +83,7 @@ function CompanySetupPage() {
   const [editingRequest, setEditingRequest] = useState(false);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [claimStep, setClaimStep] = useState<0 | 1>(0);
 
   const state = useQuery({
     queryKey: ["onboarding-state", user?.uid ?? null],
@@ -219,6 +220,7 @@ function CompanySetupPage() {
       setWebsite(saved.company_website ?? "");
       setRegistrationNumber(saved.registration_number ?? "");
     }
+    setClaimStep(0);
     setEditingRequest(false);
     setError(null);
   }
@@ -230,7 +232,9 @@ function CompanySetupPage() {
       await saveCompanyProfile({ data: { company_name: companyName, country, location, industry, website: companyWebsite, representative_name: representativeName, role_title: roleTitle, logo_url: logoUrl, cover_url: brandCoverUrl } });
       try { window.sessionStorage.removeItem("candid:signup-account-type"); } catch { /* profile is saved even if storage is unavailable */ }
       await queryClient.invalidateQueries({ queryKey: ["onboarding-state", user?.uid ?? null] });
-      setProfileSaved(true); toast.success("Company profile saved");
+      setProfileSaved(true);
+      setClaimStep(0);
+      toast.success("Company profile saved");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save company profile."); }
     finally { setSubmitting(false); }
   }
@@ -284,13 +288,9 @@ function CompanySetupPage() {
           </motion.div>
           <span className="absolute right-[21%] top-[28%] size-2 rounded-full bg-lime-200 shadow-[0_0_22px_6px_rgba(190,242,100,.28)]" />
         </div>
-        <div className="relative z-10 flex items-center gap-2 font-display text-lg font-semibold"><Flame className="size-6 text-primary" />Candid<span className="text-primary">.</span></div>
         <div className="relative z-10 max-w-xl py-0 lg:py-0">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">Company workspace</p>
           <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.045em] sm:text-5xl xl:text-6xl">Show up as the company, <span className="text-primary">with proof.</span></h1>
-        </div>
-        <div className="relative z-10 hidden gap-3 text-xs text-white/45 sm:flex">
-          <span className="flex items-center gap-2"><ShieldCheck className="size-4 text-emerald-200" />Independent worker stories stay independent</span>
         </div>
       </section>
 
@@ -354,7 +354,7 @@ function CompanySetupPage() {
               {application.data?.review_note ? <p className="mb-6 border-l-2 border-amber-400 px-4 py-3 text-sm leading-6 text-muted-foreground">Candid’s note: {application.data.review_note}</p> : null}
               {error ? <p role="alert" className="mb-4 text-sm text-danger">{error}</p> : null}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center mt-2">
-                <Button onClick={() => { setEditingRequest(true); setError(null); }} className="h-12 rounded-full px-6">Edit request <ArrowRight className="size-4" /></Button>
+                <Button onClick={() => { setEditingRequest(true); setClaimStep(1); setError(null); }} className="h-12 rounded-full px-6">Edit request <ArrowRight className="size-4" /></Button>
                 {!confirmWithdraw ? <Button type="button" variant="ghost" disabled={withdrawing} onClick={() => setConfirmWithdraw(true)} className="h-11 rounded-full text-muted-foreground">Withdraw request</Button> : <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Withdraw this review request?</span><Button type="button" variant="outline" disabled={withdrawing} onClick={() => void withdrawCompanyRequest()} className="h-10 rounded-full">{withdrawing ? <Loader2 className="size-4 animate-spin" /> : null}Yes, withdraw</Button><Button type="button" variant="ghost" disabled={withdrawing} onClick={() => setConfirmWithdraw(false)} className="h-10 rounded-full">Keep it</Button></div>}
                 <Button type="button" variant="ghost" onClick={() => void signOut()} className="h-11 rounded-full text-muted-foreground"><LogOut className="size-4" />Sign out</Button>
               </div>
@@ -362,26 +362,38 @@ function CompanySetupPage() {
           ) : (
             <form onSubmit={requestCompanyAccess} className="space-y-6 py-7 sm:space-y-8 sm:py-9">
               {status === "declined" && application.data?.review_note ? <p role="alert" className="border-l-2 border-amber-300 px-4 py-2 text-sm text-amber-100">Previous request: {application.data.review_note}</p> : null}
-              <div className="space-y-3">
-                <div><Label className="text-sm font-semibold">Company page match</Label><p className="mt-1 text-sm text-muted-foreground">We compare “{companyName}” with Candid’s company names and known aliases. Only close matches are shown.</p></div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Company claim - Step {claimStep + 1} of 2</p>
+                <h3 className="mt-2 font-display text-2xl font-semibold">{claimStep === 0 ? "Company page match" : "Representative details"}</h3>
+                <div className="mt-5 flex gap-1.5">{[0, 1].map(step => <span key={step} className={step <= claimStep ? "h-1 flex-1 rounded-full bg-primary" : "h-1 flex-1 rounded-full bg-muted"} />)}</div>
+              </div>
+
+              {claimStep === 0 ? <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">We compare “{companyName}” with Candid’s company names and known aliases. Only close matches are shown.</p>
                 {matchedCompanies.length ? <div className="divide-y divide-border border-y border-border">
                   {matchedCompanies.map((company) => (
-                    <button key={company.company_id} type="button" aria-pressed={selectedCompanyId === company.company_id} onClick={() => setSelectedCompanyId(company.company_id!)} className={`flex min-h-14 w-full items-center gap-3 px-2 text-left transition-colors hover:bg-secondary/50 ${selectedCompanyId === company.company_id ? "text-foreground" : "text-muted-foreground"}`}>
+                    <button key={company.company_id} type="button" aria-pressed={selectedCompanyId === company.company_id} onClick={() => { setSelectedCompanyId(company.company_id!); setRequestType("claim_existing"); }} className={`flex min-h-14 w-full items-center gap-3 px-2 text-left transition-colors hover:bg-secondary/50 ${selectedCompanyId === company.company_id ? "text-foreground" : "text-muted-foreground"}`}>
                       <span className={`flex size-9 items-center justify-center rounded-xl ${selectedCompanyId === company.company_id ? "bg-primary/15 text-primary" : "bg-secondary"}`}><Building2 className="size-4" /></span>
                       <span className="min-w-0 flex-1"><span className="flex min-w-0 items-center gap-1 truncate text-sm font-medium"><span className="truncate">{company.name}</span>{company.verified ? <CompanyVerifiedBadge /> : null}</span><span className="block truncate text-xs text-muted-foreground">{company.industry ?? "Company"} · #{company.slug}</span></span>
                       {selectedCompanyId === company.company_id ? <Check className="size-4 text-primary" /> : null}
                     </button>
                   ))}
-                </div> : <p className="border-y border-border py-4 text-sm text-muted-foreground">We couldn’t find a close match in the directory. You can request a new company listing for Candid to review.</p>}
+                </div> : <div className="border-y border-border py-5">
+                  <p className="text-sm text-muted-foreground">We couldn’t find a close match in the directory.</p>
+                  <Button type="button" onClick={() => { setRequestType("new_company"); setSelectedCompanyId(""); setClaimStep(1); }} className="mt-4 h-12 rounded-full px-6">Request a new company listing <ArrowRight className="size-4" /></Button>
+                </div>}
                 {selectedCompany ? <p className="text-xs text-muted-foreground">Category: {selectedCompany.industry ?? "Not yet categorized"}. Categories are managed in the company directory.</p> : null}
                 {selectedCompany ? <p className="text-xs text-muted-foreground">Selected match: {selectedCompany.name}. If this is not your company, request a new listing for manual review.</p> : null}
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  {matchedCompanies.length ? <button type="button" onClick={() => setRequestType("claim_existing")} className={`underline underline-offset-4 ${requestType === "claim_existing" ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"}`}>Claim a matched Candid page</button> : null}
-                  <button type="button" onClick={() => { setRequestType("new_company"); setSelectedCompanyId(""); }} className={`underline underline-offset-4 ${requestType === "new_company" ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"}`}>{matchedCompanies.length ? "None of these is mine — request a new listing for review" : "Request a new company listing for review"}</button>
-                </div>
-                {requestType === "new_company" ? <div className="border-l-2 border-primary px-4 py-3 text-sm leading-6 text-muted-foreground">Candid will review your proposed company name and details before adding any directory page. A name similarity does not automatically create or verify a company.</div> : null}
-              </div>
+                {matchedCompanies.length ? <button type="button" onClick={() => { setRequestType("new_company"); setSelectedCompanyId(""); setClaimStep(1); }} className="text-left text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">None of these is mine — request a new listing for review</button> : null}
+                {matchedCompanies.length ? <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                  <Button type="button" disabled={!selectedCompanyId} onClick={() => setClaimStep(1)} className="h-12 rounded-full px-6">Continue <ArrowRight className="size-4" /></Button>
+                  <Button type="button" variant="ghost" onClick={() => void signOut()} className="h-11 rounded-full text-muted-foreground">Sign out and finish later</Button>
+                </div> : null}
+              </div> : null}
 
+              {claimStep === 1 ? <>
+                {requestType === "new_company" ? <div className="border-l-2 border-primary px-4 py-3 text-sm leading-6 text-muted-foreground">Candid will review “{companyName}” before adding a directory page. A name similarity does not automatically create or verify a company.</div> : null}
+                {selectedCompany ? <p className="text-sm text-muted-foreground">Selected company page: <span className="font-medium text-foreground">{selectedCompany.name}</span></p> : null}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="role-title">Your role</Label>
@@ -404,11 +416,13 @@ function CompanySetupPage() {
               <div className="flex items-start gap-3 text-xs leading-5 text-muted-foreground"><CircleHelp className="mt-0.5 size-4 shrink-0" />Your verified sign-in email domain is included in the review. Don’t upload ID cards, payslips, or personal documents here.</div>
               {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Button type="button" variant="outline" onClick={() => setClaimStep(0)} className="h-12 rounded-full px-5"><ArrowLeft className="size-4" />Back</Button>
                 <Button type="submit" disabled={submitting || (requestType === "claim_existing" && !selectedCompanyId)} className="h-12 w-full rounded-full text-base sm:w-auto sm:min-w-56 sm:text-sm">
                   {submitting ? <Loader2 className="size-4 animate-spin" /> : null}{submitting ? "Sending for review…" : requestType === "new_company" ? "Request new company listing" : "Request company verification"}{!submitting ? <ArrowRight className="size-4" /> : null}
                 </Button>
                 <Button type="button" variant="ghost" onClick={() => status === "pending_review" ? cancelRequestEdit() : void signOut()} className="h-11 rounded-full">{status === "pending_review" ? "Cancel edits" : "Sign out and finish later"}</Button>
               </div>
+              </> : null}
             </form>
           ))}
         </div>
